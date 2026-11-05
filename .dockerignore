@@ -1,0 +1,5 @@
+.git
+data/
+results/
+checkpoints/
+__pycache__/
