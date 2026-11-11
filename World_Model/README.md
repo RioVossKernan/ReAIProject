@@ -1,5 +1,3 @@
-# Reintegrating Project PX
-
 A Reinforcement Learning and World Model Training Project for the Crafter environment using DreamerV3 architecture.
 
 ## Overview
@@ -15,7 +13,6 @@ This project combines multiple AI/ML components:
 Reintegrating_Project_PX/
 ├── crafter-main/                    # Official Crafter environment package
 ├── dreamerv3-main/                  # Official DreamerV3 implementation
-├── Matrix-Game/                     # Skywork AI Matrix-Game integration
 ├── configs/                         # Configuration files
 ├── checkpoints/                     # Saved model weights
 ├── logdir/                          # Training logs
