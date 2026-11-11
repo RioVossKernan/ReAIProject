@@ -1,0 +1,33 @@
+# DreamerV3 Dependencies for Crafter Finetuning
+# Install with: pip install -r requirements_dreamerv3.txt
+
+# Core JAX dependencies
+jax>=0.4.0
+jaxlib>=0.4.0
+chex
+optax
+einops
+jaxtyping
+
+# DreamerV3 specific packages
+elements>=3.19.1
+ninjax>=3.5.1
+granular>=0.20.3
+portal>=3.5.0
+scope>=0.4.4
+
+# Environment and utilities
+crafter
+numpy
+pillow
+imageio
+ruamel.yaml
+opensimplex
+cloudpickle
+colored_traceback
+tqdm
+av
+google-resumable-media>=2.7.2
+
+# Optional for debugging
+ipdb
