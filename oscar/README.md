@@ -1,0 +1,255 @@
+# Running ReAIProject on Brown's Oscar cluster
+
+This directory runs the **team Docker image** (`../Dockerfile`) on Oscar through
+Apptainer, with Slurm job scripts. Every person uses their own Oscar account,
+their own checkout, and their own run directories.
+
+It does **not** contain training code. It runs whatever is in the repo. Right now
+that's `run_random.py`, the Crafter random-agent smoke test. See
+[Status](#status).
+
+## Layout per user
+
+| What | Where (default) | Notes |
+|---|---|---|
+| Repo checkout | `~/ReAIProject` | Any path works; it is mounted at `/app` in the container |
+| Container image | `~/reai/images/reai-dev.sif` → `reai-dev-<commit>.sif` | Built from the team Dockerfile (~110 MB) |
+| Runs | `/oscar/scratch/$USER/reai/runs/<name>_<timestamp>_<rand>/` | Slurm log, `run_info.txt`, `gpu_usage_<job>.csv` |
+| Logs for image builds | `/oscar/scratch/$USER/reai/logs/` | |
+| Apptainer cache/tmp | `/oscar/scratch/$USER/reai/apptainer/` | Keeps `$HOME` quota free |
+
+`/oscar/scratch/$USER/reai` is created private (`700`). Scratch files untouched
+for 30 days may be purged, so copy results you want to keep (or back them up via
+the team S3 setup once it lands).
+
+## Per-user settings (`~/.reai_oscar.env`)
+
+Every script reads this file if it exists. Leave it out to use the defaults
+above. Everything personal goes here, not in the repo:
+
+```bash
+REAI_ACCOUNT=<slurm-account>          # if you have lab priority/condo access
+REAI_GPU_PARTITION=<partition>        # default partition for GPU jobs (default: gpu)
+REAI_ENV_FILE=$HOME/.reai.env         # private credentials passed into jobs (see Secrets)
+REAI_BINDS=/oscar/data/<group>        # extra host paths visible in the container
+REAI_RUNS_ROOT=...                    # move runs, e.g. to shared storage
+REAI_IMAGE_DIR=...                    # move images, e.g. to shared storage
+```
+
+See `env.sh` for the full list.
+
+## Account limits
+
+Limits depend on each person's account, so size requests from what
+`oscar/setup_user.sh` prints for you. For reference, this is what a **free
+exploratory account** had on 2026-11-10 (from `myaccount` and `sacctmgr`):
+
+| Partition | QOS | Per-user limit | Walltime |
+|---|---|---|---|
+| `gpu` | `norm-gpu` | 2 GPUs, 12 CPUs, 192 GB RAM | Budget of running jobs: 5760 GPU-min and 34560 CPU-min, e.g. 1 GPU + ≤6 CPUs for up to 96 h, or 2 GPUs for 48 h |
+| `gpu-debug` | `gpu-debug` | 4 GPUs, 8 CPUs, 96 GB | 1 h max |
+| `batch` | `normal` | 64 CPUs, 492 GB | Budget 220000 CPU-min |
+| `debug` | `debug` | — | 1 h max |
+
+The `gpu` partition has mixed GPU models: Quadro RTX 6000 (24 GB), RTX 3090,
+RTX A5000/A5500, A40, RTX A6000, and L40S. You get whichever is free.
+High-end partitions (`gpu-he`, H100/B200) are not available to exploratory
+accounts. If you have priority or condo access, set `REAI_ACCOUNT` and
+`REAI_GPU_PARTITION` (see above) or pass `-A`/`-p` per job.
+
+## One-time setup (each teammate)
+
+**1. SSH alias (laptop).** `ssh.ccv.brown.edu` asks for your Brown password and
+Duo. Connection sharing makes later `ssh`/`scp`/`rsync` reuse one login. Add
+this to `~/.ssh/config`:
+
+```
+Host oscar
+  HostName ssh.ccv.brown.edu
+  User <your-brown-username>
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%C
+  ControlPersist 8h
+  ServerAliveInterval 15
+```
+
+Then run `ssh oscar` once in a terminal and finish the login yourself.
+
+**2. Get the repo onto Oscar.** The GitHub repo is private, so Oscar needs your
+own GitHub access. Pick one:
+- `ssh -A oscar`, then `git clone git@github.com:RioVossKernan/ReAIProject.git ~/ReAIProject`.
+  This forwards your laptop's GitHub SSH key, so no key is stored on Oscar.
+  If a shared connection is already open, run `ssh -O exit oscar` first so the
+  new login carries the forwarding.
+- Use a fine-grained personal access token with `git clone https://...`, keeping
+  the token in your own Oscar credential store.
+- From the laptop: `rsync -a --exclude .env ./ oscar:ReAIProject/`
+
+**3. Check your account (Oscar login node).**
+
+```bash
+cd ~/ReAIProject
+oscar/setup_user.sh      # creates your dirs; prints limits, partitions, quota
+```
+
+**4. Build the container.** This needs a laptop with Docker (OrbStack or Docker Desktop):
+
+```bash
+oscar/build_image.sh            # builds linux/amd64, copies the tarball to your Oscar scratch
+```
+
+Then on Oscar (this runs as a ~3 min CPU job and waits for it):
+
+```bash
+oscar/build_sif.sh /oscar/scratch/$USER/reai/images/reai-dev-<tag>.tar
+```
+
+Rebuild whenever `Dockerfile` or `requirements.txt` changes. The image is
+tagged with the git commit, plus `-dirty` if those files had uncommitted changes.
+
+## Running jobs
+
+```bash
+oscar/submit.sh [options] -- <command...>      # oscar/submit.sh --help for all options
+```
+
+| Option | Default | |
+|---|---|---|
+| `-n/--name` | `job` | run name → job name `reai-<name>` and run dir |
+| `-p/--partition` | `$REAI_GPU_PARTITION` (`gpu`) if GPUs > 0 else `batch` | use `gpu-debug` for quick GPU tests |
+| `-A/--account` | `$REAI_ACCOUNT`, else Oscar's default | Slurm account |
+| `-g/--gpus` | `1` | `0` for CPU-only jobs |
+| `-c/--cpus` | `4` | CPU cores (`--cpus-per-task`) |
+| `-m/--mem` | `16G` | system RAM |
+| `-t/--time` | `01:00:00` | walltime |
+| `--run-dir` | new dir | submit into an existing run dir (to continue a run) |
+| `--sif` | `~/reai/images/reai-dev.sif` | pin a specific image |
+| `--sbatch-arg` | — | pass any extra sbatch flag (repeatable) |
+| `--dry-run` | — | print the sbatch command only |
+
+Inside the container:
+- The repo is at `/app`. This is your live checkout, not the copy baked into the image.
+- `$REAI_RUN_DIR` is the run directory, and it's writable.
+- The host environment is cleared (`--cleanenv`), and `~/.local` Python packages are ignored.
+- Only these host variables pass through: `CUDA_VISIBLE_DEVICES`, `PYTHONHASHSEED`, and anything in `REAI_ENV_FILE`.
+
+```bash
+# CPU smoke test (Crafter random agent)
+oscar/submit.sh -n crafter-smoke -g 0 -c 1 -m 4G -t 00:10:00 -- python run_random.py
+
+# Check the container can see an allocated GPU
+oscar/submit.sh -n gpu-check -p gpu-debug -g 1 -c 1 -m 4G -t 00:05:00 -- nvidia-smi
+
+# Reproducible Crafter episodes need a fixed hash seed (see Known issues)
+PYTHONHASHSEED=0 oscar/submit.sh -n crafter-smoke -g 0 -c 1 -m 4G -t 00:10:00 -- python run_random.py
+```
+
+**Secrets** (for example personal S3 keys) go in a private file, outside the repo:
+
+```bash
+umask 077; printf 'KEY=value\n' > ~/.reai.env
+REAI_ENV_FILE=~/.reai.env oscar/submit.sh ...
+```
+
+Never put secrets on the command line, because the command is logged to
+`run_info.txt`. `.env` is excluded from the Docker build (`.dockerignore`), so
+credentials can't end up inside a shared image.
+
+**Continuing a run:** `oscar/submit.sh --run-dir <existing run dir> ... -- <cmd>`.
+The new job writes its own `slurm-<jobid>.out` and appends to `run_info.txt`.
+Whether training actually resumes depends on the training code reading its
+checkpoint from `$REAI_RUN_DIR`, which doesn't exist yet.
+
+## Monitoring
+
+```bash
+myq                                         # your jobs (CCV helper)
+tail -f /oscar/scratch/$USER/reai/runs/<run>/slurm-<jobid>.out
+column -s, -t < /oscar/scratch/$USER/reai/runs/<run>/gpu_usage_<jobid>.csv | tail
+srun --jobid=<jobid> --overlap nvidia-smi   # live GPU view inside a running job
+seff <jobid>                                # CPU/RAM usage after it ends
+sacct -j <jobid> --format=JobID,State,Elapsed,MaxRSS,ReqMem,AllocTRES%40
+scancel <jobid>
+```
+
+GPU jobs sample utilisation, memory, and power every 30 s into
+`gpu_usage_<jobid>.csv` (set `REAI_GPU_LOG_INTERVAL` to change the interval). Each job's
+footer reports peak RAM.
+
+## Sharing with teammates
+
+- **The team has no shared Oscar storage yet** (as of 2026-11-10). Check yours
+  with `checkquota` and `groups`. If `~/data` points at a course directory from
+  another class, don't put project data there.
+- So the default setup is **per-user**. Everyone uses the same scripts and the
+  same Dockerfile, but has their own image, runs, and credentials. Your default
+  scratch root is private, so nobody can read anyone else's runs.
+- **Once a group directory exists:** a PI or faculty sponsor has to request it,
+  along with a Unix group, from CCV (support@ccv.brown.edu). Then each person
+  sets this in `~/.reai_oscar.env`:
+  ```bash
+  REAI_IMAGE_DIR=/oscar/data/<group>/reai/images          # one SIF for everyone
+  REAI_RUNS_ROOT=/oscar/data/<group>/reai/runs/$USER      # runs stay separate per person
+  ```
+  New run dirs follow your `umask`. Use `umask 027` so the group can read your
+  runs but not change them. Credentials stay in each person's own `REAI_ENV_FILE`.
+- **Teammates without Docker:** if the Docker owners publish the image to a
+  registry, anyone can build the SIF on Oscar with
+  `apptainer build reai-dev.sif docker://<registry>/<image>:<tag>` (in an
+  `interact` session or job). That's their call; nothing here publishes images.
+
+## Status
+
+Validated on 2026-11-10 on an exploratory account, using the team Dockerfile at
+`b8e2285` plus the `.dockerignore` fix, with Apptainer 1.4.x.
+
+| Check | Result |
+|---|---|
+| amd64 image builds from the team Dockerfile on an Apple Silicon Mac; imports Crafter; contains no `.env` | ✅ |
+| Tarball → SIF on a compute node (`build_sif.sh`) | ✅ ~3 min, 110 MB, sha256 recorded |
+| Crafter episode inside the container on a CPU node (`batch`) | ✅ 113 MB peak RAM |
+| GPU passthrough (`--nv`) on `gpu-debug` | ✅ Quadro RTX 6000 (24 GB, CUDA 12.9) visible in container; Crafter ran; GPU CSV written |
+| Run dirs unique when submitted in the same second | ✅ |
+| `--run-dir` reuse: new log, appended `run_info.txt`, container can write to run dir | ✅ |
+| `REAI_ENV_FILE` reaches the container (dummy value only) | ✅ |
+
+**Not integrated yet**: these wait on code that isn't in the repo.
+1. **World-model training (Peiyuan).** Once it's pushed, identify its entry point
+   and dependencies, then run it with `submit.sh`.
+2. **GPU framework.** The image has no JAX or PyTorch yet. Whoever adds them goes
+   through the Dockerfile and requirements, not this directory. Then rebuild the
+   SIF and run a short `gpu-debug` job that lists devices and runs a small
+   computation. Measure GPU memory and throughput (from the GPU CSV and `seff`)
+   with a small config before sizing long `gpu` runs.
+3. **Checkpoints and resume.** The training code must save under `$REAI_RUN_DIR`
+   and resume from it. `--run-dir` already supports resubmitting into the same
+   directory.
+4. **S3 backup (S3 owner).** Back up the run directories. Credentials go in each
+   person's `REAI_ENV_FILE`.
+5. **Training dashboards and viewers.** These depend on the logger the training
+   code uses.
+
+## Known issues
+
+- **Crafter episodes aren't reproducible across processes by default.**
+  `run_random.py` with `seed=0` gave different episodes across runs: locally
+  154/140/154 steps, and on Oscar 154 then 139. With `PYTHONHASHSEED=0` it was
+  repeatable locally (193/193), but two Oscar jobs on different nodes
+  still differed (142 vs 185 steps). The cause is not identified. Before comparing
+  real vs. predicted rollouts, the evaluation code should verify determinism, or
+  log full trajectories instead of relying on seeds.
+- Apptainer prints `warn xattr ... ENOTSUP` while building SIFs on scratch.
+  This is harmless.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `container not found` | Build it (setup step 4) or pass `--sif` |
+| `exec format error` / illegal instruction | Image was built for arm64; use `oscar/build_image.sh` (forces `linux/amd64`) |
+| Pending with `(QOSMax…)` / `(AssocGrp…RunMinutes…)` | Request exceeds your limits or remaining budget; check `oscar/setup_user.sh` and shrink `-g/-c/-m/-t` |
+| Pending with `(Resources)` / `(Priority)` | Normal queueing; `gpu-debug` is faster for jobs under 1 h |
+| `git clone` asks for a username | Repo is private; see setup step 2 |
+| Python picks up wrong packages | Don't remove `--cleanenv`/`PYTHONNOUSERSITE`; rebuild the image after dependency changes |
+| Disk quota errors in `$HOME` | `env.sh` sends the Apptainer cache to scratch; clear `~/.apptainer` if it was created earlier |
+| `ssh oscar` asks for Duo every time | Check `ControlMaster`/`ControlPath`; `ssh -O check oscar` |
