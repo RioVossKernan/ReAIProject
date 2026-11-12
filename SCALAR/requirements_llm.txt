@@ -1,0 +1,2 @@
+# Separate environment for serving the open-weight LLM on OSCAR (conflicts with jax CUDA deps)
+vllm

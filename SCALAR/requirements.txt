@@ -1,0 +1,10 @@
+# RL / pipeline environment (JAX). On OSCAR install jax with CUDA:  pip install -U "jax[cuda12]"
+jax>=0.4.30
+flax>=0.10
+optax>=0.2
+craftax==1.7.0
+numpy
+pyyaml
+orjson
+openai>=1.40      # OpenAI-compatible client used to talk to the vLLM server
+pytest

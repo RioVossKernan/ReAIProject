@@ -1,0 +1,25 @@
+A skill specification is a hypothesis. We trained a policy on it, and it now succeeds sometimes. Below are summaries of SUCCESSFUL executions. Use them to correct the specification's quantities so they match what was actually needed.
+
+# Observable state interface
+{{INTERFACE}}
+
+# Other skills (gains)
+{{SKILLS}}
+
+# Current specification
+{{SKILL}}
+
+# Successful executions (state at skill start -> events -> state at skill end)
+{{TRAJECTORIES}}
+
+# Instructions
+- `requirements`: the smallest amounts that were sufficient at the skill's start across these executions. If the agent always collected a material DURING the skill before succeeding, that material was needed. If the agent started with more than needed and some was left unused, lower the requirement.
+- `consumption`: what actually decreased because of the skill (compare start and end, and ignore what was collected during the skill).
+- `gain`: what actually increased.
+- Tools (pickaxes, swords) are DURABLE. Keep tool requirements that the skill needs, and never consume tools.
+- Keep the skill's purpose and primary gain. Only fix quantities, missing or unnecessary requirements, and consumption.
+- Prefer requirement keys that existing skills provide: {{GAIN_KEYS}}
+
+# Output
+Return ONLY valid JSON:
+{"reasoning": "<short>", "changed": true|false, "requirements": {...}, "consumption": {...}, "gain": {"<key>": {"type": "...", "expression": "lambda n: ..."}}}

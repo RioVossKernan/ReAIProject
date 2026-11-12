@@ -1,0 +1,124 @@
+"""One curriculum stage: train the target skill (last step of a plan prefix),
+with its prerequisite skills executing (and still training) before it.
+"""
+from __future__ import annotations
+
+import collections
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+from scalar.planner.planner import Plan
+from scalar.rl.executor import Executor, NUM_ACTIONS
+from scalar.rl.ppo import PPOStage, RunnerState
+from scalar.skills.codegen import compile_skill_code
+from scalar.skills.library import SkillLibrary
+
+
+def build_stage(cfg, lib: SkillLibrary, prefix: Plan, budget_frames: int) -> PPOStage:
+    slots = prefix.unique_skills()
+    fns = [compile_skill_code(lib[name].reward_code) for name in slots]
+    ex = Executor(
+        step_slot=[slots.index(s.skill) for s in prefix.steps],
+        step_n=[s.n for s in prefix.steps],
+        reward_fns=[f.reward for f in fns],
+        done_fns=[f.is_done for f in fns],
+        skill_timeout=int(cfg.training.skill_timeout),
+        frontier_enabled=bool(cfg.frontier.enabled),
+        restore_prob=float(cfg.frontier.restore_prob),
+        sense_radius=cfg.env.sense_radius,
+        max_timesteps=int(cfg.env.max_timesteps),
+    )
+    slot_ids = jnp.asarray([lib.ids[s] for s in slots], jnp.int32)
+    if int(slot_ids.max()) >= int(cfg.skills.max_skills):
+        raise ValueError("skill id exceeds skills.max_skills; increase it")
+    return PPOStage(executor=ex, slot_ids=slot_ids, cfg_ppo=cfg.ppo, budget_frames=budget_frames)
+
+
+class SuccessWindow:
+    """Rolling success rate over roughly the last `window` target attempts."""
+
+    def __init__(self, window: int):
+        self.window = window
+        self.buf = collections.deque()
+        self.att = 0
+        self.succ = 0
+        self.total_succ = 0
+
+    def add(self, succ: int, att: int):
+        self.buf.append((succ, att))
+        self.succ += succ
+        self.att += att
+        self.total_succ += succ
+        while self.buf and self.att - self.buf[0][1] >= self.window:
+            s, a = self.buf.popleft()
+            self.succ -= s
+            self.att -= a
+
+    @property
+    def rate(self) -> float:
+        return self.succ / self.att if self.att else 0.0
+
+
+@dataclass
+class StageResult:
+    status: str  # graduated | first_success | budget | stopped
+    success_rate: float
+    frames: int
+    total_successes: int
+    history: list = field(default_factory=list)
+
+
+def train_stage(
+    stage: PPOStage,
+    rs: RunnerState,
+    *,
+    budget_frames: int,
+    threshold: float,
+    min_attempts: int,
+    window: int,
+    stop_on_first_success: bool,
+    frames_done: int = 0,
+    log_every: int = 10,
+    logger: Callable[[dict], None] | None = None,
+    checkpoint: Callable[[RunnerState, int], None] | None = None,
+    ckpt_every: int = 50,
+    should_stop: Callable[[], bool] | None = None,
+) -> tuple[RunnerState, StageResult]:
+    win = SuccessWindow(window)
+    frames = frames_done
+    it = 0
+    t0 = time.time()
+    hist = []
+    status = "budget"
+    while frames < budget_frames:
+        rs, m = stage.update(rs)
+        m = jax.device_get(m)
+        it += 1
+        frames += stage.frames_per_update
+        win.add(int(m["successes"]), int(m["attempts"]))
+        rec = {k: float(v) for k, v in m.items()}
+        rec.update(frames=frames, success_rate=win.rate, window_attempts=win.att,
+                   fps=(frames - frames_done) / max(time.time() - t0, 1e-6))
+        hist.append(rec)
+        if logger and (it % log_every == 0):
+            logger(rec)
+        if checkpoint and it % ckpt_every == 0:
+            checkpoint(rs, frames)
+        if stop_on_first_success and win.total_succ > 0:
+            status = "first_success"
+            break
+        if win.att >= min_attempts and win.rate >= threshold:
+            status = "graduated"
+            break
+        if should_stop and should_stop():
+            status = "stopped"
+            break
+    if logger and hist:
+        logger(hist[-1])
+    return rs, StageResult(status=status, success_rate=win.rate, frames=frames,
+                           total_successes=win.total_succ, history=hist)

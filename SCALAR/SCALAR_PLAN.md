@@ -1,0 +1,349 @@
+# SCALAR on Craftax-Classic: Implementation Plan
+
+## Goal
+
+Train an agent to **collect a diamond** in Craftax-Classic, the JAX reimplementation of Crafter. We reimplement SCALAR (Zabounidis et al., [arXiv 2603.09036](https://arxiv.org/abs/2603.09036)), with one change: the only game knowledge the LLM receives is a **text rulebook we supply**.
+
+The full project pipeline:
+
+```
+world model ──► gameplay clips ──► VLM ──► text rulebook ──► [ SCALAR ] ──► trained agent
+                                                         ▲
+                     this plan covers only this part ────┘
+```
+
+Until the VLM rulebook exists, the stand-in rulebook is text from the **Crafter paper and README**. That text describes the achievements and the tech tree, but it leaves out most recipe quantities. That's useful: the VLM rulebook will be incomplete and noisy in similar ways, so SCALAR's self-correction (trajectory analysis) gets a real test from day one.
+
+No official SCALAR code is released, so everything below is reconstructed from the paper: its algorithm boxes and the Appendix D/E details.
+
+---
+
+## Progress
+
+*Last updated 2026-11-12. Legend: [x] done and tested · [~] written, not yet tested · [ ] not started. Setup commands and implementation notes are in [STATUS.md](STATUS.md).*
+
+**Phase 0: Scaffolding**
+- [x] Self-contained `SCALAR/` folder: `.venv`, `requirements.txt`, `requirements_llm.txt`, `pytest.ini`, `.gitignore`
+- [x] `configs/default.yaml` + `scalar/config.py` (YAML with `key=value` overrides)
+- [x] Stand-in rulebook `rulebooks/crafter_paper.md` (no recipe quantities)
+- [ ] Slurm templates in `slurm/` (colocated, LLM stage, RL stage)
+- [ ] GPU check on an OSCAR interactive node
+
+**Phase 1: Environment, abstract state, throughput**
+- [x] `AbstractState` from Craftax `EnvState` (`scalar/env/abstract_state.py`), tested against raw state and brute force
+- [x] `interface_spec.md` given to the LLM (a test keeps it in sync with the code)
+- [x] Frontier save/restore primitive (bit-exact test)
+- [ ] Throughput benchmark on A5000 / Quadro RTX; update the budget numbers in §3
+
+**Phase 2: LLM stages and skill library**
+- [x] Skill schema, safe `lambda n:` evaluation, versioned library with stable ids
+- [x] Sandboxed codegen + validation gate (oracle code passes; a suite of broken snippets is rejected)
+- [~] LLM client: vLLM/OpenAI-compatible, disk cache, `FakeLLM`, JSON extraction, retry with feedback (`scalar/llm/client.py`)
+- [~] Prompts (`scalar/llm/prompts/`) and stages: extract, prereqs, reward design+code, analyze success/failure, propose skill (`scalar/llm/stages.py`)
+- [ ] Tests for the LLM layer using `FakeLLM`
+- [ ] Choose the open model on OSCAR by validation pass rate; record in `docs/llm_selection.md`
+
+**Phase 3: Planner and oracle library**
+- [x] Oracle library with the true Craftax recipes (tests and baselines only)
+- [x] Count-aware planner: golden diamond plan, cycle and missing-provider errors, capacity check, feasibility and novelty
+
+**Phase 4: RL core**
+- [x] Shared-trunk, per-skill-head network; head reset, including its optimizer moments
+- [x] Skill-chain executor: skill switching, per-skill timeout, optimistic resets, frontier checkpointing
+- [x] PPO (GAE, clipping, linear LR annealing) and stage trainer with graduation logic
+- [x] M1 and M2 pass on CPU (see milestones below)
+
+**Phase 5: Full loop and trajectory analysis**
+- [~] Trajectory collection and summaries (`scalar/analysis/trajectories.py`). It runs each transition twice, which needs a refactor.
+- [ ] Applying revised specs (diff, library version bump, head reset, reward-code regeneration when the gain changes)
+- [ ] `scalar/loop.py`: resumable state machine, checkpoints, `events.jsonl`, staged mode (exit on LLM cache miss)
+- [ ] Failure analysis branch, revision cap, `propose_skill` on planning gaps
+
+**Phase 6: Evaluation and experiments**
+- [ ] `scalar/eval.py`: diamond success over 256 episodes, per-achievement rates, videos
+- [ ] Experiment matrix (baseline PPO, oracle, rulebook, ablations) with seeds
+
+**Milestones (§8)**
+- [x] **M1:** oracle `collect_wood` learned on CPU (91% success in about 86k frames)
+- [x] **M2:** oracle chain to `wood_pickaxe`, all stages graduated on CPU
+- [ ] **M3:** walking skeleton, `wood_pickaxe` from the rulebook with the real LLM
+- [ ] **M4:** fault injection corrected by trajectory analysis
+- [ ] **M5:** oracle diamond on OSCAR
+- [ ] **M6:** full diamond run from the rulebook
+
+**Next up:** tests for the LLM layer with `FakeLLM` → M4 → `loop.py` → `eval.py` → OSCAR scripts and model choice → M3, M5, M6.
+
+---
+
+## 1. How SCALAR works
+
+| Step | What happens | Who does it |
+|---|---|---|
+| 1. Skill extraction | Rulebook → list of skills, each with a name, description and `gain` | LLM |
+| 2. Prerequisite inference | For each skill: `requirements`, `consumption` and `ephemeral` | LLM |
+| 3. Reward code | For each skill: JAX functions `is_done(...)` and `reward(...)` | LLM |
+| 4. Planning | Backward chaining over skills, with resource counts, to the goal | Symbolic planner (ours) |
+| 5. Skill training | PPO with a shared trunk and one actor-critic head per skill. Prerequisite skills run first in each episode | RL |
+| 6. Trajectory analysis | On a skill's first success, send about 10 successful trajectories to the LLM, which corrects requirements and consumption. If success stays under 2%, the LLM adds missing prerequisites instead | LLM |
+| 7. Frontier checkpointing | Save the env state when the target skill's preconditions first hold. On termination, reset there with probability p=0.9 | RL infra |
+
+The main loop (the paper's Algorithms 1 and 2):
+
+```
+skills = extract(rulebook); infer_prereqs(skills); gen_reward_code(skills)
+while goal skill not graduated:
+    plan = planner.plan(goal)                    # ordered skills, with counts
+    s = first skill in plan that is not graduated
+    train(s, prereq_chain=plan[:index(s)])       # until it graduates or the budget runs out
+    if first success and not s.verified:
+        s' = trajectory_analysis(s, successful_trajectories)
+        if s' != s: replace s, reset head s, retrain
+        s.verified = True
+    if budget exhausted (or success < 2%):
+        s' = failure_analysis(s, failed_trajectories)   # adds missing prereqs
+```
+
+---
+
+## 2. Decisions so far
+
+| Topic | Decision | Notes |
+|---|---|---|
+| Environment | **Craftax-Classic** (`craftax` pip package), symbolic observations | Same rules as Crafter, runs on GPU. The original `crafter` stays in the repo as an optional final eval |
+| Goal | **Collect Diamond** only | Matches the paper's headline result. All-achievement mode is out of scope |
+| Rulebook | **Text**. Stand-in: Crafter paper and README | Stored in `scalar/rulebooks/`. The VLM rulebook will drop in later |
+| LLM | **Open-weight model served on OSCAR** with vLLM (OpenAI-compatible API) | 24 GB GPUs. See §3 |
+| Compute | OSCAR **`gpu` partition** (24 GB cards: A5000, RTX 3090, Quadro RTX, TITAN RTX) | No `gpu-he`, so budgets are cut from the paper's |
+| RL | PPO, written in JAX with flax and optax, in the PureJaxRL style | The paper used PPO. We follow its hyperparameters, with budgets scaled down |
+
+### What the LLM may see
+
+To keep the comparison between rulebooks fair, the LLM receives **only**:
+1. the rulebook text;
+2. an **interface spec**: the names of the inventory fields, block types, achievements and intrinsics it can reference in code. The paper gave this too. It is an API, not game knowledge;
+3. its own earlier outputs (the skill library) and trajectory summaries from our own RL runs.
+
+The true recipes from the Craftax source are **never put in a prompt**. They are used only by tests and by an "oracle" skill library for debugging (§5, Phase 3).
+
+---
+
+## 3. OSCAR setup
+
+**GPUs.** The `gpu` partition's cards all have 24 GB. Prefer Ampere cards (`--constraint=a5000` or `geforce3090`) for bf16 and faster JAX. Turing cards (`quadrortx`, `titanrtx`) also work. Check the exact `--constraint` and `--gres` syntax with `sinfo` or CCV support. Walltime limits aren't published, so **every job must be resumable** (§4, `loop.py`).
+
+**Two environments.** vLLM and JAX have conflicting CUDA and pip dependencies, so use two separate virtualenvs:
+- `envs/rl`: `jax[cuda12]`, `flax`, `optax`, `craftax`, `pyyaml`, `orjson`
+- `envs/llm`: `vllm`, `openai` (client)
+
+**Serving the LLM.** The model must write correct, branch-free JAX code, so a strong coding model matters more than a general chat model. Choose a ~30B coder or reasoning model quantized to fit one or two 24 GB GPUs (AWQ or GPTQ int4, or FP8 split across 2 cards with `--tensor-parallel-size 2`). Shortlist current models during Phase 2 and pick by **measured pass rate on our reward-code validation suite** (§5, Phase 2). The model name goes in config, never in code. Use temperature 0 and cache every response by (prompt hash, model) so runs replay exactly.
+
+**Job layout.** The LLM is only called between training stages, roughly 50–150 times per run (the paper used about 1.4M input tokens in total). There are two modes, chosen in config:
+- **Co-located (default):** one Slurm job with 2–3 GPUs. vLLM runs on GPU 0 (or 0–1) and JAX training on the last GPU. Simple, but the LLM GPU sits idle most of the time.
+- **Staged:** the loop runs as a state machine. LLM stages run in a short vLLM job and RL stages in a longer JAX job, handing off through the run directory. This uses fewer GPU-hours and fits walltime limits better. Implement it once co-located mode works.
+
+**Budget estimate (measure in Phase 1).** The paper reports about 1e9 frames per hour on an H100 with 1024 envs. We assume about 3–5× slower on an A5000 or 3090, so roughly 2–5e8 frames per hour. Starting budgets:
+- 3e7 frames per skill (paper: 1e8), with early stop at graduation;
+- expect about 12–18 skills on the path to diamond, plus retrains after spec corrections;
+- **a full diamond run takes about 1–3 GPU-days**, and we need several seeds plus ablations. Phase 1's throughput benchmark replaces these guesses.
+
+---
+
+## 4. Code layout
+
+New top-level package. `World_Model/` is not touched.
+
+```
+scalar/
+  config/
+    default.yaml              # all hyperparameters, thresholds and the model name
+    oscar/                    # Slurm templates: colocated.sbatch, llm_stage.sbatch, rl_stage.sbatch
+  rulebooks/
+    crafter_paper.md          # stand-in rulebook (from the Crafter paper and README)
+    README.md                 # rulebook format notes; how the VLM rulebook plugs in
+  env/
+    interface_spec.md         # inventory, blocks, achievements, intrinsics given to the LLM
+    abstract_state.py         # AbstractState pytree built from the Craftax EnvState
+    wrappers.py               # symbolic obs, skill reward and termination, frontier reset
+  llm/
+    client.py                 # OpenAI-compatible client; temp 0; disk cache; retries; JSON repair
+    prompts/                  # extract.md, prereqs.md, reward_design.md, reward_code.md,
+                              # traj_success.md, traj_failure.md
+  skills/
+    spec.py                   # Skill dataclass, JSON schema, (de)serialization
+    codegen.py                # turns LLM code strings into jittable functions in a restricted namespace
+    validate.py               # static checks and rollout smoke tests for generated code
+    library.py                # SkillLibrary: versioned on disk, with spec history
+    oracle.py                 # hand-written true skills, for tests and debugging only
+  planner/
+    planner.py                # count-aware backward chaining; feasibility and novelty checks
+  rl/
+    networks.py               # shared trunk and per-skill heads (selected by skill id)
+    ppo.py                    # jitted PPO update (GAE, clipping, minibatches)
+    executor.py               # runs the prerequisite chain, then the target skill, in vectorized envs
+    frontier.py               # frontier state buffer and probabilistic resets
+    rollout_log.py            # records abstract-state trajectories for analysis
+  analysis/
+    summarize.py              # trajectory → compact text (action counts; inventory, vital and achievement changes)
+    revise.py                 # applies the LLM's corrected spec; diffs against the old one
+  loop.py                     # resumable main loop (state machine over stages)
+  eval.py                     # diamond success rate, per-achievement rates, video export
+  tests/
+runs/<run_id>/               # created at runtime (gitignored)
+  state.json                  # loop state: current stage, current skill, counters
+  library/v{k}.json           # skill library, one version per revision
+  llm_cache/                  # prompt hash → response
+  ckpt/                       # network params and optimizer state
+  logs/metrics.jsonl
+```
+
+---
+
+## 5. Phases
+
+Each phase ends with a concrete check. Phases 2 and 4 can run in parallel once Phase 1 is done.
+
+### Phase 0: Scaffolding (½ day)
+- Create the `scalar/` package, `config/default.yaml`, the two env requirement files, the Slurm templates, and add `runs/` to `.gitignore`.
+- Write `rulebooks/crafter_paper.md`: the paper's environment description (world, resources, achievements, tech-tree text) plus the README's action and achievement lists. Keep only what those sources state. Don't add recipe quantities they leave out.
+- **Check:** `python -c "import craftax, jax; print(jax.devices())"` shows a GPU on an OSCAR interactive node (`interact -q gpu -g 1`).
+
+### Phase 1: Environment, abstract state, throughput (1–2 days)
+- `AbstractState`: inventory (wood, stone, coal, iron, diamond, sapling; tool flags), the 22 achievements, intrinsics (health, food, drink, energy), and for each block type the offsets of the K nearest instances. Everything is computed from Craftax's `EnvState` inside `jit`.
+- `interface_spec.md`: a description of the fields above, which is what the LLM writes code against.
+- Wrapper API: `reward_fn(z, z_next) -> float` and `done_fn(z, z_next, achievements, n) -> bool`, applied per skill inside the vectorized step.
+- Frontier checkpointing primitive: Craftax state is a pytree, so "save" is a `jnp.where` select into a buffer and "restore" is a select back. No serialization needed.
+- **Benchmark:** frames per second for random actions and for a PPO-sized forward pass at 512, 1024 and 2048 envs, on an A5000 and on a Quadro RTX. Update the budget numbers in §3.
+- **Check:** unit tests show AbstractState matches the raw env state across 10k random steps, and a save/restore round-trip is bit-exact.
+
+### Phase 2: LLM stages and the skill library (3–4 days)
+- Skill schema, following the paper's Appendix E.2:
+  ```json
+  {
+    "skill_name": "make_stone_pickaxe",
+    "description": "Craft a stone pickaxe at a crafting table.",
+    "requirements": {"wood": "lambda n: 1*n", "stone": "lambda n: 1*n", "wood_pickaxe": "lambda n: 1"},
+    "consumption":  {"wood": "lambda n: 1*n", "stone": "lambda n: 1*n"},
+    "gain": {"stone_pickaxe": {"type": "inventory", "expression": "lambda n: 1"}},
+    "ephemeral_requirements": ["place_table"],
+    "ephemeral": false
+  }
+  ```
+  *(The values above show the format only. They are not claimed to be the true recipe.)*
+- Prompts, adapted from Appendix E. Each one returns strict JSON and is checked against the schema, with one retry that includes the validation error:
+  1. **extract**: rulebook + interface spec → skills with `gain` only (no prerequisites yet).
+  2. **prereqs**: one skill + rulebook + the other skills' gains → `requirements` (a superset of consumption; direct prerequisites only; tools never consumed) and `ephemeral`.
+  3. **reward_design** → sparse term + dense shaping term (coefficient ≤ 0.01).
+  4. **reward_code** → JAX source for `is_done` and `reward`. Rules: no Python `if` on traced values (use `jnp.where`), no state kept between calls, and only the interface-spec fields. Combined reward = `sparse + (sparse == 0) * dense`.
+- `codegen.py`: `exec` the generated code into a namespace containing only `jnp` and the interface types, then `jax.jit` it.
+- `validate.py` (the gate before any RL):
+  - it parses, jits, and returns the right shapes and dtypes;
+  - over 10k random-policy steps: no NaN or Inf, `is_done` is not constantly true, and the reward stays within bounds;
+  - **sanity check against scripted states**: e.g. for `collect_wood`, a state where wood went up must give `is_done = True`.
+  - On failure, regenerate up to N times, including the error message in the prompt.
+- **Model selection:** run Phase 2 end to end with 2–3 candidate open models. Choose by validation pass rate and by how many generated skills match `oracle.py`. Record the results in `docs/llm_selection.md`.
+- **Check:** with the stand-in rulebook, the chosen model produces a library whose reward code passes validation for every skill on the diamond path.
+
+### Phase 3: Planner and oracle library (2 days, can overlap Phase 2)
+- `oracle.py`: hand-written true skills (correct quantities, from the Craftax source) with matching reward code. Used **only** for tests, for debugging RL, and as an upper-bound baseline.
+- Planner:
+  - a dependency graph from `gain` keys to the skills that provide them;
+  - count-aware backward chaining from `collect_diamond`: add up consumption over the chain (e.g. wood used for the table, then for the pickaxe), expand ephemeral requirements once per placement, and skip tools already owned;
+  - output: an ordered list of `(skill, repetitions n)`;
+  - **feasibility**: every requirement can be traced back to skills with no requirements (breadth-first search). **Novelty**: a newly proposed skill's gain isn't already provided by a validated skill;
+  - handle cycles and unsatisfiable requirements with a clear error, which routes to failure analysis.
+- **Check:** on the oracle library, `plan("collect_diamond")` gives the correct ordered chain and counts (golden test). On an LLM-generated library it produces some chain, or a readable error.
+
+### Phase 4: RL core (4–6 days, can overlap Phase 2)
+- Network: an MLP trunk (first 512-unit layer shared across skills) plus 3-layer actor-critic heads for each skill. All heads are computed in one batched call and indexed by the active skill id, so the code stays jittable. Up to `max_skills` heads are pre-allocated.
+- Executor: each env tracks `(active_skill, plan_position, executions_count)`. When the active skill's `is_done` fires, the env moves to the next skill in the chain. The episode ends when the target skill finishes, on death, or at the time limit.
+- PPO on target-skill steps (the paper's hyperparameters: lr 2e-4 annealed linearly, clip 0.2, entropy 0.01, value coef 0.5, grad norm 1.0, 4 epochs, 8 minibatches, γ 0.99, λ 0.8, 64-step rollouts). Prerequisite-skill steps also update their own heads, so prerequisites keep improving instead of being frozen.
+- Graduation: rolling success rate of the target skill ≥ `grad_threshold`. The paper gives both 30% and 80%; start at 30% for intermediate skills and use 80%+ for the goal, both set in config.
+- `rollout_log.py`: keep the last M episodes' abstract-state sequences (z₀…z_T, actions, skill switches) on the host for analysis.
+- **Check (oracle library, no LLM):** training along the oracle plan reaches diamond success > 0 and improving. This **separates RL bugs from LLM errors** and must work before Phase 5.
+
+### Phase 5: Full loop and trajectory analysis (3–4 days)
+- `loop.py` as a resumable state machine with stages `EXTRACT → PREREQS → REWARDS → PLAN → TRAIN(skill) → ANALYZE(skill) → …`. State is saved after every stage and every N PPO updates, so a job killed at walltime resumes where it stopped.
+- Success analysis (triggered at the first nonzero success, once per skill):
+  - `summarize.py` takes K=10 successful trajectories and produces, for each, the start state, the end state, action counts, and the timesteps where inventory, vitals or achievements changed.
+  - The LLM returns a revised `requirements`/`consumption`/`gain`. `revise.py` diffs it against the current spec. If they differ: write library version k+1, re-plan, **reset that skill's head**, and retrain.
+- Failure analysis (success < 2% after the budget, or no success at all; set in config):
+  - send failure summaries plus the other skills' gain keys; the LLM adds missing prerequisites. Rule from the paper: when the agent dies of starvation, thirst or exhaustion, add item prerequisites, not achievement prerequisites;
+  - limit the number of revisions per skill, then fall back to a flagged human-review state.
+- Frontier checkpointing: save state when the target skill's preconditions first hold during the prerequisite chain, and on target termination restore from the buffer with p=0.9. Advance the frontier buffer when the skill graduates.
+- **Check:** one full run from the stand-in rulebook reaches the goal skill, and the run directory shows the spec revisions in its library versions.
+
+### Phase 6: Evaluation and experiments (ongoing)
+- `eval.py`: diamond success rate over 256 episodes (the paper's metric), success rate for each skill on the plan, per-achievement rates, frames spent per skill, number of spec revisions, LLM token totals, and videos.
+- Experiment matrix (3 seeds minimum, 5 if compute allows):
+
+  | Run | Purpose |
+  |---|---|
+  | PPO baseline, standard Crafter reward | standard reference |
+  | SCALAR + oracle library | upper bound (perfect knowledge) |
+  | SCALAR + Crafter paper rulebook | main stand-in result |
+  | ...without trajectory analysis | how much self-correction matters |
+  | ...without frontier checkpointing | sample-efficiency ablation |
+  | SCALAR + VLM rulebook (later) | the project's main result |
+
+- Optional: evaluate the trained policy on the original `crafter` package through a symbolic-obs adapter.
+
+---
+
+## 6. Interface with the future VLM rulebook
+
+- A rulebook is **plain text (Markdown)**. SCALAR imposes no structure on it.
+- The interface spec is a **separate input**, so the VLM can use any wording. The `extract` prompt maps the rulebook's terms onto the interface vocabulary, e.g. "timber" → `wood`. If the VLM coins concepts that aren't in the spec (e.g. "night"), the skill is dropped at validation and logged. Those logs are useful feedback for the VLM side.
+- Every run records the rulebook's hash, so results can be traced to the exact rulebook version.
+- Number of revisions and frames spent on revisions per run measure **rulebook quality**: a better rulebook should need fewer corrections. This gives the VLM work an evaluation signal beyond final diamond success.
+
+---
+
+## 7. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Open 24 GB models write broken or wrong JAX reward code | Strict validator plus a regenerate loop with error feedback; model chosen by measured pass rate; oracle comparison report |
+| 24 GB GPUs are too slow for the paper's budgets | Measure in Phase 1; 3e7 frames per skill with early stop; frontier checkpointing focuses frames on the target skill |
+| Unknown OSCAR walltime limits or job interruptions | Resumable state machine; frequent checkpoints; staged job mode |
+| Stand-in rulebook lacks quantities, so wrong prerequisites | This is what trajectory analysis is for. Cap revisions and flag skills for review |
+| RL bugs get mistaken for LLM mistakes | Phase 4 must pass on the oracle library before the full loop |
+| Paper ambiguities (graduation threshold, failure trigger, planner details) | All are config options; choices recorded in `docs/decisions.md` |
+
+---
+
+## 8. Testing as we go
+
+We do **not** wait for the full pipeline before testing. Each layer is tested on its own, mostly on a laptop CPU (JAX CPU backend, few envs). After that, a reduced end-to-end "walking skeleton" runs long before the diamond run.
+
+**Test layers**
+
+| Layer | How it is tested | Where |
+|---|---|---|
+| Abstract state / wrappers | Unit tests against raw `EnvState` over random rollouts; save/restore is bit-exact | laptop (pytest) |
+| Skill schema, codegen, validator | Oracle reward code must pass; a set of **deliberately broken** snippets (Python `if` on traced values, NaN, always-done, unknown field) must each be rejected with the right error | laptop |
+| LLM stages | (1) **Fake LLM**: a scripted client returns fixed JSON, which tests parsing, retries and schema checks deterministically; (2) **replay cache**: real responses recorded once, then replayed in CI; (3) real model via any OpenAI-compatible server (vLLM on OSCAR, or a small local model) | laptop / OSCAR |
+| Planner | Golden test: the oracle library must give the exact diamond chain and counts. Property tests: cycles, missing providers, tool reuse | laptop |
+| RL core | **Learning tests** with oracle skills: `collect_wood` must reach ≥ X% success within a small frame budget (minutes on CPU). Longer chains run on OSCAR | laptop → OSCAR |
+| Trajectory analysis | **Fault injection**: start from the oracle library with wrong quantities (e.g. iron pickaxe needs 5 iron) or a missing prerequisite, and check the analysis stage corrects it. Run with the fake LLM first, then the real one | laptop → OSCAR |
+| Frontier checkpointing | Measure the fraction of frames spent on the target skill with p=0 vs p=0.9 (should rise sharply) | OSCAR |
+
+**Milestones, in order**
+1. **M1, oracle skill on CPU:** `collect_wood` learned from oracle reward code. (Phases 1 and 4 core)
+2. **M2, short oracle chain:** goal `make_wood_pickaxe` (wood → table → pickaxe) using the planner and executor. No LLM.
+3. **M3, walking skeleton with the LLM:** goal `make_wood_pickaxe` from the **Crafter-paper rulebook** through every LLM stage. This is the first real end-to-end test, on a short chain.
+4. **M4, fault-injection loop:** a corrupted oracle library is fixed by trajectory analysis.
+5. **M5, oracle diamond:** SCALAR with the oracle library reaches diamond on OSCAR (the upper bound).
+6. **M6, full run:** diamond from the Crafter-paper rulebook. Then ablations and seeds.
+
+The goal skill is a config option, so M3 → M6 uses the same code with a longer chain.
+
+## 9. Resolved questions
+- **Compute:** priority and limits are sufficient. Co-located mode (vLLM and JAX in one job) is the default. Staged mode is still implemented for robustness, but it isn't urgent.
+- **LLM serving on compute nodes:** allowed. Weights go in project storage.
+- **Timeline:** as soon as possible, with full scope. Nothing is dropped.
+
+## References
+- SCALAR: [arXiv 2603.09036](https://arxiv.org/abs/2603.09036) (Appendix D: implementation; Appendix E: prompts)
+- Craftax: [github.com/MichaelTMatthews/Craftax](https://github.com/MichaelTMatthews/Craftax); baselines: [Craftax_Baselines](https://github.com/MichaelTMatthews/Craftax_Baselines)
+- Crafter: Hafner 2021 ([arXiv 2109.06780](https://arxiv.org/abs/2109.06780)); `World_Model/crafter-main/`
+- OSCAR docs: [System hardware](https://docs.ccv.brown.edu/oscar/system-overview), [Slurm partitions](https://docs.ccv.brown.edu/oscar/submitting-jobs/slurm), [GPU jobs](https://docs.ccv.brown.edu/oscar/gpu-computing/submit-gpu)

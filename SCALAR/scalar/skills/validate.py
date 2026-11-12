@@ -1,0 +1,160 @@
+"""Validation gate for generated reward / termination code (plan Phase 2).
+
+A skill's code must pass all checks before any RL time is spent on it:
+  1. static checks + compile (codegen.py)
+  2. traces under jit+vmap; outputs are scalars per env, done is boolean-like
+  3. on random-rollout transitions: rewards finite and bounded; done is not
+     trivially true at the skill's start, and not constantly true
+  4. synthetic success: a state where the skill's declared gain has been
+     obtained must give done=True and a positive reward, and the unchanged
+     state must give done=False.
+Error messages are written to be fed back to the LLM.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+from scalar.env.abstract_state import AbstractState, abstract_state
+from scalar.skills.codegen import CodegenError, CompiledSkillFns, compile_skill_code
+from scalar.skills.spec import Skill
+
+REWARD_BOUND = 10.0
+MAX_DONE_FRACTION = 0.5
+
+
+@lru_cache(maxsize=2)
+def sample_transitions(num_envs: int = 16, steps: int = 128, seed: int = 0):
+    """(start, prev, curr) abstract states from random rollouts, flattened."""
+    from craftax.craftax_classic.envs.craftax_symbolic_env import CraftaxClassicSymbolicEnvNoAutoReset
+
+    env = CraftaxClassicSymbolicEnvNoAutoReset()
+    params = env.default_params
+
+    def one_env(key):
+        k0, k1 = jax.random.split(key)
+        _, state = env.reset_env(k0, params)
+        z0 = abstract_state(state)
+
+        def step(s, k):
+            ka, ks = jax.random.split(k)
+            a = jax.random.randint(ka, (), 0, 17)
+            _, s2, _, _, _ = env.step_env(ks, s, a, params)
+            return s2, (abstract_state(s), abstract_state(s2))
+
+        _, (prev, curr) = jax.lax.scan(step, state, jax.random.split(k1, steps))
+        start = jax.tree_util.tree_map(lambda x: jnp.broadcast_to(x, (steps,) + x.shape), z0)
+        return start, prev, curr
+
+    out = jax.jit(jax.vmap(one_env))(jax.random.split(jax.random.PRNGKey(seed), num_envs))
+    flat = jax.tree_util.tree_map(lambda x: x.reshape((-1,) + x.shape[2:]), out)
+    return flat
+
+
+def _first(z):
+    return jax.tree_util.tree_map(lambda x: x[0], z)
+
+
+def _synthetic_success(skill: Skill, base: AbstractState, n: int):
+    """Return (start, success_state) or None if the gain can't be synthesized."""
+    start = base
+    succ = base
+    made_any = False
+    for key, g in skill.gain.items():
+        amt = max(1, g.amount(n))
+        if g.type == "inventory":
+            start = start.replace(inventory=start.inventory.replace(**{key: jnp.int32(0)}))
+            succ = succ.replace(inventory=succ.inventory.replace(**{key: jnp.int32(min(9, amt))}))
+            made_any = True
+        elif g.type == "achievement":
+            from scalar.env.abstract_state import ACHIEVEMENT_NAMES
+            i = ACHIEVEMENT_NAMES.index(key)
+            start = start.replace(achievements=start.achievements.at[i].set(False))
+            succ = succ.replace(achievements=succ.achievements.at[i].set(True))
+            made_any = True
+        elif g.type == "intrinsic":
+            start = start.replace(**{key: jnp.int32(max(0, 9 - amt))})
+            succ = succ.replace(**{key: jnp.int32(9)})
+            made_any = True
+    if not made_any:
+        return None
+    # keep the rest of the state consistent between start and success
+    return start, succ
+
+
+def validate_compiled(skill: Skill, fns: CompiledSkillFns, n: int = 1) -> list[str]:
+    errs: list[str] = []
+    start, prev, curr = sample_transitions()
+    N = prev.health.shape[0]
+    nn = jnp.full((N,), n, jnp.int32)
+
+    try:
+        done = jax.jit(jax.vmap(fns.is_done))(prev, curr, start, nn)
+        rew = jax.jit(jax.vmap(fns.reward))(prev, curr, start, nn)
+    except Exception as e:
+        msg = str(e).splitlines()[0][:300]
+        return [f"code failed under jax.jit/vmap: {type(e).__name__}: {msg}"]
+
+    if done.shape != (N,):
+        errs.append(f"task_is_done must return a scalar per call; got shape {done.shape[1:]}")
+    if rew.shape != (N,):
+        errs.append(f"task_reward must return a scalar per call; got shape {rew.shape[1:]}")
+    if errs:
+        return errs
+    if not (jnp.issubdtype(done.dtype, jnp.bool_) or jnp.issubdtype(done.dtype, jnp.integer)):
+        errs.append(f"task_is_done must return a bool; got dtype {done.dtype}")
+    rew = np.asarray(rew, np.float64)
+    done = np.asarray(done).astype(bool)
+    if not np.all(np.isfinite(rew)):
+        errs.append("task_reward produced NaN or inf on ordinary game states")
+    elif np.abs(rew).max() > REWARD_BOUND:
+        errs.append(f"task_reward magnitude {np.abs(rew).max():.2f} exceeds bound {REWARD_BOUND}")
+    if done.mean() > MAX_DONE_FRACTION:
+        errs.append(f"task_is_done is True on {done.mean():.0%} of random transitions; it should only be True once the goal is achieved")
+
+    # trivially done at start?
+    s0 = _first(start)
+    try:
+        d0 = bool(fns.is_done(s0, s0, s0, jnp.int32(n)))
+        r0 = float(fns.reward(s0, s0, s0, jnp.int32(n)))
+    except Exception as e:
+        return errs + [f"code failed on a single state: {type(e).__name__}: {str(e)[:200]}"]
+    if d0:
+        errs.append("task_is_done is True when nothing has happened since the skill started (prev == curr == start)")
+
+    syn = _synthetic_success(skill, s0, n)
+    if syn is not None:
+        st, succ = syn
+        try:
+            d_succ = bool(fns.is_done(st, succ, st, jnp.int32(n)))
+            d_none = bool(fns.is_done(st, st, st, jnp.int32(n)))
+            r_succ = float(fns.reward(st, succ, st, jnp.int32(n)))
+            r_none = float(fns.reward(st, st, st, jnp.int32(n)))
+        except Exception as e:
+            return errs + [f"code failed on synthetic states: {type(e).__name__}: {str(e)[:200]}"]
+        gains = ", ".join(f"{k} (+{g.amount(n)})" for k, g in skill.gain.items())
+        if not d_succ:
+            errs.append(f"task_is_done is False in a state where the declared gain was obtained ({gains}); it must be True")
+        if d_none:
+            errs.append("task_is_done is True although the declared gain was not obtained")
+        if not r_succ > r_none:
+            errs.append(f"task_reward is not higher on the step the gain is obtained ({gains}) than on a step with no progress (got {r_succ:.3f} vs {r_none:.3f})")
+    return errs
+
+
+def validate_skill(skill: Skill, n_values=(1, 2)) -> tuple[CompiledSkillFns | None, list[str]]:
+    if not skill.reward_code:
+        return None, [f"{skill.name}: no reward code"]
+    try:
+        fns = compile_skill_code(skill.reward_code)
+    except CodegenError as e:
+        return None, [str(e)]
+    errs: list[str] = []
+    for n in n_values:
+        for e in validate_compiled(skill, fns, n):
+            if e not in errs:
+                errs.append(e if n == 1 else f"(n={n}) {e}")
+    return (fns if not errs else None), errs
