@@ -1,5 +1,27 @@
+# VCS / tooling
 .git
+.gitignore
+.claude/
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets: never bake credentials into the image; pass them at runtime instead
+.env
+.env.*
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+**/build/
+
+# Data and run outputs
 data/
 results/
 checkpoints/
-__pycache__/
+World_Model/logdir/
+
+# Docs not needed at runtime
+*.pdf
