@@ -4,14 +4,21 @@
 #
 #   oscar/build_image.sh [ssh-host]      # default host alias: oscar
 #
+# Builds the Dockerfile's `gpu` stage (JAX + CUDA for World_Model/) by default;
+# REAI_DOCKER_TARGET=cpu builds the small CPU-only image instead.
+#
 # Then on Oscar: oscar/build_sif.sh <printed tar path>
 set -euo pipefail
 
 host=${1:-oscar}
+target=${REAI_DOCKER_TARGET:-gpu}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 
 tag=$(git -C "$repo" rev-parse --short HEAD)
-git -C "$repo" diff --quiet HEAD -- Dockerfile requirements.txt .dockerignore || tag="$tag-dirty"
+git -C "$repo" diff --quiet HEAD -- Dockerfile requirements.txt World_Model/requirements.txt requirements-gpu.txt .dockerignore \
+  && [[ -z $(git -C "$repo" ls-files --others --exclude-standard -- requirements-gpu.txt) ]] \
+  || tag="$tag-dirty"
+[[ $target == gpu ]] || tag="$tag-$target"
 image="reai-dev:oscar-$tag"
 
 if [[ -f "$repo/.env" ]] && ! grep -qx '.env' "$repo/.dockerignore"; then
@@ -20,7 +27,7 @@ if [[ -f "$repo/.env" ]] && ! grep -qx '.env' "$repo/.dockerignore"; then
 fi
 
 # Oscar compute nodes are x86_64; Apple Silicon builds arm64 by default.
-docker buildx build --platform linux/amd64 -t "$image" --load "$repo"
+docker buildx build --platform linux/amd64 --target "$target" -t "$image" --load "$repo"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -28,6 +35,7 @@ tar_name="reai-dev-$tag.tar"
 docker save "$image" -o "$tmp/$tar_name"
 {
   echo "image=$image"
+  echo "target=$target"
   echo "image_id=$(docker image inspect --format '{{.Id}}' "$image")"
   echo "git_commit=$(git -C "$repo" rev-parse HEAD)"
   echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"

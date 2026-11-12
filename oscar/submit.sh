@@ -9,6 +9,7 @@
 #   -p, --partition P     Slurm partition [$REAI_GPU_PARTITION if --gpus > 0, else batch]
 #   -A, --account A       Slurm account                   [$REAI_ACCOUNT or Oscar default]
 #   -g, --gpus N          GPUs                                          [1]
+#       --gpu-type TYPE   GPU model, e.g. nvidia_rtx_a5000, l40s (list: sinfo -p <partition> -o %G) [any]
 #   -c, --cpus N          CPU cores                                     [4]
 #   -m, --mem SIZE        system RAM, e.g. 16G                          [16G]
 #   -t, --time HH:MM:SS   walltime                                      [01:00:00]
@@ -30,7 +31,7 @@ source "$here/env.sh"
 
 usage() { sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'; }
 
-name=job partition="" account=$REAI_ACCOUNT gpus=1 cpus=4 mem=16G time=01:00:00 run_dir="" dry_run=0
+name=job partition="" account=$REAI_ACCOUNT gpus=1 gpu_type="" cpus=4 mem=16G time=01:00:00 run_dir="" dry_run=0
 extra=()
 while [[ $# -gt 0 ]]; do
   case $1 in
@@ -38,6 +39,7 @@ while [[ $# -gt 0 ]]; do
     -p|--partition) partition=$2; shift 2 ;;
     -A|--account) account=$2; shift 2 ;;
     -g|--gpus) gpus=$2; shift 2 ;;
+    --gpu-type) gpu_type=$2; shift 2 ;;
     -c|--cpus) cpus=$2; shift 2 ;;
     -m|--mem) mem=$2; shift 2 ;;
     -t|--time) time=$2; shift 2 ;;
@@ -82,7 +84,7 @@ args=(
   --output="$run_dir/slurm-%j.out" --export=ALL
 )
 export REAI_REPO REAI_SIF REAI_BINDS REAI_ENV_FILE REAI_RUN_DIR="$run_dir" REAI_GPUS="$gpus"
-(( gpus > 0 )) && args+=(--gres="gpu:$gpus")
+(( gpus > 0 )) && args+=(--gres="gpu:${gpu_type:+$gpu_type:}$gpus")
 [[ -n $account ]] && args+=(--account="$account")
 args+=(${extra[@]+"${extra[@]}"})
 

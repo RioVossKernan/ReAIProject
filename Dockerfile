@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.11-slim
+FROM python:3.11-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -25,7 +25,19 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 # Run as an unprivileged user (UID 1000 matches the default user on most Linux
 # hosts, so files written to the bind-mounted /app stay owned by you).
 RUN useradd --create-home --uid 1000 appuser
+
+# GPU image: adds the official DreamerV3 on JAX + CUDA 12 (linux/amd64; used on
+# Oscar). PyTorch stays CPU-only here. Build with: docker build --target gpu .
+FROM base AS gpu
+COPY requirements-gpu.txt ./requirements-gpu.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements.txt -r World_Model/requirements.txt -r requirements-gpu.txt
 COPY --chown=appuser:appuser . .
 USER appuser
+CMD ["python", "run_random.py"]
 
+# Default target (make build): the CPU image.
+FROM base AS cpu
+COPY --chown=appuser:appuser . .
+USER appuser
 CMD ["python", "run_random.py"]
