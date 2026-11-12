@@ -6,3 +6,5 @@ data/
 results/
 checkpoints/
 .env
+.venv*/
+reai-*.out

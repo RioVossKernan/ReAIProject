@@ -1,0 +1,25 @@
+# Baseline for the bundled DreamerV3 revision, Python 3.11, Linux NVIDIA GPU.
+# Validate on OSCAR; setup.sh records the fully resolved environment.
+jax[cuda12]==0.4.33
+jaxlib==0.4.33
+numpy==1.26.4
+scipy==1.14.1
+chex==0.1.87
+optax==0.2.3
+elements==3.19.1
+ninjax==3.5.1
+granular==0.20.3
+portal==3.5.0
+scope==0.4.4
+einops
+jaxtyping
+cloudpickle
+colored_traceback
+ruamel.yaml
+pillow
+imageio
+opensimplex
+tqdm
+av
+psutil
+google-resumable-media>=2.7.2

@@ -5,7 +5,7 @@ This script finetunes the official DreamerV3 implementation from:
 https://github.com/danijar/dreamerv3
 
 Usage:
-    # Train from scratch on Crafter (CPU):
+    # Train from scratch on Crafter (CUDA GPU):
     python finetune_dreamerv3_crafter.py
 
     # Train with GPU (CUDA):
@@ -18,17 +18,17 @@ Usage:
     python finetune_dreamerv3_crafter.py --run.steps=500000 --logdir=./my_logdir
 
     # Use a smaller model for faster training:
-    python finetune_dreamerv3_crafter.py --configs=crafter,size12m
+    python finetune_dreamerv3_crafter.py --configs crafter size12m
 
     # Debug mode (faster, smaller batches):
-    python finetune_dreamerv3_crafter.py --configs=crafter,debug
+    python finetune_dreamerv3_crafter.py --configs crafter debug
 
 Key Configuration Options:
     --run.from_checkpoint   Path to checkpoint for finetuning
-    --run.steps             Total training steps (default: 1M)
+    --run.steps             Total training steps (default: 100,000)
     --run.train_ratio       Updates per environment step (default: 512)
     --logdir                Directory for logs and checkpoints
-    --jax.platform          'cpu' or 'cuda' (default: cpu)
+    --jax.platform          'cpu' or 'cuda' (default: cuda)
     --batch_size            Batch size for training (default: 16)
     --configs               Config presets to use (e.g., crafter, size12m, debug)
 """
@@ -36,7 +36,6 @@ Key Configuration Options:
 import os
 import sys
 import pathlib
-import argparse
 
 # Add DreamerV3 to path
 SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
@@ -148,9 +147,16 @@ def main():
         if key not in provided_keys:
             final_args.append(f"{key}={value}")
 
-    print(f"Log directory: {defaults['--logdir'].format(timestamp='<timestamp>')}")
-    print(f"Training steps: {defaults['--run.steps']}")
-    print(f"Platform: {defaults['--jax.platform']}")
+    effective = dict(defaults)
+    for index, arg in enumerate(argv):
+        if arg.startswith("--"):
+            key, sep, value = arg.partition("=")
+            if not sep and index + 1 < len(argv):
+                value = argv[index + 1]
+            effective[key] = value
+    print(f"Log directory: {effective['--logdir']}")
+    print(f"Training steps: {effective['--run.steps']}")
+    print(f"Platform: {effective['--jax.platform']}")
 
     # Check for finetuning checkpoint
     for arg in final_args:

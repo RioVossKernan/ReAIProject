@@ -116,4 +116,6 @@ def train(make_agent, make_replay, make_env, make_stream, make_logger, args):
     if should_save(step):
       cp.save()
 
+  # Persist the final updates even when the save interval has not elapsed.
+  cp.save()
   logger.close()
