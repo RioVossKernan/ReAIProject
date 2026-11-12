@@ -4,16 +4,17 @@ This directory runs the **team Docker image** (`../Dockerfile`) on Oscar through
 Apptainer, with Slurm job scripts. Every person uses their own Oscar account,
 their own checkout, and their own run directories.
 
-It does **not** contain training code. It runs whatever is in the repo. Right now
-that's `run_random.py`, the Crafter random-agent smoke test. See
-[Status](#status).
+It does **not** contain training code. It runs whatever is in the repo, such as
+the DreamerV3 world model in `World_Model/` (see
+[Training the world model](#training-the-world-model-dreamerv3)) or
+`run_random.py`, the Crafter random-agent smoke test. See [Status](#status).
 
 ## Layout per user
 
 | What | Where (default) | Notes |
 |---|---|---|
 | Repo checkout | `~/ReAIProject` | Any path works; it is mounted at `/app` in the container |
-| Container image | `~/reai/images/reai-dev.sif` → `reai-dev-<commit>.sif` | Built from the team Dockerfile (~110 MB) |
+| Container image | `~/reai/images/reai-dev.sif` → `reai-dev-<commit>.sif` | Built from the Dockerfile's `gpu` target (~3.3 GB: JAX + CUDA 12, CPU PyTorch) |
 | Runs | `/oscar/scratch/$USER/reai/runs/<name>_<timestamp>_<rand>/` | Slurm log, `run_info.txt`, `gpu_usage_<job>.csv` |
 | Logs for image builds | `/oscar/scratch/$USER/reai/logs/` | |
 | Apptainer cache/tmp | `/oscar/scratch/$USER/reai/apptainer/` | Keeps `$HOME` quota free |
@@ -51,8 +52,11 @@ exploratory account** had on 2026-11-10 (from `myaccount` and `sacctmgr`):
 | `batch` | `normal` | 64 CPUs, 492 GB | Budget 220000 CPU-min |
 | `debug` | `debug` | — | 1 h max |
 
-The `gpu` partition has mixed GPU models: Quadro RTX 6000 (24 GB), RTX 3090,
-RTX A5000/A5500, A40, RTX A6000, and L40S. You get whichever is free.
+The `gpu` and `gpu-debug` partitions have mixed GPU models: Quadro RTX 6000
+(24 GB), RTX 3090, RTX A5000/A5500, A40, RTX A6000, L40S, and (`gpu-debug`) H100.
+You get whichever is free unless you pass `--gpu-type` (list the names with
+`sinfo -p gpu -o %G`). The Quadro RTX 6000 has no native bfloat16, which
+DreamerV3 uses, so prefer the Ampere or newer cards for training.
 High-end partitions (`gpu-he`, H100/B200) are not available to exploratory
 accounts. If you have priority or condo access, set `REAI_ACCOUNT` and
 `REAI_GPU_PARTITION` (see above) or pass `-A`/`-p` per job.
@@ -95,17 +99,21 @@ oscar/setup_user.sh      # creates your dirs; prints limits, partitions, quota
 **4. Build the container.** This needs a laptop with Docker (OrbStack or Docker Desktop):
 
 ```bash
-oscar/build_image.sh            # builds linux/amd64, copies the tarball to your Oscar scratch
+oscar/build_image.sh            # builds the gpu target for linux/amd64, copies the tarball to your Oscar scratch
 ```
 
-Then on Oscar (this runs as a ~3 min CPU job and waits for it):
+The first build takes ~15 min on an Apple Silicon Mac, and the ~3.3 GB upload
+took ~3 min. `REAI_DOCKER_TARGET=cpu oscar/build_image.sh` builds the small
+CPU-only image instead. Then on Oscar (this runs as a CPU job, ~20 min for the
+GPU image, and waits for it):
 
 ```bash
 oscar/build_sif.sh /oscar/scratch/$USER/reai/images/reai-dev-<tag>.tar
 ```
 
-Rebuild whenever `Dockerfile` or `requirements.txt` changes. The image is
-tagged with the git commit, plus `-dirty` if those files had uncommitted changes.
+Rebuild whenever `Dockerfile`, `requirements.txt`, `World_Model/requirements.txt`
+or `requirements-gpu.txt` changes. The image is tagged with the git commit, plus
+`-dirty` if those files had uncommitted changes.
 
 ## Running jobs
 
@@ -119,6 +127,7 @@ oscar/submit.sh [options] -- <command...>      # oscar/submit.sh --help for all 
 | `-p/--partition` | `$REAI_GPU_PARTITION` (`gpu`) if GPUs > 0 else `batch` | use `gpu-debug` for quick GPU tests |
 | `-A/--account` | `$REAI_ACCOUNT`, else Oscar's default | Slurm account |
 | `-g/--gpus` | `1` | `0` for CPU-only jobs |
+| `--gpu-type` | any | GPU model, e.g. `nvidia_rtx_a5000`, `l40s` |
 | `-c/--cpus` | `4` | CPU cores (`--cpus-per-task`) |
 | `-m/--mem` | `16G` | system RAM |
 | `-t/--time` | `01:00:00` | walltime |
@@ -157,8 +166,37 @@ credentials can't end up inside a shared image.
 
 **Continuing a run:** `oscar/submit.sh --run-dir <existing run dir> ... -- <cmd>`.
 The new job writes its own `slurm-<jobid>.out` and appends to `run_info.txt`.
-Whether training actually resumes depends on the training code reading its
-checkpoint from `$REAI_RUN_DIR`, which doesn't exist yet.
+Training resumes only if the training code reloads its checkpoint from
+`$REAI_RUN_DIR`. DreamerV3 does (below); the PyTorch scripts in `World_Model/`
+don't yet.
+
+### Training the world model (DreamerV3)
+
+`World_Model/finetune_dreamerv3_crafter.py` (the official DreamerV3 on JAX) runs
+on the GPU image. By default it writes logs and checkpoints into the repo, so
+point `--logdir` at the run dir. `bash -c` with single quotes makes
+`$REAI_RUN_DIR` expand inside the job:
+
+```bash
+oscar/submit.sh -n dreamer -p gpu --gpu-type nvidia_rtx_a5000 -g 1 -c 2 -m 32G -t 24:00:00 -- \
+  bash -c 'python World_Model/finetune_dreamerv3_crafter.py --logdir="$REAI_RUN_DIR/logdir" --run.steps=100000'
+```
+
+- **Resume:** DreamerV3 saves `logdir/ckpt/` every `--run.save_every` seconds
+  (default 300 s) and loads the latest one at startup. To continue after a
+  walltime limit, resubmit with `--run-dir <that run dir>` and the same command.
+- **Every job spends ~5 min compiling** before training starts.
+- **Measured on an RTX A5000** (default config: batch 16×64, train ratio 512,
+  1 env; only ~1.5 min of training, so rough): ~3.3 env steps/s, ~1,700 replayed
+  steps/s trained, 8.5 GB GPU memory, 11 GB RAM, ~1 CPU core busy. At that rate
+  100k env steps take ~8 h and 1M ~3.5 days, so long runs need several
+  `--run-dir` resubmissions or a lower `--run.train_ratio`.
+- RAM grows with the in-memory replay buffer (each 64×64 RGB frame is ~12 KB),
+  so raise `-m` for runs beyond a few hundred thousand env steps and check `seff`.
+- **Monitor:** `logdir/metrics.jsonl` and `logdir/scores.jsonl`, plus the Slurm
+  log every `--run.log_every` seconds.
+- The PyTorch scripts (`run_training.py`, `train_crafter_lite.py`) run on CPU only
+  in this image: PyTorch is the CPU build.
 
 ## Monitoring
 
@@ -200,8 +238,9 @@ footer reports peak RAM.
 
 ## Status
 
-Validated on 2026-11-10 on an exploratory account, using the team Dockerfile at
-`b8e2285` plus the `.dockerignore` fix, with Apptainer 1.4.x.
+Validated on an exploratory account with Apptainer 1.4.x: the CPU image
+(`b8e2285` plus the `.dockerignore` fix) on 2026-11-10, and the GPU image (`gpu`
+target at `f6b1f32`) on 2026-11-12.
 
 | Check | Result |
 |---|---|
@@ -212,22 +251,20 @@ Validated on 2026-11-10 on an exploratory account, using the team Dockerfile at
 | Run dirs unique when submitted in the same second | ✅ |
 | `--run-dir` reuse: new log, appended `run_info.txt`, container can write to run dir | ✅ |
 | `REAI_ENV_FILE` reaches the container (dummy value only) | ✅ |
+| GPU image: JAX 0.4.33 sees the GPU via `--nv` | ✅ `CudaDevice(id=0)` on an RTX A5000 |
+| DreamerV3 trains on `gpu-debug` (7 min job) | ✅ compiles in ~5 min, losses fall, metrics, scores and checkpoints written to `$REAI_RUN_DIR/logdir` |
+| DreamerV3 resume in a second job | Not run yet: it reported "Did not find any checkpoint" on a fresh dir, so it does check at startup |
 
-**Not integrated yet**: these wait on code that isn't in the repo.
-1. **World-model training (Peiyuan).** Once it's pushed, identify its entry point
-   and dependencies, then run it with `submit.sh`.
-2. **GPU framework.** The image has no JAX or PyTorch yet. Whoever adds them goes
-   through the Dockerfile and requirements, not this directory. Then rebuild the
-   SIF and run a short `gpu-debug` job that lists devices and runs a small
-   computation. Measure GPU memory and throughput (from the GPU CSV and `seff`)
-   with a small config before sizing long `gpu` runs.
-3. **Checkpoints and resume.** The training code must save under `$REAI_RUN_DIR`
-   and resume from it. `--run-dir` already supports resubmitting into the same
-   directory.
-4. **S3 backup (S3 owner).** Back up the run directories. Credentials go in each
+**Not integrated yet:**
+1. **PyTorch on GPU.** The image's PyTorch is the CPU build. If the team trains
+   the PyTorch world models on Oscar, add a CUDA PyTorch build (separate from
+   JAX's CUDA libraries) to a Docker target.
+2. **Resume across jobs.** DreamerV3 supports it (above) but it hasn't been
+   exercised across two jobs yet.
+3. **S3 backup (S3 owner).** Back up the run directories. Credentials go in each
    person's `REAI_ENV_FILE`.
-5. **Training dashboards and viewers.** These depend on the logger the training
-   code uses.
+4. **Training dashboards and viewers.** DreamerV3 writes `metrics.jsonl`,
+   `scores.jsonl` and `scope/` into its logdir; no viewer is set up.
 
 ## Known issues
 
@@ -240,6 +277,11 @@ Validated on 2026-11-10 on an exploratory account, using the team Dockerfile at
   log full trajectories instead of relying on seeds.
 - Apptainer prints `warn xattr ... ENOTSUP` while building SIFs on scratch.
   This is harmless.
+- Building the GPU SIF takes ~20 min, mostly unpacking 3.5 GB onto scratch (a
+  network filesystem).
+- DreamerV3 logs `Can't import tensorflow.python.profiler.trace` when its JAX
+  profiler starts. This is harmless; training continues.
+- A job stopped by `timeout` shows as `FAILED` with exit code 124 in `sacct`.
 
 ## Troubleshooting
 

@@ -18,7 +18,7 @@ mkdir -p "$REAI_IMAGE_DIR" "$REAI_LOG_DIR" "$APPTAINER_CACHEDIR" "$APPTAINER_TMP
 
 echo "Building $sif (waits for the job to finish; log in $REAI_LOG_DIR)"
 sbatch --wait --job-name=reai-build-sif --partition=batch \
-  --nodes=1 --ntasks=1 --cpus-per-task=2 --mem=8G --time=00:30:00 \
+  --nodes=1 --ntasks=1 --cpus-per-task=4 --mem=16G --time=00:45:00 \
   --output="$REAI_LOG_DIR/build_sif-%j.out" --export=ALL \
   --wrap="set -e
 hostname; apptainer --version
