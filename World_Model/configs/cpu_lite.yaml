@@ -1,0 +1,49 @@
+# Lightweight Crafter World Model - CPU Training Configuration
+#
+# Optimized for training on CPU with limited resources.
+# Target: ~2.7M parameters, <4GB RAM, trainable in reasonable time.
+
+# Model Architecture
+# Total: ~2.7M parameters (vs ~14M for full DreamerV3)
+encoder_depth: 16        # Channels: [16, 32, 64, 128] (half of original)
+deter_size: 256          # Deterministic state size (down from 512)
+stoch_size: 16           # Stochastic variables (down from 32)
+num_classes: 16          # Classes per variable (down from 32)
+hidden_size: 256         # MLP hidden size (down from 512)
+action_embed_dim: 64     # Matrix-Game style action embedding
+
+# Training Configuration
+batch_size: 8            # Small batch for CPU memory
+sequence_length: 16      # Short sequences (down from 64)
+gradient_accumulation: 4 # Effective batch size = 32
+learning_rate: 0.0003    # 3e-4
+weight_decay: 0.00001    # 1e-5
+max_grad_norm: 100.0
+num_updates: 100000      # Total gradient updates
+
+# Learning Rate Schedule
+scheduler_period: 10000  # Cosine annealing restart period
+
+# Data Collection
+prefill_steps: 10000     # Steps to collect before training starts
+collect_interval: 5000   # Steps between additional collections (if live)
+
+# Logging & Checkpointing
+log_interval: 100        # Log every N updates
+save_interval: 10000     # Save checkpoint every N updates
+save_path: checkpoints/crafter_lite
+
+# CPU Optimizations
+num_threads: 4           # CPU threads for PyTorch
+use_compile: false       # Set true for PyTorch 2.0+ (experimental)
+
+# Loss Weights (from DreamerV3)
+free_nats: 1.0           # KL free nats
+kl_balance: 0.8          # KL balancing
+unimix: 0.01             # Uniform mixing for exploration
+
+# --- Training Time Estimates ---
+# On 4-core CPU (Intel i7 or similar):
+#   10K updates: ~1-2 hours
+#   100K updates: ~10-15 hours
+#   500K updates: ~2-3 days
