@@ -1,0 +1,21 @@
+# GPU world-model deps (DreamerV3 on JAX + CUDA 12), installed in the Dockerfile's
+# `gpu` stage on top of requirements.txt. Used by World_Model/finetune_dreamerv3_crafter.py.
+# Taken from World_Model/dreamerv3-main/requirements.txt without the Atari (ale_py,
+# autorom) and debugger (ipdb) packages. Linux x86_64 only; the JAX CUDA wheels
+# bundle CUDA itself, so the host only needs an NVIDIA driver.
+jax[cuda12]==0.4.33
+nvidia-cuda-nvcc-cu12<=12.2
+numpy<2
+chex
+einops
+jaxtyping
+optax
+elements>=3.19.1
+ninjax>=3.5.1
+granular>=0.20.3
+portal>=3.5.0
+scope>=0.4.4
+av
+colored_traceback
+google-resumable-media>=2.7.2
+tqdm
