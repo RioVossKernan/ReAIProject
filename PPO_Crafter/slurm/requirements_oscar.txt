@@ -1,0 +1,20 @@
+# Requirements for Oscar CCV GPU Training
+# Install with: pip install -r requirements_oscar.txt
+
+# PyTorch with CUDA 12.1 (install separately with --index-url)
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# Core scientific computing
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+
+# Crafter game environment
+crafter>=1.8.0
+
+# Training utilities
+tqdm>=4.65.0
+tensorboard>=2.13.0
+
+# For logging and serialization
+pyyaml>=6.0
