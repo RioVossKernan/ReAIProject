@@ -1,0 +1,705 @@
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.76kB done
+#1 DONE 0.0s
+
+#2 [internal] load .dockerignore
+#2 transferring context: 389B done
+#2 DONE 0.0s
+
+#3 resolve image config for docker.io/docker/dockerfile:1
+#3 DONE 337.4s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+#4 resolve docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e done
+#4 sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e 9.08kB / 9.08kB done
+#4 sha256:e291cde6b1429712d3951bca77be92338719212df6654812f1a55874a481742d 1.13kB / 1.13kB done
+#4 sha256:6fd0aed5103f5db618989de6a2a3e801d8bd77dd60aee7194a696544ae33fe0a 1.41kB / 1.41kB done
+#4 sha256:c3fba84503b044ce5cd182dd0150892f3b0eff1350c4c5d7f5ca2066da594550 0B / 13.13MB 0.2s
+#4 sha256:c3fba84503b044ce5cd182dd0150892f3b0eff1350c4c5d7f5ca2066da594550 4.19MB / 13.13MB 0.3s
+#4 sha256:c3fba84503b044ce5cd182dd0150892f3b0eff1350c4c5d7f5ca2066da594550 13.13MB / 13.13MB 0.5s
+#4 sha256:c3fba84503b044ce5cd182dd0150892f3b0eff1350c4c5d7f5ca2066da594550 13.13MB / 13.13MB 0.5s done
+#4 extracting sha256:c3fba84503b044ce5cd182dd0150892f3b0eff1350c4c5d7f5ca2066da594550 0.1s
+#4 extracting sha256:c3fba84503b044ce5cd182dd0150892f3b0eff1350c4c5d7f5ca2066da594550 0.2s done
+#4 DONE 0.7s
+
+#5 [internal] load build definition from Dockerfile
+#5 DONE 0.0s
+
+#6 [internal] load metadata for docker.io/library/python:3.11-slim
+#6 DONE 1.0s
+
+#7 [internal] load .dockerignore
+#7 DONE 0.0s
+
+#8 [base 1/7] FROM docker.io/library/python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
+#8 resolve docker.io/library/python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535 done
+#8 sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535 10.37kB / 10.37kB done
+#8 sha256:b701198cb708b68d9413ca67d6311bd97c9389a2c5fe4da0511fc652642366cd 1.75kB / 1.75kB done
+#8 sha256:896edfbcbf0c29ad15681617a8886cb9871b7f24c5fde4606114c8ee6bfe4c70 5.49kB / 5.49kB done
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 0B / 29.86MB 0.1s
+#8 sha256:53daecf7856e9b7235583f1ec326387aae7d29af3d5cd2efc20246259ab817cc 0B / 1.29MB 0.1s
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 0B / 14.46MB 0.1s
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 4.19MB / 29.86MB 0.2s
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 6.29MB / 29.86MB 0.3s
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 1.05MB / 14.46MB 0.3s
+#8 ...
+
+#9 [internal] load build context
+#9 transferring context: 67.73MB 0.4s done
+#9 DONE 0.4s
+
+#8 [base 1/7] FROM docker.io/library/python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 11.53MB / 29.86MB 0.5s
+#8 sha256:53daecf7856e9b7235583f1ec326387aae7d29af3d5cd2efc20246259ab817cc 1.29MB / 1.29MB 0.5s done
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 2.10MB / 14.46MB 0.5s
+#8 sha256:bbe7053e6def9842d628414346e26f25e499463adb6ca48c0c8932e036e44000 0B / 249B 0.5s
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 14.68MB / 29.86MB 0.6s
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 3.15MB / 14.46MB 0.6s
+#8 sha256:bbe7053e6def9842d628414346e26f25e499463adb6ca48c0c8932e036e44000 249B / 249B 0.6s done
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 20.97MB / 29.86MB 0.8s
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 4.19MB / 14.46MB 0.8s
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 25.17MB / 29.86MB 1.0s
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 6.29MB / 14.46MB 1.0s
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 28.31MB / 29.86MB 1.1s
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 7.34MB / 14.46MB 1.1s
+#8 sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 29.86MB / 29.86MB 1.2s done
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 10.49MB / 14.46MB 1.3s
+#8 extracting sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 11.53MB / 14.46MB 1.4s
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 13.63MB / 14.46MB 1.5s
+#8 sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 14.46MB / 14.46MB 1.5s done
+#8 extracting sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41 0.3s done
+#8 extracting sha256:53daecf7856e9b7235583f1ec326387aae7d29af3d5cd2efc20246259ab817cc 0.0s done
+#8 extracting sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d
+#8 extracting sha256:7efbce397249e9202b070b8e638baff71160948c640b9a44f2226419a71f410d 0.2s done
+#8 extracting sha256:bbe7053e6def9842d628414346e26f25e499463adb6ca48c0c8932e036e44000
+#8 extracting sha256:bbe7053e6def9842d628414346e26f25e499463adb6ca48c0c8932e036e44000 done
+#8 DONE 1.9s
+
+#10 [base 2/7] RUN apt-get update     && apt-get install -y --no-install-recommends git     && rm -rf /var/lib/apt/lists/*
+#10 0.346 Hit:1 http://deb.debian.org/debian trixie InRelease
+#10 0.347 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#10 0.367 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#10 0.450 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9678 kB]
+#10 0.863 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+#10 0.867 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [304 kB]
+#10 3.657 Fetched 10.1 MB in 3s (2952 kB/s)
+#10 3.657 Reading package lists...
+#10 5.789 Reading package lists...
+#10 7.726 Building dependency tree...
+#10 8.088 Reading state information...
+#10 8.517 The following additional packages will be installed:
+#10 8.518   git-man libbrotli1 libcom-err2 libcurl3t64-gnutls liberror-perl libexpat1
+#10 8.518   libgdbm-compat4t64 libgnutls30t64 libgssapi-krb5-2 libidn2-0 libk5crypto3
+#10 8.518   libkeyutils1 libkrb5-3 libkrb5support0 libldap2 libnghttp2-14 libnghttp3-9
+#10 8.518   libngtcp2-16 libngtcp2-crypto-gnutls8 libp11-kit0 libperl5.40 libpsl5t64
+#10 8.519   librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+#10 8.519   libunistring5 perl perl-modules-5.40
+#10 8.521 Suggested packages:
+#10 8.521   gettext-base git-doc git-email git-gui gitk gitweb git-cvs git-mediawiki
+#10 8.522   git-svn gnutls-bin krb5-doc krb5-user sensible-utils perl-doc
+#10 8.522   libterm-readline-gnu-perl | libterm-readline-perl-perl make
+#10 8.522   libtap-harness-archive-perl
+#10 8.522 Recommended packages:
+#10 8.522   patch less ssh-client krb5-locales libldap-common publicsuffix
+#10 8.522   libsasl2-modules
+#10 8.991 The following NEW packages will be installed:
+#10 8.992   git git-man libbrotli1 libcom-err2 libcurl3t64-gnutls liberror-perl
+#10 8.992   libexpat1 libgdbm-compat4t64 libgnutls30t64 libgssapi-krb5-2 libidn2-0
+#10 8.992   libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap2 libnghttp2-14
+#10 8.992   libnghttp3-9 libngtcp2-16 libngtcp2-crypto-gnutls8 libp11-kit0 libperl5.40
+#10 8.992   libpsl5t64 librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+#10 8.993   libunistring5 perl perl-modules-5.40
+#10 9.114 0 upgraded, 31 newly installed, 0 to remove and 1 not upgraded.
+#10 9.114 Need to get 23.6 MB of archives.
+#10 9.114 After this operation, 119 MB of additional disk space will be used.
+#10 9.114 Get:1 http://deb.debian.org/debian-security trixie-security/main amd64 libexpat1 amd64 2.9.0-1~deb13u1 [126 kB]
+#10 9.147 Get:2 http://deb.debian.org/debian trixie/main amd64 perl-modules-5.40 all 5.40.1-6+deb13u1 [3014 kB]
+#10 9.251 Get:3 http://deb.debian.org/debian trixie/main amd64 libgdbm-compat4t64 amd64 1.24-2 [50.3 kB]
+#10 9.252 Get:4 http://deb.debian.org/debian trixie/main amd64 libperl5.40 amd64 5.40.1-6+deb13u1 [4326 kB]
+#10 9.421 Get:5 http://deb.debian.org/debian trixie/main amd64 perl amd64 5.40.1-6+deb13u1 [268 kB]
+#10 9.429 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 libbrotli1 amd64 1.1.0-2+deb13u1 [304 kB]
+#10 9.439 Get:7 http://deb.debian.org/debian trixie/main amd64 libunistring5 amd64 1.3-2 [477 kB]
+#10 9.453 Get:8 http://deb.debian.org/debian trixie/main amd64 libidn2-0 amd64 2.3.8-2 [109 kB]
+#10 9.457 Get:9 http://deb.debian.org/debian trixie/main amd64 libp11-kit0 amd64 0.25.5-3 [425 kB]
+#10 9.469 Get:10 http://deb.debian.org/debian trixie/main amd64 libtasn1-6 amd64 4.20.0-2+deb13u1 [50.1 kB]
+#10 9.470 Get:11 http://deb.debian.org/debian trixie/main amd64 libgnutls30t64 amd64 3.8.9-3+deb13u4 [1469 kB]
+#10 9.528 Get:12 http://deb.debian.org/debian trixie/main amd64 libkrb5support0 amd64 1.21.3-5+deb13u1 [33.1 kB]
+#10 9.529 Get:13 http://deb.debian.org/debian trixie/main amd64 libcom-err2 amd64 1.47.2-3+b12 [25.0 kB]
+#10 9.530 Get:14 http://deb.debian.org/debian trixie/main amd64 libk5crypto3 amd64 1.21.3-5+deb13u1 [81.2 kB]
+#10 9.533 Get:15 http://deb.debian.org/debian trixie/main amd64 libkeyutils1 amd64 1.6.3-6 [9456 B]
+#10 9.533 Get:16 http://deb.debian.org/debian trixie/main amd64 libkrb5-3 amd64 1.21.3-5+deb13u1 [326 kB]
+#10 9.542 Get:17 http://deb.debian.org/debian trixie/main amd64 libgssapi-krb5-2 amd64 1.21.3-5+deb13u1 [138 kB]
+#10 9.545 Get:18 http://deb.debian.org/debian trixie/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-9 [19.8 kB]
+#10 9.546 Get:19 http://deb.debian.org/debian trixie/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-9 [57.5 kB]
+#10 9.548 Get:20 http://deb.debian.org/debian trixie/main amd64 libldap2 amd64 2.6.10+dfsg-1 [194 kB]
+#10 9.554 Get:21 http://deb.debian.org/debian trixie/main amd64 libnghttp2-14 amd64 1.64.0-1.1+deb13u1 [76.2 kB]
+#10 9.556 Get:22 http://deb.debian.org/debian trixie/main amd64 libnghttp3-9 amd64 1.8.0-1 [67.7 kB]
+#10 9.558 Get:23 http://deb.debian.org/debian trixie/main amd64 libngtcp2-16 amd64 1.11.0-1+deb13u1 [132 kB]
+#10 9.562 Get:24 http://deb.debian.org/debian trixie/main amd64 libngtcp2-crypto-gnutls8 amd64 1.11.0-1+deb13u1 [29.5 kB]
+#10 9.563 Get:25 http://deb.debian.org/debian trixie/main amd64 libpsl5t64 amd64 0.21.2-1.1+b1 [57.2 kB]
+#10 9.567 Get:26 http://deb.debian.org/debian trixie/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b5 [58.8 kB]
+#10 9.569 Get:27 http://deb.debian.org/debian trixie/main amd64 libssh2-1t64 amd64 1.11.1-1+deb13u2 [245 kB]
+#10 9.576 Get:28 http://deb.debian.org/debian-security trixie-security/main amd64 libcurl3t64-gnutls amd64 8.14.1-2+deb13u7 [385 kB]
+#10 9.586 Get:29 http://deb.debian.org/debian trixie/main amd64 liberror-perl all 0.17030-1 [26.9 kB]
+#10 9.587 Get:30 http://deb.debian.org/debian trixie/main amd64 git-man all 1:2.47.3-0+deb13u1 [2205 kB]
+#10 9.647 Get:31 http://deb.debian.org/debian trixie/main amd64 git amd64 1:2.47.3-0+deb13u1 [8862 kB]
+#10 10.31 debconf: unable to initialize frontend: Dialog
+#10 10.31 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#10 10.31 debconf: falling back to frontend: Readline
+#10 10.31 debconf: unable to initialize frontend: Readline
+#10 10.31 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+#10 10.31 debconf: falling back to frontend: Teletype
+#10 10.49 debconf: unable to initialize frontend: Teletype
+#10 10.49 debconf: (This frontend requires a controlling tty.)
+#10 10.49 debconf: falling back to frontend: Noninteractive
+#10 14.84 Fetched 23.6 MB in 1s (27.9 MB/s)
+#10 14.93 Selecting previously unselected package libexpat1:amd64.
+#10 14.93 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 5658 files and directories currently installed.)
+#10 14.94 Preparing to unpack .../00-libexpat1_2.9.0-1~deb13u1_amd64.deb ...
+#10 14.94 Unpacking libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#10 15.06 Selecting previously unselected package perl-modules-5.40.
+#10 15.06 Preparing to unpack .../01-perl-modules-5.40_5.40.1-6+deb13u1_all.deb ...
+#10 15.06 Unpacking perl-modules-5.40 (5.40.1-6+deb13u1) ...
+#10 15.58 Selecting previously unselected package libgdbm-compat4t64:amd64.
+#10 15.58 Preparing to unpack .../02-libgdbm-compat4t64_1.24-2_amd64.deb ...
+#10 15.58 Unpacking libgdbm-compat4t64:amd64 (1.24-2) ...
+#10 15.69 Selecting previously unselected package libperl5.40:amd64.
+#10 15.69 Preparing to unpack .../03-libperl5.40_5.40.1-6+deb13u1_amd64.deb ...
+#10 15.69 Unpacking libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+#10 16.24 Selecting previously unselected package perl.
+#10 16.24 Preparing to unpack .../04-perl_5.40.1-6+deb13u1_amd64.deb ...
+#10 16.24 Unpacking perl (5.40.1-6+deb13u1) ...
+#10 16.36 Selecting previously unselected package libbrotli1:amd64.
+#10 16.37 Preparing to unpack .../05-libbrotli1_1.1.0-2+deb13u1_amd64.deb ...
+#10 16.37 Unpacking libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#10 16.50 Selecting previously unselected package libunistring5:amd64.
+#10 16.50 Preparing to unpack .../06-libunistring5_1.3-2_amd64.deb ...
+#10 16.50 Unpacking libunistring5:amd64 (1.3-2) ...
+#10 16.66 Selecting previously unselected package libidn2-0:amd64.
+#10 16.66 Preparing to unpack .../07-libidn2-0_2.3.8-2_amd64.deb ...
+#10 16.67 Unpacking libidn2-0:amd64 (2.3.8-2) ...
+#10 16.78 Selecting previously unselected package libp11-kit0:amd64.
+#10 16.78 Preparing to unpack .../08-libp11-kit0_0.25.5-3_amd64.deb ...
+#10 16.78 Unpacking libp11-kit0:amd64 (0.25.5-3) ...
+#10 16.92 Selecting previously unselected package libtasn1-6:amd64.
+#10 16.92 Preparing to unpack .../09-libtasn1-6_4.20.0-2+deb13u1_amd64.deb ...
+#10 16.93 Unpacking libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#10 17.03 Selecting previously unselected package libgnutls30t64:amd64.
+#10 17.04 Preparing to unpack .../10-libgnutls30t64_3.8.9-3+deb13u4_amd64.deb ...
+#10 17.04 Unpacking libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#10 17.24 Selecting previously unselected package libkrb5support0:amd64.
+#10 17.24 Preparing to unpack .../11-libkrb5support0_1.21.3-5+deb13u1_amd64.deb ...
+#10 17.24 Unpacking libkrb5support0:amd64 (1.21.3-5+deb13u1) ...
+#10 17.35 Selecting previously unselected package libcom-err2:amd64.
+#10 17.35 Preparing to unpack .../12-libcom-err2_1.47.2-3+b12_amd64.deb ...
+#10 17.35 Unpacking libcom-err2:amd64 (1.47.2-3+b12) ...
+#10 17.45 Selecting previously unselected package libk5crypto3:amd64.
+#10 17.45 Preparing to unpack .../13-libk5crypto3_1.21.3-5+deb13u1_amd64.deb ...
+#10 17.46 Unpacking libk5crypto3:amd64 (1.21.3-5+deb13u1) ...
+#10 17.57 Selecting previously unselected package libkeyutils1:amd64.
+#10 17.57 Preparing to unpack .../14-libkeyutils1_1.6.3-6_amd64.deb ...
+#10 17.57 Unpacking libkeyutils1:amd64 (1.6.3-6) ...
+#10 17.67 Selecting previously unselected package libkrb5-3:amd64.
+#10 17.67 Preparing to unpack .../15-libkrb5-3_1.21.3-5+deb13u1_amd64.deb ...
+#10 17.68 Unpacking libkrb5-3:amd64 (1.21.3-5+deb13u1) ...
+#10 17.81 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#10 17.81 Preparing to unpack .../16-libgssapi-krb5-2_1.21.3-5+deb13u1_amd64.deb ...
+#10 17.81 Unpacking libgssapi-krb5-2:amd64 (1.21.3-5+deb13u1) ...
+#10 17.93 Selecting previously unselected package libsasl2-modules-db:amd64.
+#10 17.93 Preparing to unpack .../17-libsasl2-modules-db_2.1.28+dfsg1-9_amd64.deb ...
+#10 17.93 Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#10 18.04 Selecting previously unselected package libsasl2-2:amd64.
+#10 18.04 Preparing to unpack .../18-libsasl2-2_2.1.28+dfsg1-9_amd64.deb ...
+#10 18.04 Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#10 18.15 Selecting previously unselected package libldap2:amd64.
+#10 18.15 Preparing to unpack .../19-libldap2_2.6.10+dfsg-1_amd64.deb ...
+#10 18.15 Unpacking libldap2:amd64 (2.6.10+dfsg-1) ...
+#10 18.27 Selecting previously unselected package libnghttp2-14:amd64.
+#10 18.27 Preparing to unpack .../20-libnghttp2-14_1.64.0-1.1+deb13u1_amd64.deb ...
+#10 18.27 Unpacking libnghttp2-14:amd64 (1.64.0-1.1+deb13u1) ...
+#10 18.38 Selecting previously unselected package libnghttp3-9:amd64.
+#10 18.38 Preparing to unpack .../21-libnghttp3-9_1.8.0-1_amd64.deb ...
+#10 18.39 Unpacking libnghttp3-9:amd64 (1.8.0-1) ...
+#10 18.51 Selecting previously unselected package libngtcp2-16:amd64.
+#10 18.52 Preparing to unpack .../22-libngtcp2-16_1.11.0-1+deb13u1_amd64.deb ...
+#10 18.52 Unpacking libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#10 18.63 Selecting previously unselected package libngtcp2-crypto-gnutls8:amd64.
+#10 18.63 Preparing to unpack .../23-libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_amd64.deb ...
+#10 18.63 Unpacking libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#10 18.74 Selecting previously unselected package libpsl5t64:amd64.
+#10 18.74 Preparing to unpack .../24-libpsl5t64_0.21.2-1.1+b1_amd64.deb ...
+#10 18.74 Unpacking libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#10 18.85 Selecting previously unselected package librtmp1:amd64.
+#10 18.85 Preparing to unpack .../25-librtmp1_2.4+20151223.gitfa8646d.1-2+b5_amd64.deb ...
+#10 18.85 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#10 18.96 Selecting previously unselected package libssh2-1t64:amd64.
+#10 18.96 Preparing to unpack .../26-libssh2-1t64_1.11.1-1+deb13u2_amd64.deb ...
+#10 18.97 Unpacking libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#10 19.08 Selecting previously unselected package libcurl3t64-gnutls:amd64.
+#10 19.08 Preparing to unpack .../27-libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb ...
+#10 19.09 Unpacking libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#10 19.22 Selecting previously unselected package liberror-perl.
+#10 19.22 Preparing to unpack .../28-liberror-perl_0.17030-1_all.deb ...
+#10 19.22 Unpacking liberror-perl (0.17030-1) ...
+#10 19.32 Selecting previously unselected package git-man.
+#10 19.33 Preparing to unpack .../29-git-man_1%3a2.47.3-0+deb13u1_all.deb ...
+#10 19.33 Unpacking git-man (1:2.47.3-0+deb13u1) ...
+#10 19.51 Selecting previously unselected package git.
+#10 19.51 Preparing to unpack .../30-git_1%3a2.47.3-0+deb13u1_amd64.deb ...
+#10 19.58 Unpacking git (1:2.47.3-0+deb13u1) ...
+#10 20.17 Setting up libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#10 20.18 Setting up libkeyutils1:amd64 (1.6.3-6) ...
+#10 20.18 Setting up libgdbm-compat4t64:amd64 (1.24-2) ...
+#10 20.18 Setting up libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#10 20.19 Setting up libnghttp2-14:amd64 (1.64.0-1.1+deb13u1) ...
+#10 20.19 Setting up libcom-err2:amd64 (1.47.2-3+b12) ...
+#10 20.19 Setting up libkrb5support0:amd64 (1.21.3-5+deb13u1) ...
+#10 20.20 Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#10 20.20 Setting up libp11-kit0:amd64 (0.25.5-3) ...
+#10 20.21 Setting up libunistring5:amd64 (1.3-2) ...
+#10 20.21 Setting up libk5crypto3:amd64 (1.21.3-5+deb13u1) ...
+#10 20.21 Setting up libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#10 20.22 Setting up libnghttp3-9:amd64 (1.8.0-1) ...
+#10 20.22 Setting up perl-modules-5.40 (5.40.1-6+deb13u1) ...
+#10 20.22 Setting up libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#10 20.23 Setting up git-man (1:2.47.3-0+deb13u1) ...
+#10 20.23 Setting up libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#10 20.23 Setting up libkrb5-3:amd64 (1.21.3-5+deb13u1) ...
+#10 20.24 Setting up libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#10 20.24 Setting up libldap2:amd64 (2.6.10+dfsg-1) ...
+#10 20.24 Setting up libidn2-0:amd64 (2.3.8-2) ...
+#10 20.25 Setting up libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+#10 20.25 Setting up perl (5.40.1-6+deb13u1) ...
+#10 20.30 Setting up libgssapi-krb5-2:amd64 (1.21.3-5+deb13u1) ...
+#10 20.31 Setting up libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#10 20.32 Setting up libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#10 20.32 Setting up liberror-perl (0.17030-1) ...
+#10 20.32 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#10 20.33 Setting up libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#10 20.33 Setting up libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#10 20.33 Setting up git (1:2.47.3-0+deb13u1) ...
+#10 20.40 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+#10 DONE 20.6s
+
+#11 [base 3/7] WORKDIR /app
+#11 DONE 0.0s
+
+#12 [base 4/7] COPY requirements.txt ./requirements.txt
+#12 DONE 0.0s
+
+#13 [base 5/7] COPY World_Model/requirements.txt ./World_Model/requirements.txt
+#13 DONE 0.0s
+
+#14 [base 6/7] RUN --mount=type=cache,target=/root/.cache/pip     pip install -r requirements.txt -r World_Model/requirements.txt
+#14 4.961 Looking in indexes: https://pypi.org/simple, https://download.pytorch.org/whl/cpu
+#14 4.984 Collecting crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a (from -r requirements.txt (line 1))
+#14 4.986   Cloning https://github.com/danijar/crafter (to revision e04542a2159f1aad3d4c5ad52e8185717380ee3a) to /tmp/pip-install-phr5xg35/crafter_cf4336ad048246f6ab68478c128101b1
+#14 5.006   Running command git clone --filter=blob:none --quiet https://github.com/danijar/crafter /tmp/pip-install-phr5xg35/crafter_cf4336ad048246f6ab68478c128101b1
+#14 8.306   Running command git rev-parse -q --verify 'sha^e04542a2159f1aad3d4c5ad52e8185717380ee3a'
+#14 8.330   Running command git fetch -q https://github.com/danijar/crafter e04542a2159f1aad3d4c5ad52e8185717380ee3a
+#14 8.962   Resolved https://github.com/danijar/crafter to commit e04542a2159f1aad3d4c5ad52e8185717380ee3a
+#14 8.991   Preparing metadata (setup.py): started
+#14 11.30   Preparing metadata (setup.py): finished with status 'done'
+#14 12.48 Collecting torch>=2.0.0 (from -r World_Model/requirements.txt (line 1))
+#14 12.65   Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (35 kB)
+#14 15.29 Collecting numpy>=1.24.0 (from -r World_Model/requirements.txt (line 2))
+#14 15.47   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#14 15.91 Collecting tqdm>=4.65.0 (from -r World_Model/requirements.txt (line 3))
+#14 15.94   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+#14 15.99      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.4/57.4 kB 1.3 MB/s eta 0:00:00
+#14 16.33 Collecting pyyaml>=6.0 (from -r World_Model/requirements.txt (line 5))
+#14 16.36   Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+#14 16.66 Collecting imageio (from crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a->-r requirements.txt (line 1))
+#14 16.70   Downloading imageio-2.38.1-py3-none-any.whl.metadata (9.7 kB)
+#14 18.98 Collecting pillow (from crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a->-r requirements.txt (line 1))
+#14 19.02   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+#14 19.15 Collecting opensimplex (from crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a->-r requirements.txt (line 1))
+#14 19.27   Downloading opensimplex-0.4.5.1-py3-none-any.whl.metadata (10 kB)
+#14 20.04 Collecting ruamel.yaml (from crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a->-r requirements.txt (line 1))
+#14 20.08   Downloading ruamel_yaml-0.19.1-py3-none-any.whl.metadata (16 kB)
+#14 20.52 Collecting filelock (from torch>=2.0.0->-r World_Model/requirements.txt (line 1))
+#14 20.56   Downloading filelock-4.2.10-py3-none-any.whl.metadata (2.3 kB)
+#14 20.75 Collecting typing-extensions>=4.13.0 (from torch>=2.0.0->-r World_Model/requirements.txt (line 1))
+#14 20.84   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#14 20.86 Requirement already satisfied: setuptools>=77.0.3 in /usr/local/lib/python3.11/site-packages (from torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (79.0.1)
+#14 21.05 Collecting sympy>=1.13.3 (from torch>=2.0.0->-r World_Model/requirements.txt (line 1))
+#14 21.09   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+#14 21.44 Collecting networkx>=2.5.1 (from torch>=2.0.0->-r World_Model/requirements.txt (line 1))
+#14 21.47   Downloading networkx-3.6.1-py3-none-any.whl.metadata (6.8 kB)
+#14 21.60 Collecting jinja2 (from torch>=2.0.0->-r World_Model/requirements.txt (line 1))
+#14 21.61   Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#14 21.91 Collecting fsspec>=0.8.5 (from torch>=2.0.0->-r World_Model/requirements.txt (line 1))
+#14 21.95   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+#14 22.57 Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch>=2.0.0->-r World_Model/requirements.txt (line 1))
+#14 22.60   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+#14 23.25 Collecting MarkupSafe>=2.0 (from jinja2->torch>=2.0.0->-r World_Model/requirements.txt (line 1))
+#14 23.28   Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#14 23.46 Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl (209.5 MB)
+#14 29.76    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 209.5/209.5 MB 12.3 MB/s eta 0:00:00
+#14 29.80 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+#14 30.43    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 28.8 MB/s eta 0:00:00
+#14 30.46 Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+#14 30.48    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 13.3 MB/s eta 0:00:00
+#14 30.52 Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+#14 30.54    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.6/806.6 kB 34.8 MB/s eta 0:00:00
+#14 30.58 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#14 30.60    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.7/221.7 kB 25.7 MB/s eta 0:00:00
+#14 30.63 Downloading networkx-3.6.1-py3-none-any.whl (2.1 MB)
+#14 30.69    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 40.7 MB/s eta 0:00:00
+#14 30.80 Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+#14 30.96    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 40.5 MB/s eta 0:00:00
+#14 31.00 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#14 31.01    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 8.2 MB/s eta 0:00:00
+#14 31.05 Downloading filelock-4.2.10-py3-none-any.whl (218 kB)
+#14 31.06    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 218.0/218.0 kB 25.2 MB/s eta 0:00:00
+#14 31.11 Downloading imageio-2.38.1-py3-none-any.whl (328 kB)
+#14 31.13    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 328.4/328.4 kB 20.9 MB/s eta 0:00:00
+#14 31.17 Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#14 31.44    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 26.2 MB/s eta 0:00:00
+#14 31.46 Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl (134 kB)
+#14 31.47    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.9/134.9 kB 22.2 MB/s eta 0:00:00
+#14 31.51 Downloading opensimplex-0.4.5.1-py3-none-any.whl (267 kB)
+#14 31.52    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 268.0/268.0 kB 27.4 MB/s eta 0:00:00
+#14 31.56 Downloading ruamel_yaml-0.19.1-py3-none-any.whl (118 kB)
+#14 31.57    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 118.1/118.1 kB 19.1 MB/s eta 0:00:00
+#14 31.61 Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#14 31.65 Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+#14 31.69    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 29.3 MB/s eta 0:00:00
+#14 37.95 Building wheels for collected packages: crafter
+#14 38.01   Building wheel for crafter (setup.py): started
+#14 40.63   Building wheel for crafter (setup.py): finished with status 'done'
+#14 40.64   Created wheel for crafter: filename=crafter-1.8.3-py3-none-any.whl size=144076 sha256=de0efdaee4d31b60135764353202dea82c6d40b9dcd4485a72b364b02da1920b
+#14 40.64   Stored in directory: /root/.cache/pip/wheels/a1/23/5d/0eb684e4ce800632e7a90ab8037621864b786110272d82f192
+#14 40.65 Successfully built crafter
+#14 41.71 Installing collected packages: mpmath, typing-extensions, tqdm, sympy, ruamel.yaml, pyyaml, pillow, numpy, networkx, MarkupSafe, fsspec, filelock, opensimplex, jinja2, imageio, torch, crafter
+#14 109.4 Successfully installed MarkupSafe-3.0.4 crafter-1.8.3 filelock-4.2.10 fsspec-2026.9.0 imageio-2.38.1 jinja2-3.1.6 mpmath-1.3.0 networkx-3.6.1 numpy-2.4.6 opensimplex-0.4.5.1 pillow-13.0.0 pyyaml-6.0.3 ruamel.yaml-0.19.1 sympy-1.14.0 torch-2.15.0+cpu tqdm-4.70.1 typing-extensions-4.16.0
+#14 109.4 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#14 DONE 110.3s
+
+#15 [base 7/7] RUN useradd --create-home --uid 1000 appuser
+#15 DONE 0.4s
+
+#16 [gpu 1/3] COPY requirements-gpu.txt ./requirements-gpu.txt
+#16 DONE 0.0s
+
+#17 [gpu 2/3] RUN --mount=type=cache,target=/root/.cache/pip     pip install -r requirements.txt -r World_Model/requirements.txt -r requirements-gpu.txt
+#17 5.256 Looking in indexes: https://pypi.org/simple, https://download.pytorch.org/whl/cpu
+#17 5.282 Collecting crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a (from -r requirements.txt (line 1))
+#17 5.283   Using cached crafter-1.8.3-py3-none-any.whl
+#17 5.310 Requirement already satisfied: torch>=2.0.0 in /usr/local/lib/python3.11/site-packages (from -r World_Model/requirements.txt (line 1)) (2.15.0+cpu)
+#17 5.314 Requirement already satisfied: numpy>=1.24.0 in /usr/local/lib/python3.11/site-packages (from -r World_Model/requirements.txt (line 2)) (2.4.6)
+#17 5.325 Requirement already satisfied: tqdm>=4.65.0 in /usr/local/lib/python3.11/site-packages (from -r World_Model/requirements.txt (line 3)) (4.70.1)
+#17 5.329 Requirement already satisfied: pyyaml>=6.0 in /usr/local/lib/python3.11/site-packages (from -r World_Model/requirements.txt (line 5)) (6.0.3)
+#17 6.156 Collecting jax==0.4.33 (from jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 6.269   Downloading jax-0.4.33-py3-none-any.whl.metadata (22 kB)
+#17 6.450 Collecting nvidia-cuda-nvcc-cu12<=12.2 (from -r requirements-gpu.txt (line 7))
+#17 6.470   Downloading nvidia_cuda_nvcc_cu12-12.1.105-py3-none-manylinux1_x86_64.whl.metadata (1.5 kB)
+#17 9.446 Collecting numpy>=1.24.0 (from -r World_Model/requirements.txt (line 2))
+#17 9.475   Downloading numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (61 kB)
+#17 9.498      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 61.0/61.0 kB 5.4 MB/s eta 0:00:00
+#17 9.797 Collecting chex (from -r requirements-gpu.txt (line 9))
+#17 9.822   Downloading chex-0.1.92-py3-none-any.whl.metadata (19 kB)
+#17 10.00 Collecting einops (from -r requirements-gpu.txt (line 10))
+#17 10.03   Downloading einops-0.8.2-py3-none-any.whl.metadata (13 kB)
+#17 10.22 Collecting jaxtyping (from -r requirements-gpu.txt (line 11))
+#17 10.30   Downloading jaxtyping-0.3.11-py3-none-any.whl.metadata (6.2 kB)
+#17 10.48 Collecting optax (from -r requirements-gpu.txt (line 12))
+#17 10.50   Downloading optax-0.2.9-py3-none-any.whl.metadata (7.9 kB)
+#17 10.72 Collecting elements>=3.19.1 (from -r requirements-gpu.txt (line 13))
+#17 10.82   Downloading elements-3.22.4-py3-none-any.whl.metadata (11 kB)
+#17 11.02 Collecting ninjax>=3.5.1 (from -r requirements-gpu.txt (line 14))
+#17 11.04   Downloading ninjax-3.6.3-py3-none-any.whl.metadata (4.3 kB)
+#17 11.22 Collecting granular>=0.20.3 (from -r requirements-gpu.txt (line 15))
+#17 11.34   Downloading granular-0.25.0-py3-none-any.whl.metadata (8.1 kB)
+#17 11.51 Collecting portal>=3.5.0 (from -r requirements-gpu.txt (line 16))
+#17 11.54   Downloading portal-3.8.3-py3-none-any.whl.metadata (2.9 kB)
+#17 11.72 Collecting scope>=0.4.4 (from -r requirements-gpu.txt (line 17))
+#17 11.75   Downloading scope-0.8.1-py3-none-any.whl.metadata (2.2 kB)
+#17 12.32 Collecting av (from -r requirements-gpu.txt (line 18))
+#17 12.39   Downloading av-18.1.0-cp311-abi3-manylinux_2_28_x86_64.whl.metadata (5.0 kB)
+#17 12.56 Collecting colored_traceback (from -r requirements-gpu.txt (line 19))
+#17 12.59   Downloading colored_traceback-0.4.2-py3-none-any.whl.metadata (4.6 kB)
+#17 12.83 Collecting google-resumable-media>=2.7.2 (from -r requirements-gpu.txt (line 20))
+#17 12.92   Downloading google_resumable_media-2.11.0-py3-none-any.whl.metadata (2.3 kB)
+#17 13.46 Collecting jaxlib<=0.4.33,>=0.4.33 (from jax==0.4.33->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 13.49   Downloading jaxlib-0.4.33-cp311-cp311-manylinux2014_x86_64.whl.metadata (983 bytes)
+#17 13.72 Collecting ml-dtypes>=0.2.0 (from jax==0.4.33->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 13.74   Downloading ml_dtypes-0.6.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+#17 13.98 Collecting opt-einsum (from jax==0.4.33->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 14.01   Downloading opt_einsum-3.4.0-py3-none-any.whl.metadata (6.3 kB)
+#17 15.05 Collecting scipy>=1.10 (from jax==0.4.33->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 15.08   Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+#17 15.10      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.1/62.1 kB 6.8 MB/s eta 0:00:00
+#17 15.62 Collecting jax-cuda12-plugin<=0.4.33,>=0.4.33 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 15.67   Downloading jax_cuda12_plugin-0.4.33-cp311-cp311-manylinux2014_x86_64.whl.metadata (1.2 kB)
+#17 15.71 Requirement already satisfied: imageio in /usr/local/lib/python3.11/site-packages (from crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a->-r requirements.txt (line 1)) (2.38.1)
+#17 15.72 Requirement already satisfied: pillow in /usr/local/lib/python3.11/site-packages (from crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a->-r requirements.txt (line 1)) (13.0.0)
+#17 15.72 Requirement already satisfied: opensimplex in /usr/local/lib/python3.11/site-packages (from crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a->-r requirements.txt (line 1)) (0.4.5.1)
+#17 15.73 Requirement already satisfied: ruamel.yaml in /usr/local/lib/python3.11/site-packages (from crafter@ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a->-r requirements.txt (line 1)) (0.19.1)
+#17 15.76 Requirement already satisfied: filelock in /usr/local/lib/python3.11/site-packages (from torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (4.2.10)
+#17 15.76 Requirement already satisfied: typing-extensions>=4.13.0 in /usr/local/lib/python3.11/site-packages (from torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (4.16.0)
+#17 15.77 Requirement already satisfied: setuptools>=77.0.3 in /usr/local/lib/python3.11/site-packages (from torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (79.0.1)
+#17 15.77 Requirement already satisfied: sympy>=1.13.3 in /usr/local/lib/python3.11/site-packages (from torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (1.14.0)
+#17 15.78 Requirement already satisfied: networkx>=2.5.1 in /usr/local/lib/python3.11/site-packages (from torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (3.6.1)
+#17 15.78 Requirement already satisfied: jinja2 in /usr/local/lib/python3.11/site-packages (from torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (3.1.6)
+#17 15.79 Requirement already satisfied: fsspec>=0.8.5 in /usr/local/lib/python3.11/site-packages (from torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (2026.9.0)
+#17 16.15 Collecting absl-py>=2.3.1 (from chex->-r requirements-gpu.txt (line 9))
+#17 16.17   Downloading absl_py-2.5.1-py3-none-any.whl.metadata (3.3 kB)
+#17 16.18 INFO: pip is looking at multiple versions of chex to determine which version is compatible with other requirements. This could take a while.
+#17 16.21 Collecting chex (from -r requirements-gpu.txt (line 9))
+#17 16.23   Downloading chex-0.1.91-py3-none-any.whl.metadata (18 kB)
+#17 16.31   Downloading chex-0.1.90-py3-none-any.whl.metadata (18 kB)
+#17 16.70 Collecting toolz>=0.9.0 (from chex->-r requirements-gpu.txt (line 9))
+#17 16.72   Downloading toolz-1.2.0-py3-none-any.whl.metadata (5.2 kB)
+#17 16.90 Collecting wadler-lindig>=0.1.3 (from jaxtyping->-r requirements-gpu.txt (line 11))
+#17 16.92   Downloading wadler_lindig-0.1.8-py3-none-any.whl.metadata (17 kB)
+#17 17.04 INFO: pip is looking at multiple versions of optax to determine which version is compatible with other requirements. This could take a while.
+#17 17.07 Collecting optax (from -r requirements-gpu.txt (line 12))
+#17 17.11   Downloading optax-0.2.8-py3-none-any.whl.metadata (7.9 kB)
+#17 17.22   Downloading optax-0.2.7-py3-none-any.whl.metadata (7.9 kB)
+#17 17.31   Downloading optax-0.2.6-py3-none-any.whl.metadata (7.6 kB)
+#17 17.47   Downloading optax-0.2.5-py3-none-any.whl.metadata (7.5 kB)
+#17 18.13 Collecting google-auth (from elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 18.16   Downloading google_auth-2.62.2-py3-none-any.whl.metadata (6.0 kB)
+#17 18.49 Collecting google-cloud-storage (from elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 18.51   Downloading google_cloud_storage-3.17.1-py3-none-any.whl.metadata (14 kB)
+#17 19.04 Collecting psutil (from elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 19.07   Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+#17 19.34 Collecting cloudpickle (from granular>=0.20.3->-r requirements-gpu.txt (line 15))
+#17 19.37   Downloading cloudpickle-3.1.2-py3-none-any.whl.metadata (7.1 kB)
+#17 19.96 Collecting msgpack (from granular>=0.20.3->-r requirements-gpu.txt (line 15))
+#17 19.99   Downloading msgpack-1.2.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+#17 20.65 Collecting fastapi (from scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 20.67   Downloading fastapi-0.163.0-py3-none-any.whl.metadata (27 kB)
+#17 20.94 Collecting mediapy (from scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 20.96   Downloading mediapy-1.2.7-py3-none-any.whl.metadata (4.8 kB)
+#17 22.45 Collecting orjson (from scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 22.47   Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (42 kB)
+#17 22.48      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.2/42.2 kB 5.4 MB/s eta 0:00:00
+#17 22.78 Collecting uvicorn[standard] (from scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 22.88   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#17 23.12 Collecting pygments (from colored_traceback->-r requirements-gpu.txt (line 19))
+#17 23.14   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#17 23.47 Collecting google-crc32c<2.0.0,>=1.0.0 (from google-resumable-media>=2.7.2->-r requirements-gpu.txt (line 20))
+#17 23.49   Downloading google_crc32c-1.9.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.2 kB)
+#17 24.03 Collecting jax-cuda12-pjrt==0.4.33 (from jax-cuda12-plugin<=0.4.33,>=0.4.33->jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 24.05   Downloading jax_cuda12_pjrt-0.4.33-py3-none-manylinux2014_x86_64.whl.metadata (349 bytes)
+#17 24.31 Collecting nvidia-cublas-cu12>=12.1.3.1 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 24.34   Downloading nvidia_cublas_cu12-12.9.3.13-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+#17 24.68 Collecting nvidia-cuda-cupti-cu12>=12.1.105 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 24.97   Downloading https://pypi.nvidia.com/nvidia-cuda-cupti-cu12/nvidia_cuda_cupti_cu12-12.9.79-py3-none-manylinux_2_25_x86_64.whl (10.8 MB)
+#17 25.34      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.8/10.8 MB 36.7 MB/s eta 0:00:00
+#17 25.82 Collecting nvidia-cuda-runtime-cu12>=12.1.105 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 25.85   Downloading https://pypi.nvidia.com/nvidia-cuda-runtime-cu12/nvidia_cuda_runtime_cu12-12.9.79-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.5 MB)
+#17 26.04      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 19.9 MB/s eta 0:00:00
+#17 26.47 Collecting nvidia-cudnn-cu12<10.0,>=9.1 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 26.55   Downloading nvidia_cudnn_cu12-9.28.1.4-py3-none-manylinux_2_27_x86_64.whl.metadata (1.9 kB)
+#17 26.78 Collecting nvidia-cufft-cu12>=11.0.2.54 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 26.82   Downloading https://pypi.nvidia.com/nvidia-cufft-cu12/nvidia_cufft_cu12-11.4.1.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (200.9 MB)
+#17 32.60      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 200.9/200.9 MB 23.3 MB/s eta 0:00:00
+#17 37.75 Collecting nvidia-cusolver-cu12>=11.4.5.107 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 37.85   Downloading https://pypi.nvidia.com/nvidia-cusolver-cu12/nvidia_cusolver_cu12-11.7.5.82-py3-none-manylinux_2_27_x86_64.whl (338.1 MB)
+#17 46.98      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 338.1/338.1 MB 31.7 MB/s eta 0:00:00
+#17 55.55 Collecting nvidia-cusparse-cu12>=12.1.0.106 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 55.68   Downloading https://pypi.nvidia.com/nvidia-cusparse-cu12/nvidia_cusparse_cu12-12.5.10.65-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (366.5 MB)
+#17 65.52      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 366.5/366.5 MB 29.4 MB/s eta 0:00:00
+#17 74.65 Collecting nvidia-nccl-cu12>=2.18.1 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 74.68   Downloading nvidia_nccl_cu12-2.32.6-py3-none-manylinux_2_27_x86_64.whl.metadata (2.1 kB)
+#17 75.01 Collecting nvidia-nvjitlink-cu12>=12.1.105 (from jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 75.06   Downloading https://pypi.nvidia.com/nvidia-nvjitlink-cu12/nvidia_nvjitlink_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (39.7 MB)
+#17 76.40      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 39.7/39.7 MB 33.7 MB/s eta 0:00:00
+#17 77.48 INFO: pip is looking at multiple versions of ml-dtypes to determine which version is compatible with other requirements. This could take a while.
+#17 77.50 Collecting ml-dtypes>=0.2.0 (from jax==0.4.33->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 77.53   Downloading ml_dtypes-0.5.4-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.9 kB)
+#17 78.35 Requirement already satisfied: mpmath<1.4,>=1.1.0 in /usr/local/lib/python3.11/site-packages (from sympy>=1.13.3->torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (1.3.0)
+#17 78.85 Collecting starlette>=0.46.0 (from fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 78.87   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#17 79.24 Collecting anyio>=4.1.0 (from fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 79.26   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#17 80.11 Collecting pydantic>=2.9.0 (from fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 80.12   Downloading pydantic-2.14.3-py3-none-any.whl.metadata (141 kB)
+#17 80.15      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 141.5/141.5 kB 8.2 MB/s eta 0:00:00
+#17 80.34 Collecting typing-inspection>=0.4.2 (from fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 80.36   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#17 80.57 Collecting annotated-doc>=0.0.2 (from fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 80.60   Downloading annotated_doc-0.0.6-py3-none-any.whl.metadata (6.5 kB)
+#17 80.85 Collecting opentelemetry-api>=1.44.0 (from fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 80.87   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+#17 81.31 Collecting pyasn1-modules>=0.2.1 (from google-auth->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 81.33   Downloading pyasn1_modules-0.4.2-py3-none-any.whl.metadata (3.5 kB)
+#17 82.59 Collecting cryptography>=38.0.3 (from google-auth->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 82.66   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+#17 83.32 Collecting google-api-core<3.0.0,>=2.27.0 (from google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 83.35   Downloading google_api_core-2.44.0-py3-none-any.whl.metadata (3.2 kB)
+#17 83.59 Collecting google-cloud-core<3.0.0,>=2.4.2 (from google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 83.73   Downloading google_cloud_core-2.8.0-py3-none-any.whl.metadata (2.9 kB)
+#17 84.00 Collecting requests<3.0.0,>=2.22.0 (from google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 84.02   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#17 84.28 Requirement already satisfied: MarkupSafe>=2.0 in /usr/local/lib/python3.11/site-packages (from jinja2->torch>=2.0.0->-r World_Model/requirements.txt (line 1)) (3.0.4)
+#17 84.69 Collecting ipython (from mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 84.76   Downloading ipython-9.18.1-py3-none-any.whl.metadata (4.6 kB)
+#17 85.61 Collecting matplotlib (from mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 85.63   Downloading matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+#17 85.64      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.3/80.3 kB 14.3 MB/s eta 0:00:00
+#17 86.50 Collecting click>=7.0 (from uvicorn[standard]->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 86.52   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#17 86.67 Collecting h11>=0.8 (from uvicorn[standard]->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 86.70   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#17 87.17 Collecting httptools>=0.8.0 (from uvicorn[standard]->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 87.19   Downloading httptools-0.9.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+#17 87.46 Collecting python-dotenv>=0.13 (from uvicorn[standard]->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 87.48   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#17 87.79 Collecting uvloop>=0.15.1 (from uvicorn[standard]->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 87.89   Downloading uvloop-0.23.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
+#17 88.44 Collecting watchfiles>=0.20 (from uvicorn[standard]->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 88.46   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#17 89.23 Collecting websockets>=13.0 (from uvicorn[standard]->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 89.25   Downloading websockets-17.4-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+#17 89.50 Collecting idna>=2.8 (from anyio>=4.1.0->fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 89.52   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#17 90.25 Collecting cffi>=2.0.0 (from cryptography>=38.0.3->google-auth->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 90.27   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#17 90.61 Collecting googleapis-common-protos<2.0.0,>=1.69.2 (from google-api-core<3.0.0,>=2.27.0->google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 90.63   Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+#17 91.66 Collecting protobuf<8.0.0,>=6.33.5 (from google-api-core<3.0.0,>=2.27.0->google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 91.69   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+#17 91.90 Collecting proto-plus<2.0.0,>=1.26.1 (from google-api-core<3.0.0,>=2.27.0->google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 91.92   Downloading proto_plus-1.29.0-py3-none-any.whl.metadata (2.2 kB)
+#17 92.79 Collecting nvidia-cuda-nvrtc-cu12 (from nvidia-cublas-cu12>=12.1.3.1->jax-cuda12-plugin[with_cuda]<=0.4.33,>=0.4.33; extra == "cuda12"->jax[cuda12]==0.4.33->-r requirements-gpu.txt (line 6))
+#17 92.83   Downloading https://pypi.nvidia.com/nvidia-cuda-nvrtc-cu12/nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (89.6 MB)
+#17 95.37      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.6/89.6 MB 25.5 MB/s eta 0:00:00
+#17 98.11 Collecting pyasn1<0.7.0,>=0.6.1 (from pyasn1-modules>=0.2.1->google-auth->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 98.13   Downloading pyasn1-0.6.5-py3-none-any.whl.metadata (8.4 kB)
+#17 98.39 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 98.41   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#17 102.2 Collecting pydantic-core==2.50.4 (from pydantic>=2.9.0->fastapi->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 102.3   Downloading pydantic_core-2.50.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#17 103.2 Collecting charset_normalizer<4,>=2 (from requests<3.0.0,>=2.22.0->google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 103.2   Downloading charset_normalizer-3.5.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)
+#17 103.3      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 46.4/46.4 kB 8.6 MB/s eta 0:00:00
+#17 103.5 Collecting urllib3<3,>=1.26 (from requests<3.0.0,>=2.22.0->google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 103.6   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#17 103.8 Collecting certifi>=2023.5.7 (from requests<3.0.0,>=2.22.0->google-cloud-storage->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 103.8   Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)
+#17 104.4 Collecting ipython-pygments-lexers>=1.0.0 (from ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 104.5   Downloading ipython_pygments_lexers-1.1.1-py3-none-any.whl.metadata (1.1 kB)
+#17 104.7 Collecting jedi>=0.18.2 (from ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 104.7   Downloading jedi-0.20.1-py2.py3-none-any.whl.metadata (23 kB)
+#17 104.8 Collecting matplotlib-inline>=0.1.6 (from ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 104.9   Downloading matplotlib_inline-0.2.2-py3-none-any.whl.metadata (2.4 kB)
+#17 105.0 Collecting pexpect>4.6 (from ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 105.1   Downloading pexpect-4.9.0-py2.py3-none-any.whl.metadata (2.5 kB)
+#17 105.4 Collecting prompt_toolkit<3.1.0,>=3.0.41 (from ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 105.4   Downloading prompt_toolkit-3.0.53-py3-none-any.whl.metadata (6.4 kB)
+#17 105.6 Collecting stack_data>=0.6.0 (from ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 105.7   Downloading stack_data-0.6.3-py3-none-any.whl.metadata (18 kB)
+#17 105.9 Collecting traitlets>=5.13.0 (from ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 106.0   Downloading traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+#17 106.5 Collecting contourpy>=1.0.1 (from matplotlib->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 106.5   Downloading contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (5.5 kB)
+#17 106.6 Collecting cycler>=0.10 (from matplotlib->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 106.6   Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+#17 107.7 Collecting fonttools>=4.28.2 (from matplotlib->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 107.8   Downloading fonttools-4.68.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (139 kB)
+#17 107.8      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 139.9/139.9 kB 16.3 MB/s eta 0:00:00
+#17 108.4 Collecting kiwisolver>=1.3.1 (from matplotlib->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 108.4   Downloading kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+#17 108.6 Requirement already satisfied: packaging>=20.0 in /usr/local/lib/python3.11/site-packages (from matplotlib->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17)) (26.3)
+#17 108.9 Collecting pyparsing>=3 (from matplotlib->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 108.9   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+#17 109.1 Collecting python-dateutil>=2.7 (from matplotlib->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 109.1   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#17 109.5 Collecting pycparser (from cffi>=2.0.0->cryptography>=38.0.3->google-auth->elements>=3.19.1->-r requirements-gpu.txt (line 13))
+#17 109.5   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#17 110.3 Collecting parso<0.9.0,>=0.8.7 (from jedi>=0.18.2->ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 110.4   Downloading parso-0.8.7-py2.py3-none-any.whl.metadata (8.2 kB)
+#17 110.8 Collecting ptyprocess>=0.5 (from pexpect>4.6->ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 110.8   Downloading ptyprocess-0.7.0-py2.py3-none-any.whl.metadata (1.3 kB)
+#17 111.2 Collecting wcwidth>=0.1.4 (from prompt_toolkit<3.1.0,>=3.0.41->ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 111.2   Downloading wcwidth-0.9.4-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (23 kB)
+#17 111.6 Collecting tzdata (from python-dateutil>=2.7->matplotlib->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 111.7   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#17 111.9 Collecting executing>=1.2.0 (from stack_data>=0.6.0->ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 112.0   Downloading executing-2.3.0-py3-none-any.whl.metadata (9.1 kB)
+#17 112.2 Collecting asttokens>=2.1.0 (from stack_data>=0.6.0->ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 112.2   Downloading asttokens-3.0.2-py3-none-any.whl.metadata (5.7 kB)
+#17 112.3 Collecting pure-eval (from stack_data>=0.6.0->ipython->mediapy->scope>=0.4.4->-r requirements-gpu.txt (line 17))
+#17 112.3   Downloading pure_eval-0.2.4-py3-none-any.whl.metadata (6.4 kB)
+#17 113.1 Downloading jax-0.4.33-py3-none-any.whl (2.1 MB)
+#17 113.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 30.4 MB/s eta 0:00:00
+#17 113.2 Downloading jaxlib-0.4.33-cp311-cp311-manylinux2014_x86_64.whl (85.1 MB)
+#17 115.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 85.1/85.1 MB 24.6 MB/s eta 0:00:00
+#17 115.7 Downloading numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (18.3 MB)
+#17 116.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.3/18.3 MB 28.6 MB/s eta 0:00:00
+#17 116.3 Downloading nvidia_cuda_nvcc_cu12-12.1.105-py3-none-manylinux1_x86_64.whl (20.0 MB)
+#17 117.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 20.0/20.0 MB 35.7 MB/s eta 0:00:00
+#17 117.0 Downloading chex-0.1.90-py3-none-any.whl (101 kB)
+#17 117.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 101.0/101.0 kB 16.8 MB/s eta 0:00:00
+#17 117.1 Downloading einops-0.8.2-py3-none-any.whl (65 kB)
+#17 117.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 65.6/65.6 kB 11.9 MB/s eta 0:00:00
+#17 117.1 Downloading jaxtyping-0.3.11-py3-none-any.whl (56 kB)
+#17 117.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.6/56.6 kB 12.3 MB/s eta 0:00:00
+#17 117.1 Downloading optax-0.2.5-py3-none-any.whl (354 kB)
+#17 117.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 354.3/354.3 kB 26.0 MB/s eta 0:00:00
+#17 117.3 Downloading elements-3.22.4-py3-none-any.whl (35 kB)
+#17 117.3 Downloading ninjax-3.6.3-py3-none-any.whl (11 kB)
+#17 117.3 Downloading granular-0.25.0-py3-none-any.whl (16 kB)
+#17 117.3 Downloading portal-3.8.3-py3-none-any.whl (24 kB)
+#17 117.4 Downloading scope-0.8.1-py3-none-any.whl (26.3 MB)
+#17 118.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 26.3/26.3 MB 36.6 MB/s eta 0:00:00
+#17 118.1 Downloading av-18.1.0-cp311-abi3-manylinux_2_28_x86_64.whl (35.8 MB)
+#17 119.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.8/35.8 MB 33.7 MB/s eta 0:00:00
+#17 119.2 Downloading colored_traceback-0.4.2-py3-none-any.whl (5.5 kB)
+#17 119.3 Downloading google_resumable_media-2.11.0-py3-none-any.whl (81 kB)
+#17 119.4    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 81.5/81.5 kB 11.1 MB/s eta 0:00:00
+#17 119.4 Downloading absl_py-2.5.1-py3-none-any.whl (137 kB)
+#17 119.4    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 137.7/137.7 kB 17.8 MB/s eta 0:00:00
+#17 119.4 Downloading google_crc32c-1.9.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (36 kB)
+#17 119.4 Downloading jax_cuda12_plugin-0.4.33-cp311-cp311-manylinux2014_x86_64.whl (14.9 MB)
+#17 120.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.9/14.9 MB 10.3 MB/s eta 0:00:00
+#17 120.6 Downloading jax_cuda12_pjrt-0.4.33-py3-none-manylinux2014_x86_64.whl (99.7 MB)
+#17 123.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 99.7/99.7 MB 20.0 MB/s eta 0:00:00
+#17 123.6 Downloading ml_dtypes-0.5.4-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (5.0 MB)
+#17 123.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 37.7 MB/s eta 0:00:00
+#17 123.8 Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+#17 124.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 27.2 MB/s eta 0:00:00
+#17 124.8 Downloading toolz-1.2.0-py3-none-any.whl (60 kB)
+#17 124.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60.8/60.8 kB 11.0 MB/s eta 0:00:00
+#17 124.8 Downloading wadler_lindig-0.1.8-py3-none-any.whl (20 kB)
+#17 124.9 Downloading cloudpickle-3.1.2-py3-none-any.whl (22 kB)
+#17 124.9 Downloading fastapi-0.163.0-py3-none-any.whl (154 kB)
+#17 124.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 154.4/154.4 kB 18.7 MB/s eta 0:00:00
+#17 124.9 Downloading google_auth-2.62.2-py3-none-any.whl (270 kB)
+#17 124.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 270.1/270.1 kB 30.2 MB/s eta 0:00:00
+#17 125.0 Downloading google_cloud_storage-3.17.1-py3-none-any.whl (345 kB)
+#17 125.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 345.7/345.7 kB 31.8 MB/s eta 0:00:00
+#17 125.1 Downloading mediapy-1.2.7-py3-none-any.whl (28 kB)
+#17 125.1 Downloading msgpack-1.2.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (480 kB)
+#17 125.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 480.2/480.2 kB 26.8 MB/s eta 0:00:00
+#17 125.2 Downloading opt_einsum-3.4.0-py3-none-any.whl (71 kB)
+#17 125.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 71.9/71.9 kB 13.0 MB/s eta 0:00:00
+#17 125.2 Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+#17 125.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 130.5/130.5 kB 21.6 MB/s eta 0:00:00
+#17 125.2 Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+#17 125.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 155.6/155.6 kB 22.1 MB/s eta 0:00:00
+#17 125.3 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#17 125.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 37.9 MB/s eta 0:00:00
+#17 125.3 Downloading annotated_doc-0.0.6-py3-none-any.whl (5.3 kB)
+#17 125.4 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#17 125.4    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 19.3 MB/s eta 0:00:00
+#17 125.4 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#17 125.4    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 21.2 MB/s eta 0:00:00
+#17 125.4 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#17 125.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 21.7 MB/s eta 0:00:00
+#17 125.7 Downloading google_api_core-2.44.0-py3-none-any.whl (225 kB)
+#17 125.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 225.6/225.6 kB 18.9 MB/s eta 0:00:00
+#17 125.7 Downloading google_cloud_core-2.8.0-py3-none-any.whl (31 kB)
+#17 125.7 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#17 125.8 Downloading httptools-0.9.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (499 kB)
+#17 125.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 499.1/499.1 kB 29.6 MB/s eta 0:00:00
+#17 125.8 Downloading nvidia_cublas_cu12-12.9.3.13-py3-none-manylinux_2_27_x86_64.whl (581.2 MB)
+#17 142.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 581.2/581.2 MB 8.9 MB/s eta 0:00:00
+#17 142.4 Downloading nvidia_cudnn_cu12-9.28.1.4-py3-none-manylinux_2_27_x86_64.whl (716.6 MB)
+#17 CANCELED
+ERROR: failed to solve: Canceled: context canceled
