@@ -20,28 +20,29 @@ No official SCALAR code is released, so everything below is reconstructed from t
 
 ## Progress
 
-*Last updated 2026-11-12. Legend: [x] done and tested · [~] written, not yet tested · [ ] not started. Setup commands and implementation notes are in [STATUS.md](STATUS.md).*
+*Last updated 2026-11-17. Legend: [x] done and tested · [~] written, not yet run where it matters (OSCAR) · [ ] not started. Setup commands and implementation notes are in [STATUS.md](STATUS.md); OSCAR usage in [slurm/README.md](slurm/README.md).*
 
 **Phase 0: Scaffolding**
-- [x] Self-contained `SCALAR/` folder: `.venv`, `requirements.txt`, `requirements_llm.txt`, `pytest.ini`, `.gitignore`
+- [x] Self-contained `SCALAR/` folder: `.venv`, pinned `requirements.txt`, `pytest.ini`, `.gitignore`
 - [x] `configs/default.yaml` + `scalar/config.py` (YAML with `key=value` overrides)
 - [x] Stand-in rulebook `rulebooks/crafter_paper.md` (no recipe quantities)
-- [ ] Slurm templates in `slurm/` (colocated, LLM stage, RL stage)
-- [ ] GPU check on an OSCAR interactive node
+- [~] OSCAR scripts in `slurm/`: setup (venv + vLLM container + weights), `submit.sh` with modes `run`/`rl`/`llm`/`bench`/`llmbench`/`eval`, walltime checkpoint + self-resubmission, staged chaining. Syntax-checked and dry-run locally only.
+- [ ] First OSCAR run: `setup_oscar.sh`, GPU check
 
 **Phase 1: Environment, abstract state, throughput**
 - [x] `AbstractState` from Craftax `EnvState` (`scalar/env/abstract_state.py`), tested against raw state and brute force
 - [x] `interface_spec.md` given to the LLM (a test keeps it in sync with the code)
 - [x] Frontier save/restore primitive (bit-exact test)
-- [ ] Throughput benchmark on A5000 / Quadro RTX; update the budget numbers in §3
+- [x] Throughput benchmark tool (`scalar/tools/benchmark_throughput.py`; CPU: ~1.1k fps with 9 active heads)
+- [ ] Run it on A5000 / Quadro RTX (`submit.sh bench`) and update the budget numbers in §3
 
 **Phase 2: LLM stages and skill library**
 - [x] Skill schema, safe `lambda n:` evaluation, versioned library with stable ids
 - [x] Sandboxed codegen + validation gate (oracle code passes; a suite of broken snippets is rejected)
-- [~] LLM client: vLLM/OpenAI-compatible, disk cache, `FakeLLM`, JSON extraction, retry with feedback (`scalar/llm/client.py`)
-- [~] Prompts (`scalar/llm/prompts/`) and stages: extract, prereqs, reward design+code, analyze success/failure, propose skill (`scalar/llm/stages.py`)
-- [ ] Tests for the LLM layer using `FakeLLM`
-- [ ] Choose the open model on OSCAR by validation pass rate; record in `docs/llm_selection.md`
+- [x] LLM client: vLLM/OpenAI-compatible, disk cache, staged-mode cache-miss exit, `FakeLLM`, JSON extraction, retry with error feedback
+- [x] Prompts and stages: extract, prereqs, reward design+code, analyze success/failure, propose skill. Tested with scripted LLMs, including a full rulebook → library → plan run that reproduces the oracle plan.
+- [x] Model-selection benchmark (`scalar/tools/llm_benchmark.py`): codegen pass rates, agreement with the oracle, plan success
+- [ ] Run it for 2–3 open models on OSCAR (`submit.sh llmbench`); record the choice in `docs/llm_selection.md`
 
 **Phase 3: Planner and oracle library**
 - [x] Oracle library with the true Craftax recipes (tests and baselines only)
@@ -51,27 +52,27 @@ No official SCALAR code is released, so everything below is reconstructed from t
 - [x] Shared-trunk, per-skill-head network; head reset, including its optimizer moments
 - [x] Skill-chain executor: skill switching, per-skill timeout, optimistic resets, frontier checkpointing
 - [x] PPO (GAE, clipping, linear LR annealing) and stage trainer with graduation logic
-- [x] M1 and M2 pass on CPU (see milestones below)
 
 **Phase 5: Full loop and trajectory analysis**
-- [~] Trajectory collection and summaries (`scalar/analysis/trajectories.py`). It runs each transition twice, which needs a refactor.
-- [ ] Applying revised specs (diff, library version bump, head reset, reward-code regeneration when the gain changes)
-- [ ] `scalar/loop.py`: resumable state machine, checkpoints, `events.jsonl`, staged mode (exit on LLM cache miss)
-- [ ] Failure analysis branch, revision cap, `propose_skill` on planning gaps
+- [x] Trajectory collection and summaries (`scalar/analysis/trajectories.py`), single transition per step
+- [x] Applying revised specs (`scalar/analysis/revise.py`): diff, version bump, head reset, reward-code regeneration when the gain changes
+- [x] `scalar/loop.py`: resumable state machine, checkpoints, `events.jsonl`/`metrics.jsonl`, SIGTERM/USR1 checkpoint-and-exit, staged mode (cache-miss exit 3, `--stop-before`, trajectory summaries cached on disk for the LLM job)
+- [x] Failure analysis branch, revision cap, `propose_skill` on planning gaps, STUCK state with reason
 
 **Phase 6: Evaluation and experiments**
-- [ ] `scalar/eval.py`: diamond success over 256 episodes, per-achievement rates, videos
+- [x] `scalar/eval.py`: goal success over N fresh episodes (no frontier), per-step completion, per-achievement rates, Crafter score
+- [ ] Videos of evaluation episodes
 - [ ] Experiment matrix (baseline PPO, oracle, rulebook, ablations) with seeds
 
 **Milestones (§8)**
 - [x] **M1:** oracle `collect_wood` learned on CPU (91% success in about 86k frames)
 - [x] **M2:** oracle chain to `wood_pickaxe`, all stages graduated on CPU
-- [ ] **M3:** walking skeleton, `wood_pickaxe` from the rulebook with the real LLM
-- [ ] **M4:** fault injection corrected by trajectory analysis
-- [ ] **M5:** oracle diamond on OSCAR
+- [~] **M3:** walking skeleton passes end to end **with a scripted LLM** (rulebook → train → analysis → graduated → eval, with interrupt and resume). Still to do: the real LLM on OSCAR.
+- [x] **M4:** fault injection (5 wood instead of 1) corrected by trajectory analysis. This also showed the policy compensating for a missing table by placing one inside the skill; the success prompt now attributes consumption only to the step that produced the gain.
+- [ ] **M5:** oracle diamond on OSCAR (`submit.sh rl -- run.library=oracle`)
 - [ ] **M6:** full diamond run from the rulebook
 
-**Next up:** tests for the LLM layer with `FakeLLM` → M4 → `loop.py` → `eval.py` → OSCAR scripts and model choice → M3, M5, M6.
+**Next up (all on OSCAR):** `setup_oscar.sh` → `bench` → `llmbench` for 2–3 models → M5 oracle diamond → M3 with the real LLM → M6 → experiment matrix and ablations.
 
 ---
 

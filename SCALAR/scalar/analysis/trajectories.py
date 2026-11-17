@@ -68,9 +68,8 @@ def collect_segments(stage: PPOStage, params, key, num_envs: int, num_steps: int
             pre = jax.vmap(_compact)(carry.z)
             on_target = carry.pos == ex.target_pos
             ff = carry.from_frontier
-            cont, info = jax.vmap(ex._transition)(carry, a, jax.random.split(ke, num_envs))
+            carry2, obs2, info, cont = ex.step_with_post(carry, a, ke)
             post = jax.vmap(_compact)(cont.z)
-            carry2, obs2, _ = ex.step(carry, a, ke)  # same transition + resets
             rec = (pre, post, a.astype(jnp.int8), on_target, info.success, info.attempt_end,
                    info.game_over, info.timeout, ff)
             return (carry2, obs2), rec

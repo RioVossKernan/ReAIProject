@@ -152,6 +152,12 @@ class Executor:
 
     def step(self, carry: EnvCarry, actions, key):
         """Batched step with optimistic resets. Returns (carry, obs, info)."""
+        new, obs, info, _ = self.step_with_post(carry, actions, key)
+        return new, obs, info
+
+    def step_with_post(self, carry: EnvCarry, actions, key):
+        """Like step, but also returns the post-transition carry *before* resets
+        (used by trajectory analysis to see the final state of ended episodes)."""
         num_envs = actions.shape[0]
         k_step, k_reset, k_pick, k_fr = jax.random.split(key, 4)
         cont, info = jax.vmap(self._transition)(carry, actions, jax.random.split(k_step, num_envs))
@@ -175,4 +181,4 @@ class Executor:
         )
         new = _select(info.ep_end, reset, cont)
         obs = jax.vmap(self._obs)(new.state, new.z)
-        return new, obs, info
+        return new, obs, info, cont

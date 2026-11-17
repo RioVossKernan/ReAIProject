@@ -1,0 +1,124 @@
+"""Evaluate a SCALAR run: the full plan from fresh worlds (no frontier restores).
+
+Metrics (one episode per env):
+  goal_success      fraction of episodes in which the goal skill completed (SCALAR's metric)
+  achievements      per-achievement unlock rate at episode end (Crafter-style), plus the Crafter score
+  completed         fraction of episodes that completed each plan step
+  deaths / timeouts / mean_length
+
+    python -m scalar.eval --run runs/myrun [--episodes 256]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+from flax import serialization
+
+from scalar.config import Config, load_config, resolve_path
+from scalar.env.abstract_state import ACHIEVEMENT_NAMES
+from scalar.planner.planner import plan
+from scalar.rl import networks
+from scalar.rl.executor import NUM_ACTIONS
+from scalar.rl.ppo import PPOStage
+from scalar.rl.trainer import build_stage
+from scalar.skills.library import SkillLibrary
+
+
+def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: int, seed: int = 123,
+             greedy: bool = False) -> dict:
+    p = plan(lib, cfg.run.goal_key)
+    cfg_eval = Config({**cfg, "frontier": Config({**cfg.frontier, "enabled": False})})
+    stage: PPOStage = build_stage(cfg_eval, lib, p, budget_frames=1)
+    ex = stage.executor
+    L = len(p.steps)
+
+    @jax.jit
+    def run(params, key):
+        k0, k1 = jax.random.split(key)
+        carry, obs = ex.init(k0, episodes)
+        z = jnp.zeros((episodes,), bool)
+        acc = dict(done=z, success=z, death=z, timeout=z, length=jnp.zeros((episodes,), jnp.int32),
+                   max_pos=jnp.zeros((episodes,), jnp.int32),
+                   ach=jnp.zeros((episodes, len(ACHIEVEMENT_NAMES)), bool))
+
+        def cond(state):
+            t, _, _, acc, _ = state
+            return (t < max_steps) & ~jnp.all(acc["done"])
+
+        def body(state):
+            t, carry, obs, acc, key = state
+            key, ka, ke = jax.random.split(key, 3)
+            logits, _ = networks.apply(params, obs, ex.slot_of(carry), stage.slot_ids)
+            a = jnp.argmax(logits, -1) if greedy else jax.random.categorical(ka, logits)
+            carry2, obs2, info, cont = ex.step_with_post(carry, a, ke)
+            live = ~acc["done"]
+            end = live & info.ep_end
+            new = dict(
+                done=acc["done"] | end,
+                success=acc["success"] | (live & info.success),
+                death=acc["death"] | (end & info.game_over),
+                timeout=acc["timeout"] | (end & info.timeout),
+                length=acc["length"] + live.astype(jnp.int32),
+                max_pos=jnp.where(live, jnp.maximum(acc["max_pos"], cont.pos + info.success.astype(jnp.int32)), acc["max_pos"]),
+                ach=jnp.where(end[:, None], cont.state.achievements, acc["ach"]),
+            )
+            return t + 1, carry2, obs2, new, key
+
+        _, carry, _, acc, _ = jax.lax.while_loop(cond, body, (0, carry, obs, acc, k1))
+        # episodes still running at max_steps: take their current achievements
+        acc["ach"] = jnp.where(acc["done"][:, None], acc["ach"], carry.state.achievements)
+        return acc
+
+    acc = jax.device_get(run(params, jax.random.PRNGKey(seed)))
+    ach = acc["ach"].mean(0) * 100
+    reached = [(acc["max_pos"] > i).mean() for i in range(L)]
+    return {
+        "plan": str(p), "episodes": episodes, "greedy": greedy,
+        "goal_success": float(acc["success"].mean()),
+        "deaths": float(acc["death"].mean()), "timeouts": float(acc["timeout"].mean()),
+        "unfinished": float((~acc["done"]).mean()), "mean_length": float(acc["length"].mean()),
+        "completed": {f"{i}:{s.skill}({s.n})": float(r) for i, (s, r) in enumerate(zip(p.steps, reached))},
+        "achievements": {n: float(v) for n, v in zip(ACHIEVEMENT_NAMES, ach)},
+        "crafter_score": float(np.exp(np.mean(np.log(1 + ach))) - 1),
+    }
+
+
+def load_run(run_dir: str | pathlib.Path):
+    from scalar.config import _deep_update, _wrap
+    run_dir = resolve_path(run_dir)
+    saved = json.loads((run_dir / "config.json").read_text())
+    cfg = _wrap(_deep_update(load_config().to_dict(), saved))  # defaults for any newer keys
+    lib = SkillLibrary.load(run_dir / "library")
+    c = cfg.ppo
+    p = plan(lib, cfg.run.goal_key)
+    obs_dim = build_stage(cfg, lib, p, 1).executor.obs_dim
+    template = networks.init_params(jax.random.PRNGKey(0), obs_dim, NUM_ACTIONS, int(cfg.skills.max_skills),
+                                    int(c.trunk_width), int(c.head_width), int(c.head_layers))
+    params = serialization.from_bytes(template, (run_dir / "ckpt" / "params.msgpack").read_bytes())
+    return cfg, lib, params
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", required=True)
+    ap.add_argument("--episodes", type=int, default=None)
+    ap.add_argument("--max-steps", type=int, default=None)
+    ap.add_argument("--greedy", action="store_true")
+    ap.add_argument("--seed", type=int, default=123)
+    args = ap.parse_args(argv)
+    cfg, lib, params = load_run(args.run)
+    res = evaluate(cfg, lib, params, args.episodes or int(cfg.eval.episodes),
+                   args.max_steps or int(cfg.eval.max_steps), seed=args.seed, greedy=args.greedy)
+    out = resolve_path(args.run) / f"eval_seed{args.seed}{'_greedy' if args.greedy else ''}.json"
+    out.write_text(json.dumps(res, indent=2))
+    print(json.dumps({k: v for k, v in res.items() if k != "achievements"}, indent=2))
+    print("saved", out)
+
+
+if __name__ == "__main__":
+    main()
