@@ -35,19 +35,22 @@ from typing import Dict, List, Optional, Any
 import numpy as np
 import torch
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(name)s - %(message)s',
-    handlers=[
-        logging.StreamHandler(),
-        logging.FileHandler('hierarchical_rl_training.log')
-    ]
-)
 logger = logging.getLogger(__name__)
 
-# Add project root
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+def setup_logging(log_path: str = 'hierarchical_rl_training.log'):
+    """Log to the console and a file. Called from main(), not at import time."""
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(name)s - %(message)s',
+        handlers=[logging.StreamHandler(), logging.FileHandler(log_path)],
+    )
+
+
+# VLM_Model/ for sibling modules; World_Model/ for crafter_world_model_lite
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _HERE)
+sys.path.insert(1, os.path.join(os.path.dirname(_HERE), "World_Model"))
 
 
 def setup_environment():
@@ -253,17 +256,25 @@ def propose_skills_and_rewards(
     llava_checkpoint: Optional[str],
     output_path: str,
     max_videos: int = 20,
+    vlm_base_url: Optional[str] = None,
+    vlm_model: Optional[str] = None,
+    mock_vlm: bool = False,
 ) -> Dict[str, Any]:
-    """Use LLaVA to propose skills and reward functions."""
+    """Use the VLM to propose skills and reward functions.
+
+    VLM source, in order: a local checkpoint (llava_checkpoint), a vLLM server
+    (vlm_base_url), or template skills when mock_vlm is set. Raises if none is given.
+    """
     logger.info("Proposing skills and reward functions")
 
     from skill_reward_proposer import SkillRewardProposer
 
-    # Create proposer
-    proposer = SkillRewardProposer(model_path=llava_checkpoint)
-
-    if llava_checkpoint and os.path.exists(llava_checkpoint):
-        proposer.load_model()
+    client = None
+    if not llava_checkpoint and vlm_base_url:
+        from vlm_client import DEFAULT_MODEL, VLMClient
+        client = VLMClient(base_url=vlm_base_url, model=vlm_model or DEFAULT_MODEL)
+    proposer = SkillRewardProposer(model_path=llava_checkpoint, vlm_client=client, mock=mock_vlm)
+    proposer.load_model()  # raises if no VLM is available and mock_vlm is off
 
     # Find videos
     video_paths = list(Path(video_dir).glob("*.mp4"))[:max_videos]
@@ -423,7 +434,7 @@ def run_full_pipeline(args):
         )
     else:
         logger.info("\n" + "=" * 40)
-        logger.info("Step 2: Skipping LLaVA finetuning (using templates)")
+        logger.info("Step 2: Skipping LLaVA finetuning")
         logger.info("=" * 40)
 
     # Step 3: Propose skills
@@ -437,6 +448,9 @@ def run_full_pipeline(args):
         llava_checkpoint=llava_checkpoint,
         output_path=proposals_path,
         max_videos=args.analyze_videos,
+        vlm_base_url=args.vlm_base_url,
+        vlm_model=args.vlm_model,
+        mock_vlm=args.mock_vlm,
     )
 
     # Step 4: Train hierarchical RL
@@ -522,6 +536,12 @@ def main():
         default=None,
         help="Path to finetuned LLaVA checkpoint"
     )
+    parser.add_argument("--vlm_base_url", type=str, default=os.environ.get("VLM_BASE_URL"),
+                        help="vLLM server for skill proposals, e.g. http://localhost:8000/v1 [$VLM_BASE_URL]")
+    parser.add_argument("--vlm_model", type=str, default=os.environ.get("VLM_MODEL"),
+                        help="model served by the vLLM server [$VLM_MODEL]")
+    parser.add_argument("--mock_vlm", action="store_true",
+                        help="Propose random template skills instead of using a VLM (offline tests)")
 
     # Video generation
     parser.add_argument("--num_videos", type=int, default=50, help="Number of videos to generate")
@@ -548,6 +568,7 @@ def main():
     )
 
     args = parser.parse_args()
+    setup_logging()
 
     # Run appropriate mode
     if args.mode == "full":
@@ -578,6 +599,9 @@ def main():
             llava_checkpoint=args.llava_checkpoint,
             output_path=proposals_path,
             max_videos=args.analyze_videos,
+            vlm_base_url=args.vlm_base_url,
+            vlm_model=args.vlm_model,
+            mock_vlm=args.mock_vlm,
         )
 
     elif args.mode == "train_rl":

@@ -6,3 +6,10 @@ data/
 results/
 checkpoints/
 .env
+
+# VLM / world-model outputs
+generated_videos/
+VLM_Model/clips/
+vlm_run/
+hierarchical_rl_training.log
+World_Model/logdir/

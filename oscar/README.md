@@ -198,6 +198,39 @@ oscar/submit.sh -n dreamer -p gpu --gpu-type nvidia_rtx_a5000 -g 1 -c 2 -m 32G -
 - The PyTorch scripts (`run_training.py`, `train_crafter_lite.py`) run on CPU only
   in this image: PyTorch is the CPU build.
 
+### Running the VLM (rulebook from gameplay clips)
+
+The VLM has its own image, from the Dockerfile's `vlm` target (vLLM + CUDA
+PyTorch, ~10 GB), so it never disturbs the JAX image. A job starts a vLLM server
+for the model, waits until it is healthy, runs a client against it, and stops it.
+Details and local testing: [`VLM_Model/README.md`](../VLM_Model/README.md).
+
+```bash
+# Laptop: build and upload the VLM image
+REAI_DOCKER_TARGET=vlm oscar/build_image.sh
+# Oscar login node: convert it (symlink reai-vlm.sif, reai-dev.sif is untouched)
+oscar/build_sif.sh /oscar/scratch/$USER/reai/images/reai-dev-<tag>-vlm.tar
+# Download weights (~16 GB) into $REAI_HF_HOME on scratch, in a CPU job
+oscar/vlm_download.sh
+# Smoke test on gpu-debug: 2 clips from VLM_Model/clips, rulebook "smoke"
+oscar/submit.sh -n vlm-smoke -p gpu-debug -g 1 -c 4 -m 32G -t 00:45:00 \
+  --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh
+# Full run: writes SCALAR/rulebooks/vlm_onevision.md in your checkout
+oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 -m 64G -t 02:00:00 \
+  --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh \
+  python VLM_Model/write_rulebook.py --clips VLM_Model/clips --name onevision
+```
+
+- `job.sbatch` binds `$REAI_HF_HOME` (default `/oscar/scratch/$USER/reai/hf`) and
+  sets `HF_HOME` inside the container once that directory exists. Jobs run with
+  `HF_HUB_OFFLINE=1`, so missing weights fail fast instead of downloading on a
+  GPU; re-run `oscar/vlm_download.sh` after a scratch purge.
+- GPU: a 7B model in bf16 is ~16 GB of weights. 48 GB cards (L40S, A40, A6000)
+  fit the default 32k context; on 24 GB cards (A5000, 3090) set
+  `VLM_MAX_MODEL_LEN=16384` and fewer `--num_frames`. Avoid the Quadro RTX 6000
+  (no bf16).
+- `vllm.log` and `pip-freeze.txt` are saved in the run directory.
+
 ## Monitoring
 
 ```bash
@@ -256,9 +289,10 @@ target at `f6b1f32`) on 2026-11-12.
 | DreamerV3 resume in a second job | Not run yet: it reported "Did not find any checkpoint" on a fresh dir, so it does check at startup |
 
 **Not integrated yet:**
-1. **PyTorch on GPU.** The image's PyTorch is the CPU build. If the team trains
-   the PyTorch world models on Oscar, add a CUDA PyTorch build (separate from
-   JAX's CUDA libraries) to a Docker target.
+1. **PyTorch on GPU.** The `gpu` image's PyTorch is the CPU build. The `vlm`
+   image has CUDA PyTorch (pinned by vLLM) but no JAX; it has not been run on
+   Oscar yet. Training the PyTorch world models on Oscar would use it or a
+   similar target.
 2. **Resume across jobs.** DreamerV3 supports it (above) but it hasn't been
    exercised across two jobs yet.
 3. **S3 backup (S3 owner).** Back up the run directories. Credentials go in each

@@ -16,6 +16,12 @@ REAI_LOG_DIR=${REAI_LOG_DIR:-$REAI_SCRATCH/logs}
 # symlink to the most recently built image.
 REAI_IMAGE_DIR=${REAI_IMAGE_DIR:-$HOME/reai/images}
 REAI_SIF=${REAI_SIF:-$REAI_IMAGE_DIR/reai-dev.sif}
+# The VLM image (Dockerfile `vlm` target) has its own symlink.
+REAI_VLM_SIF=${REAI_VLM_SIF:-$REAI_IMAGE_DIR/reai-vlm.sif}
+
+# Hugging Face / vLLM caches for VLM weights (~16 GB per 7B model). On scratch,
+# so re-run oscar/vlm_download.sh if weights are purged after 30 days idle.
+REAI_HF_HOME=${REAI_HF_HOME:-$REAI_SCRATCH/hf}
 
 # Per-user Slurm defaults: a lab priority/condo account and the partition used
 # for GPU jobs. Empty account = Oscar's "default" account.

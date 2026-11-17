@@ -6,6 +6,7 @@
 #
 # Builds the Dockerfile's `gpu` stage (JAX + CUDA for World_Model/) by default;
 # REAI_DOCKER_TARGET=cpu builds the small CPU-only image instead.
+# REAI_DOCKER_TARGET=vlm builds the VLM image (vLLM + CUDA PyTorch, VLM_Model/).
 #
 # Then on Oscar: oscar/build_sif.sh <printed tar path>
 set -euo pipefail
@@ -15,8 +16,8 @@ target=${REAI_DOCKER_TARGET:-gpu}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 
 tag=$(git -C "$repo" rev-parse --short HEAD)
-git -C "$repo" diff --quiet HEAD -- Dockerfile requirements.txt World_Model/requirements.txt requirements-gpu.txt .dockerignore \
-  && [[ -z $(git -C "$repo" ls-files --others --exclude-standard -- requirements-gpu.txt) ]] \
+git -C "$repo" diff --quiet HEAD -- Dockerfile requirements.txt World_Model/requirements.txt requirements-gpu.txt requirements-vlm.txt .dockerignore \
+  && [[ -z $(git -C "$repo" ls-files --others --exclude-standard -- requirements-gpu.txt requirements-vlm.txt) ]] \
   || tag="$tag-dirty"
 [[ $target == gpu ]] || tag="$tag-$target"
 image="reai-dev:oscar-$tag"

@@ -83,7 +83,7 @@ args=(
   --nodes=1 --ntasks=1 --cpus-per-task="$cpus" --mem="$mem" --time="$time"
   --output="$run_dir/slurm-%j.out" --export=ALL
 )
-export REAI_REPO REAI_SIF REAI_BINDS REAI_ENV_FILE REAI_RUN_DIR="$run_dir" REAI_GPUS="$gpus"
+export REAI_REPO REAI_SIF REAI_BINDS REAI_ENV_FILE REAI_HF_HOME REAI_RUN_DIR="$run_dir" REAI_GPUS="$gpus"
 (( gpus > 0 )) && args+=(--gres="gpu:${gpu_type:+$gpu_type:}$gpus")
 [[ -n $account ]] && args+=(--account="$account")
 args+=(${extra[@]+"${extra[@]}"})
