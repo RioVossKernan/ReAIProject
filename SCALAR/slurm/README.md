@@ -10,23 +10,30 @@ SCALAR's jobs use the team's OSCAR setup ([`oscar/README.md`](../../oscar/README
 1. Complete the team setup in `oscar/README.md` (SSH alias, repo checkout, `oscar/setup_user.sh`).
 2. On a login node, from the repo checkout:
    ```bash
-   SCALAR/slurm/setup_oscar.sh --model <hf-model-id>
+   SCALAR/slurm/setup_oscar.sh
    ```
-   This creates the venv, pulls `docker://vllm/vllm-openai` (the version is recorded in `~/reai/images/vllm-version.txt`) and downloads the weights.
-3. Add to `~/.reai_oscar.env`:
+   This creates the venv, pulls `docker://vllm/vllm-openai` (the version is recorded in `~/reai/images/vllm-version.txt`) and downloads the chosen model, **`Qwen/Qwen3-14B-AWQ`** (~10 GB; see [`docs/llm_selection.md`](../docs/llm_selection.md)).
+3. Put the weights on project storage (scratch is purged after 30 days unused). Do this **before** step 2, in `~/.reai_oscar.env`:
    ```bash
-   SCALAR_LLM_MODEL=<hf-model-id>        # what vLLM serves
-   SCALAR_HF_HOME=/oscar/data/<group>/hf # weights on project storage (scratch is purged after 30 days)
-   SCALAR_LLM_EXTRA="--quantization awq" # if the model needs it; any extra `vllm serve` flags
+   SCALAR_HF_HOME=/oscar/data/<group>/hf
+   REAI_HF_HOME=/oscar/data/<group>/hf   # same cache for the team's VLM scripts
    ```
+   Model defaults (`SCALAR_LLM_MODEL`, `SCALAR_LLM_MAX_LEN=32768`, `SCALAR_LLM_EXTRA=--enable-prefix-caching`) are in `common.sh`. Override them here only to try another model.
 
-**Which model?** Every `gpu`-partition card has 24 GB, so one GPU fits either a 4-bit (AWQ/GPTQ) build of a ~30B coder model or a ≤14B model in FP16/FP8. Check Hugging Face for current options and compare 2–3 candidates with `llmbench` (below). Record the choice in `SCALAR/docs/llm_selection.md`.
+**Which model?** The `gpu` partition mixes 24 GB cards (RTX 3090, A5000, Quadro RTX 6000) and 48 GB cards (A40, RTX A6000, L40S; request one with `--gpu-type`). The weights plus a 16k-token KV cache must fit on the single GPU vLLM gets:
+
+| GPU memory | Fits (weights + 16k context) |
+|---|---|
+| 24 GB | ≤ ~8B at BF16, ~14B at FP8, or ~30B at 4-bit (AWQ/GPTQ) |
+| 48 GB | ~30B at FP8, or ~70B at 4-bit (tight: lower `SCALAR_LLM_MAX_LEN` if vLLM reports too little KV-cache memory) |
+
+Prefer strong coding/reasoning models: SCALAR's hardest output is branch-free JAX code. Check Hugging Face for current options and licences, compare 2–3 candidates with `llmbench` (below), and record the choice in `SCALAR/docs/llm_selection.md`.
 
 ## Jobs, in milestone order
 ```bash
 S=SCALAR/slurm/submit.sh
 $S bench -t 00:30:00 --gpu-type nvidia_rtx_a5000      # 1. throughput -> update budgets in SCALAR_PLAN.md §3
-$S llmbench -n bench-<model>                          # 2. per candidate model -> llm_bench.json
+$S llmbench -n bench-qwen3-14b-awq --gpu-type nvidia_rtx_a5000  # 2. -> llm_bench.json; record in docs/llm_selection.md
 $S rl -n oracle-diamond -- run.library=oracle         # 3. M5: oracle skills, no LLM needed
 $S run -n skeleton -- run.goal_key=wood_pickaxe       # 4. M3: rulebook + real LLM, short chain
 $S run -n diamond-s0 -- run.seed=0                    # 5. M6: full run

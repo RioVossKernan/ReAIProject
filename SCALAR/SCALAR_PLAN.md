@@ -20,7 +20,7 @@ No official SCALAR code is released, so everything below is reconstructed from t
 
 ## Progress
 
-*Last updated 2026-11-17. Legend: [x] done and tested · [~] written, not yet run where it matters (OSCAR) · [ ] not started. Setup commands and implementation notes are in [STATUS.md](STATUS.md); OSCAR usage in [slurm/README.md](slurm/README.md).*
+*Last updated 2026-11-29. Legend: [x] done and tested · [~] written, not yet run where it matters (OSCAR) · [ ] not started. Setup commands and implementation notes are in [STATUS.md](STATUS.md); OSCAR usage in [slurm/README.md](slurm/README.md).*
 
 **Phase 0: Scaffolding**
 - [x] Self-contained `SCALAR/` folder: `.venv`, pinned `requirements.txt`, `pytest.ini`, `.gitignore`
@@ -42,7 +42,8 @@ No official SCALAR code is released, so everything below is reconstructed from t
 - [x] LLM client: vLLM/OpenAI-compatible, disk cache, staged-mode cache-miss exit, `FakeLLM`, JSON extraction, retry with error feedback
 - [x] Prompts and stages: extract, prereqs, reward design+code, analyze success/failure, propose skill. Tested with scripted LLMs, including a full rulebook → library → plan run that reproduces the oracle plan.
 - [x] Model-selection benchmark (`scalar/tools/llm_benchmark.py`): codegen pass rates, agreement with the oracle, plan success
-- [ ] Run it for 2–3 open models on OSCAR (`submit.sh llmbench`); record the choice in `docs/llm_selection.md`
+- [x] Model chosen: **`Qwen/Qwen3-14B-AWQ`** (official 4-bit, ~10 GB, fits one 24 GB GPU). Reasons, alternatives and settings are in [docs/llm_selection.md](docs/llm_selection.md). The client passes the card's sampling settings with a fixed seed, caps `max_tokens` to the 32k context, strips (even unclosed) `<think>` blocks, and tells the model when an answer was truncated.
+- [ ] Run `submit.sh llmbench` with it on OSCAR and record the results in `docs/llm_selection.md`. Optionally compare `Qwen3.8-27B-FP8` on a 48 GB card.
 
 **Phase 3: Planner and oracle library**
 - [x] Oracle library with the true Craftax recipes (tests and baselines only)
@@ -58,6 +59,7 @@ No official SCALAR code is released, so everything below is reconstructed from t
 - [x] Applying revised specs (`scalar/analysis/revise.py`): diff, version bump, head reset, reward-code regeneration when the gain changes
 - [x] `scalar/loop.py`: resumable state machine, checkpoints, `events.jsonl`/`metrics.jsonl`, SIGTERM/USR1 checkpoint-and-exit, staged mode (cache-miss exit 3, `--stop-before`, trajectory summaries cached on disk for the LLM job)
 - [x] Failure analysis branch, revision cap, `propose_skill` on planning gaps, STUCK state with reason
+- [x] **Survival** (our addition; the paper doesn't describe it): skills that restore food/drink/energy (from the library's intrinsic gains) are trained first, with that intrinsic lowered at reset. They then interrupt any skill when the intrinsic drops to `survival.low` and run until it's refilled, after which the paused skill resumes. Missing survival skills are proposed; unlearnable ones are abandoned instead of making the run stuck. On CPU: the drink skill learns, and with interrupts thirsty agents spend 11% of steps at zero drink instead of 60%.
 
 **Phase 6: Evaluation and experiments**
 - [x] `scalar/eval.py`: goal success over N fresh episodes (no frontier), per-step completion, per-achievement rates, Crafter score

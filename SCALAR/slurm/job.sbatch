@@ -10,7 +10,8 @@ cd "$SCALAR_DIR"
 mapfile -t OVR < <(grep -v '^$' "$SCALAR_RUN_DIR/overrides.txt" 2>/dev/null || true)
 CFG=()
 [[ -f $SCALAR_RUN_DIR/config_file.txt ]] && CFG=(--config "$(cat "$SCALAR_RUN_DIR/config_file.txt")")
-LLM_ARGS=("llm.base_url=http://127.0.0.1:$SCALAR_LLM_PORT/v1" "llm.model=$SCALAR_SERVED_NAME")
+LLM_ARGS=("llm.base_url=http://127.0.0.1:$SCALAR_LLM_PORT/v1" "llm.model=$SCALAR_SERVED_NAME"
+          "llm.max_model_len=$SCALAR_LLM_MAX_LEN")
 IFS=, read -ra GPUS <<< "${CUDA_VISIBLE_DEVICES:-0}"
 
 echo "== SCALAR $SCALAR_MODE | job $SLURM_JOB_ID on $(hostname) | gpus ${CUDA_VISIBLE_DEVICES:-none} | $(date -Is)"

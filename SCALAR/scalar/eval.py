@@ -30,10 +30,10 @@ from scalar.skills.library import SkillLibrary
 
 
 def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: int, seed: int = 123,
-             greedy: bool = False) -> dict:
+             greedy: bool = False, survival: dict | None = None) -> dict:
     p = plan(lib, cfg.run.goal_key)
     cfg_eval = Config({**cfg, "frontier": Config({**cfg.frontier, "enabled": False})})
-    stage: PPOStage = build_stage(cfg_eval, lib, p, budget_frames=1)
+    stage: PPOStage = build_stage(cfg_eval, lib, p, budget_frames=1, survival=survival)
     ex = stage.executor
     L = len(p.steps)
 
@@ -43,6 +43,7 @@ def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: i
         carry, obs = ex.init(k0, episodes)
         z = jnp.zeros((episodes,), bool)
         acc = dict(done=z, success=z, death=z, timeout=z, length=jnp.zeros((episodes,), jnp.int32),
+                   interrupts=jnp.zeros((episodes,), jnp.int32),
                    max_pos=jnp.zeros((episodes,), jnp.int32),
                    ach=jnp.zeros((episodes, len(ACHIEVEMENT_NAMES)), bool))
 
@@ -64,6 +65,7 @@ def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: i
                 death=acc["death"] | (end & info.game_over),
                 timeout=acc["timeout"] | (end & info.timeout),
                 length=acc["length"] + live.astype(jnp.int32),
+                interrupts=acc["interrupts"] + (live & info.interrupt).astype(jnp.int32),
                 max_pos=jnp.where(live, jnp.maximum(acc["max_pos"], cont.pos + info.success.astype(jnp.int32)), acc["max_pos"]),
                 ach=jnp.where(end[:, None], cont.state.achievements, acc["ach"]),
             )
@@ -82,6 +84,7 @@ def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: i
         "goal_success": float(acc["success"].mean()),
         "deaths": float(acc["death"].mean()), "timeouts": float(acc["timeout"].mean()),
         "unfinished": float((~acc["done"]).mean()), "mean_length": float(acc["length"].mean()),
+        "survival_skills": survival or {}, "mean_interrupts": float(acc["interrupts"].mean()),
         "completed": {f"{i}:{s.skill}({s.n})": float(r) for i, (s, r) in enumerate(zip(p.steps, reached))},
         "achievements": {n: float(v) for n, v in zip(ACHIEVEMENT_NAMES, ach)},
         "crafter_score": float(np.exp(np.mean(np.log(1 + ach))) - 1),
@@ -100,7 +103,8 @@ def load_run(run_dir: str | pathlib.Path):
     template = networks.init_params(jax.random.PRNGKey(0), obs_dim, NUM_ACTIONS, int(cfg.skills.max_skills),
                                     int(c.trunk_width), int(c.head_width), int(c.head_layers))
     params = serialization.from_bytes(template, (run_dir / "ckpt" / "params.msgpack").read_bytes())
-    return cfg, lib, params
+    state = json.loads((run_dir / "state.json").read_text()) if (run_dir / "state.json").exists() else {}
+    return cfg, lib, params, state.get("survival_ready") or {}
 
 
 def main(argv=None):
@@ -111,9 +115,9 @@ def main(argv=None):
     ap.add_argument("--greedy", action="store_true")
     ap.add_argument("--seed", type=int, default=123)
     args = ap.parse_args(argv)
-    cfg, lib, params = load_run(args.run)
+    cfg, lib, params, survival = load_run(args.run)
     res = evaluate(cfg, lib, params, args.episodes or int(cfg.eval.episodes),
-                   args.max_steps or int(cfg.eval.max_steps), seed=args.seed, greedy=args.greedy)
+                   args.max_steps or int(cfg.eval.max_steps), seed=args.seed, greedy=args.greedy, survival=survival)
     out = resolve_path(args.run) / f"eval_seed{args.seed}{'_greedy' if args.greedy else ''}.json"
     out.write_text(json.dumps(res, indent=2))
     print(json.dumps({k: v for k, v in res.items() if k != "achievements"}, indent=2))

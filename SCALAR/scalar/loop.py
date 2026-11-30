@@ -38,7 +38,7 @@ from scalar.analysis.trajectories import collect_segments, summarize_many
 from scalar.config import Config, load_config, resolve_path
 from scalar.llm import stages
 from scalar.llm.client import LLMCacheMiss, LLMClient
-from scalar.planner.planner import PlanError, plan
+from scalar.planner.planner import Plan, PlanError, PlanStep, plan
 from scalar.rl import networks
 from scalar.rl.executor import NUM_ACTIONS
 from scalar.rl.ppo import make_optimizer, reset_head_opt_state
@@ -200,6 +200,69 @@ class Run:
             self.save_state()
         self.go("plan")
 
+    # ------------------------------------------------------------ survival
+    def survival_providers(self) -> dict[str, str]:
+        """intrinsic key -> skill restoring it (library intrinsic gains), excluding abandoned ones."""
+        out = {}
+        sc = self.cfg.get("survival", {}) or {}
+        for key in sc.get("keys", []) if sc.get("enabled") else []:
+            for s in self.lib.providers(key):
+                g = s.gain.get(key)
+                if g and g.type == "intrinsic" and s.reward_code and \
+                        self.skill_state(s.name)["status"] not in ("abandoned", "stuck"):
+                    out[key] = s.name
+                    break
+        return out
+
+    def survival_ready(self) -> dict[str, str]:
+        return {k: v for k, v in self.survival_providers().items() if self.skill_state(v)["status"] == "graduated"}
+
+    def _survival_step(self):
+        """Returns True if it moved the loop to a survival-related stage."""
+        sc = self.cfg.get("survival", {}) or {}
+        if not sc.get("enabled"):
+            return False
+        prov = self.survival_providers()
+        for key in sc.get("keys", []):
+            if key in prov or not sc.get("propose_missing", True):
+                continue
+            tries = self.state["proposals"].get(key, 0)
+            if tries >= 1:
+                continue
+            self.state["proposals"][key] = tries + 1
+            self.save_state()
+            s, errs = stages.propose_skill(self.llm, self.rulebook, self.lib, key, f"no skill restores {key!r}",
+                                           max_retries=int(self.cfg.llm.max_retries))
+            if s is None:
+                self.event({"event": "survival_proposal_failed", "key": key, "errors": errs})
+                continue
+            self.lib.add(s)
+            self.event({"event": "proposal", "skill": s.name, "gain": list(s.gain), "for": f"survival:{key}"})
+            self.save_library(f"survival proposal {s.name}")
+            self.go("rewards", pending=[s.name])
+            return True
+        if sc.get("train_first", True):
+            for key, name in prov.items():
+                if self.skill_state(name)["status"] in ("graduated", "abandoned", "stuck"):
+                    continue
+                if self.state.get("current") != name or self.state.get("train_survival_key") != key:
+                    self.state["stage_frames"] = 0
+                self.go("train", current=name, train_survival_key=key)
+                return True
+        return False
+
+    def _give_up(self, name: str, reason: str):
+        """A survival skill that can't be learned is abandoned (the run continues without
+        that interrupt); any other skill makes the run stuck."""
+        st = self.skill_state(name)
+        if self.state.get("train_survival_key"):
+            st["status"] = "abandoned"
+            self.event({"event": "survival_skill_abandoned", "skill": name, "reason": reason})
+            return self.go("plan", stage_frames=0, train_survival_key=None)
+        st["status"] = "stuck"
+        self.save_state()
+        raise Stuck(reason)
+
     def do_plan(self):
         goal = self.state["goal_key"]
         try:
@@ -208,15 +271,19 @@ class Run:
             return self._handle_plan_error(e)
         self.event({"event": "plan", "plan": str(p), "warnings": p.warnings[:5]})
         goal_skill = p.steps[-1].skill
+        self.state["goal_skill"] = goal_skill
+        if self._survival_step():
+            return
+        self.state["survival_ready"] = self.survival_ready()
         for name in p.unique_skills():
             st = self.skill_state(name)
             if st["status"] == "graduated":
                 continue
-            if st["status"] == "stuck":
-                raise Stuck(f"skill {name} is on the plan but marked stuck")
-            if self.state.get("current") != name:
+            if st["status"] in ("stuck", "abandoned"):
+                raise Stuck(f"skill {name} is on the plan but marked {st['status']}")
+            if self.state.get("current") != name or self.state.get("train_survival_key"):
                 self.state["stage_frames"] = 0
-            return self.go("train", current=name, goal_skill=goal_skill)
+            return self.go("train", current=name, goal_skill=goal_skill, train_survival_key=None)
         self.event({"event": "done", "goal_skill": goal_skill, "total_frames": self.state["total_frames"]})
         self.go("done")
 
@@ -245,13 +312,20 @@ class Run:
 
     # ------------------------------------------------------------ training
     def _stage_for(self, name: str, budget: int):
-        p = plan(self.lib, self.state["goal_key"]).prefix_until(name)
-        stage = build_stage(self.cfg, self.lib, p, budget_frames=budget)
+        key = self.state.get("train_survival_key")
+        if key:
+            p = Plan([PlanStep(name, 1)], goal_key=key)
+            stage = build_stage(self.cfg, self.lib, p, budget_frames=budget, train_survival_key=key)
+        else:
+            p = plan(self.lib, self.state["goal_key"]).prefix_until(name)
+            stage = build_stage(self.cfg, self.lib, p, budget_frames=budget, survival=self.survival_ready())
         self._ensure_params(stage.executor.obs_dim)
         return stage, p
 
     def _budget(self, name: str) -> tuple[int, float]:
         t = self.cfg.training
+        if self.state.get("train_survival_key"):
+            return int(self.cfg.survival.frames_per_skill), float(t.grad_threshold)
         is_goal = name == self.state.get("goal_skill")
         budget = int(t.frames_per_skill) + (int(t.goal_extra_frames) if is_goal else 0)
         return budget, float(t.goal_threshold if is_goal else t.grad_threshold)
@@ -263,6 +337,8 @@ class Run:
         stage, prefix = self._stage_for(name, budget)
         verified = self.lib[name].verified or not self.cfg.analysis.enabled
         self.event({"event": "train_start", "skill": name, "prefix": str(prefix), "budget": budget,
+                    "survival_training": self.state.get("train_survival_key"),
+                    "interrupts": [] if self.state.get("train_survival_key") else sorted(self.survival_ready().values()),
                     "threshold": threshold, "resume_frames": self.state["stage_frames"], "verified": verified})
         key = jax.random.PRNGKey(int(self.cfg.run.seed) * 7919 + self.state["iterations"])
         rs = stage.init_runner(key, self.params, self.opt_state)
@@ -297,13 +373,11 @@ class Run:
             return self.go("analyze_success")
         if res.status == "graduated":
             st["status"] = "graduated"
-            return self.go("plan", stage_frames=0)
+            return self.go("plan", stage_frames=0, train_survival_key=None)
         # budget exhausted
         if self.cfg.analysis.enabled and st["revisions"] < int(self.cfg.analysis.max_revisions_per_skill):
             return self.go("analyze_failure")
-        st["status"] = "stuck"
-        self.save_state()
-        raise Stuck(f"skill {name} did not reach {threshold:.0%} (got {res.success_rate:.1%}) and has no revisions left")
+        return self._give_up(name, f"skill {name} did not reach {threshold:.0%} (got {res.success_rate:.1%}) and has no revisions left")
 
     def _collect(self, name: str):
         budget, _ = self._budget(name)
@@ -357,18 +431,14 @@ class Run:
     def _revise_from_failure(self, name, text, rate, frames):
         st = self.skill_state(name)
         if st["revisions"] >= int(self.cfg.analysis.max_revisions_per_skill):
-            st["status"] = "stuck"
-            self.save_state()
-            raise Stuck(f"skill {name} exhausted its revisions")
+            return self._give_up(name, f"skill {name} exhausted its revisions")
         new, errs = stages.analyze_failure(self.llm, self.rulebook, self.lib[name], self.lib, text, rate, frames,
                                            max_retries=int(self.cfg.llm.max_retries))
         if errs:
             self.event({"event": "analysis_failed", "skill": name, "errors": errs})
         changed = self._apply(name, new, "failure analysis")
         if not changed:
-            st["status"] = "stuck"
-            self.save_state()
-            raise Stuck(f"failure analysis for {name} proposed no change")
+            return self._give_up(name, f"failure analysis for {name} proposed no change")
 
     def _apply(self, name, new, why) -> bool:
         old = self.lib[name]

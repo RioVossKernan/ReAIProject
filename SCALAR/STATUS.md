@@ -1,14 +1,14 @@
 # SCALAR implementation status (handoff)
 
-Last updated: 2026-11-17. **The done / left-to-do checklist is the Progress section of [SCALAR_PLAN.md](SCALAR_PLAN.md)**; keep it updated. This file holds setup steps, a map of the code, and implementation notes.
+Last updated: 2026-11-29. **The done / left-to-do checklist is the Progress section of [SCALAR_PLAN.md](SCALAR_PLAN.md)**; keep it updated. This file holds setup steps, a map of the code, and implementation notes.
 
 ## Setup (laptop)
 ```bash
 cd SCALAR
 uv venv .venv --python 3.11 && source .venv/bin/activate
 uv pip install -r requirements.txt
-python -m pytest -q -m "not slow"     # 73 fast tests, ~1 min on CPU
-python -m pytest -q                    # all 77, incl. M1 / M4 / walking skeleton / staged handoff (~5 min CPU)
+python -m pytest -q -m "not slow"     # 82 fast tests, ~2 min on CPU
+python -m pytest -q                    # all 87, incl. M1 / M4 / walking skeleton / staged handoff / survival (~9 min CPU)
 ```
 OSCAR: see [slurm/README.md](slurm/README.md).
 
@@ -49,4 +49,12 @@ python -m scalar.tools.llm_benchmark --out bench.json llm.model=... llm.base_url
 - Per-skill timeout (`training.skill_timeout`, 1000 steps) ends stuck attempts. Graduation threshold 0.3 (the paper gives both 30% and 80%); the goal skill uses 0.9.
 - **Found by M4:** when a nearby-block requirement isn't met at the skill's start (the table placed earlier is far away), the policy learns to place a new table *inside* the crafting skill, spending extra wood. Whole-segment before/after diffs then overstate consumption. The success-analysis prompt now attributes consumption only to the step that produced the gain. A possible further improvement: an `ephemeral_policy: per_use` planner option that re-places stations right before each consumer.
 - Staged mode: the RL job writes trajectory summaries to `<run>/analysis/*.txt` before the LLM call, so the LLM job (JAX on CPU, GPU used by vLLM) never needs to collect trajectories.
+- **Survival (not in the paper).** In Craftax-Classic, while awake, drink drops 1 point every ~21 steps (empty after ~190), food every ~26 (~235), energy every ~31 (~280). Eating a cow gives +6 food, drinking +1, and sleep gives +1 energy per ~11 steps but blocks all actions until energy is full. The diamond chain is far longer than that, so:
+  - survival skills = library skills with an `intrinsic` gain for each key in `survival.keys` (chosen by the LLM, not hard-coded);
+  - they are trained first (`survival.train_first`) in single-step stages whose fresh worlds start with that intrinsic at 1..`survival.low`, so the skill can succeed and graduation can be measured. n is set from the deficit (`refill_to - level`) through the skill's own gain expression;
+  - in every later stage (and in eval), graduated survival skills **interrupt** the running skill when its intrinsic is ≤ `survival.low`, run until refilled to `survival.refill_to` or `survival.timeout`, and then the paused skill resumes with its `start` state and step counter intact. A timeout triggers `survival.cooldown` so the agent can't thrash;
+  - the paused skill's GAE segment is cut at the interrupt (a small bias; bootstrapping across interrupts is a possible refinement);
+  - trajectory summaries mark interrupt steps, so the LLM doesn't attribute e.g. "drink +5" to crafting;
+  - a missing survival skill is proposed (`survival.propose_missing`); an unlearnable one is **abandoned** (the run continues without that interrupt).
+  - Known limits: sleeping in the open is dangerous (zombies wake the player), and health has no dedicated skill (it regenerates when the other three are non-zero).
 - On OSCAR, SCALAR uses its own venv (JAX 0.10) instead of the team container (JAX 0.4.33 for DreamerV3), plus vLLM's official container.

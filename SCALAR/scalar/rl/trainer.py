@@ -13,15 +13,34 @@ import jax.numpy as jnp
 import numpy as np
 
 from scalar.planner.planner import Plan
-from scalar.rl.executor import Executor, NUM_ACTIONS
+from scalar.rl.executor import INTRINSIC_INDEX, Executor, NUM_ACTIONS, n_table
 from scalar.rl.ppo import PPOStage, RunnerState
 from scalar.skills.codegen import compile_skill_code
 from scalar.skills.library import SkillLibrary
 
 
-def build_stage(cfg, lib: SkillLibrary, prefix: Plan, budget_frames: int) -> PPOStage:
+def build_stage(cfg, lib: SkillLibrary, prefix: Plan, budget_frames: int,
+                survival: dict[str, str] | None = None, train_survival_key: str | None = None) -> PPOStage:
+    """survival: intrinsic key -> name of a (graduated) skill that restores it; those
+    skills interrupt the plan when the intrinsic runs low. train_survival_key: this
+    stage trains the single-step prefix as the survival skill for that key."""
     slots = prefix.unique_skills()
+    surv_items = [] if train_survival_key else [(k, v) for k, v in (survival or {}).items() if v in lib]
+    for _, name in surv_items:
+        if name not in slots:
+            slots.append(name)
     fns = [compile_skill_code(lib[name].reward_code) for name in slots]
+
+    def table(name, key):
+        return n_table(lambda n: lib[name].gained(n).get(key, 0))
+
+    sc = cfg.get("survival", {}) or {}
+    kw = {}
+    if train_survival_key:
+        assert len(prefix.steps) == 1, "survival training stages have a single step"
+        k = INTRINSIC_INDEX[train_survival_key]
+        kw.update(step_refill_key=[k], step_n_tables=[table(prefix.steps[0].skill, train_survival_key)],
+                  reset_low_key=k, reset_low_max=int(sc.get("low", 3)))
     ex = Executor(
         step_slot=[slots.index(s.skill) for s in prefix.steps],
         step_n=[s.n for s in prefix.steps],
@@ -32,6 +51,12 @@ def build_stage(cfg, lib: SkillLibrary, prefix: Plan, budget_frames: int) -> PPO
         restore_prob=float(cfg.frontier.restore_prob),
         sense_radius=cfg.env.sense_radius,
         max_timesteps=int(cfg.env.max_timesteps),
+        surv_slots=[slots.index(n) for _, n in surv_items],
+        surv_keys=[INTRINSIC_INDEX[k] for k, _ in surv_items],
+        surv_n_tables=[table(n, k) for k, n in surv_items],
+        surv_low=int(sc.get("low", 3)), surv_refill_to=int(sc.get("refill_to", 8)),
+        surv_timeout=int(sc.get("timeout", 300)), surv_cooldown=int(sc.get("cooldown", 50)),
+        **kw,
     )
     slot_ids = jnp.asarray([lib.ids[s] for s in slots], jnp.int32)
     if int(slot_ids.max()) >= int(cfg.skills.max_skills):

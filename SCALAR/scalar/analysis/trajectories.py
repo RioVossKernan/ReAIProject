@@ -43,7 +43,7 @@ class Segment:
     outcome: str  # success | death | timeout
     start: np.ndarray
     end: np.ndarray
-    steps: list = field(default_factory=list)  # (t, pre, post, action)
+    steps: list = field(default_factory=list)  # (t, pre, post, action[, survival_interrupt])
     from_frontier: bool = False
 
     @property
@@ -66,18 +66,18 @@ def collect_segments(stage: PPOStage, params, key, num_envs: int, num_steps: int
             logits, _ = networks.apply(params, obs, slot, stage.slot_ids)
             a = jax.random.categorical(ka, logits)
             pre = jax.vmap(_compact)(carry.z)
-            on_target = carry.pos == ex.target_pos
+            on_target = carry.pos == ex.target_pos  # includes survival interrupts during the attempt
             ff = carry.from_frontier
             carry2, obs2, info, cont = ex.step_with_post(carry, a, ke)
             post = jax.vmap(_compact)(cont.z)
             rec = (pre, post, a.astype(jnp.int8), on_target, info.success, info.attempt_end,
-                   info.game_over, info.timeout, ff)
+                   info.game_over, info.timeout, ff, info.surv)
             return (carry2, obs2), rec
 
         _, recs = jax.lax.scan(step, (carry, obs), jax.random.split(k_run, num_steps))
         return recs
 
-    pre, post, act, on_t, succ, att_end, over, tout, ff = map(np.asarray, run(params, key))
+    pre, post, act, on_t, succ, att_end, over, tout, ff, sv = map(np.asarray, run(params, key))
     segs: list[Segment] = []
     for e in range(num_envs):
         cur = None
@@ -85,7 +85,7 @@ def collect_segments(stage: PPOStage, params, key, num_envs: int, num_steps: int
             if on_t[t, e]:
                 if cur is None:
                     cur = Segment(outcome="", start=pre[t, e], end=pre[t, e], from_frontier=bool(ff[t, e]))
-                cur.steps.append((len(cur.steps), pre[t, e], post[t, e], int(act[t, e])))
+                cur.steps.append((len(cur.steps), pre[t, e], post[t, e], int(act[t, e]), bool(sv[t, e])))
                 if att_end[t, e]:
                     cur.end = post[t, e]
                     cur.outcome = "success" if succ[t, e] else ("death" if over[t, e] else "timeout")
@@ -114,7 +114,12 @@ def _near_str(v):
 
 def _events(seg: Segment, max_events: int = 40):
     ev = []
-    for t, pre, post, a in seg.steps:
+    in_surv = False
+    for t, pre, post, a, *rest in seg.steps:
+        surv = bool(rest[0]) if rest else False
+        if surv != in_surv:
+            ev.append(f"t={t}: {'paused for a survival interrupt (restoring food/drink/energy)' if surv else 'resumed the skill'}")
+            in_surv = surv
         ch = []
         for i in range(NI):
             d = int(post[i]) - int(pre[i])
@@ -132,14 +137,15 @@ def _events(seg: Segment, max_events: int = 40):
             if post[base + j] != pre[base + j]:
                 ch.append(f"{'now' if post[base + j] else 'no longer'} next to {name}")
         if ch:
-            ev.append(f"t={t} [{ACTION_NAMES[a]}]: " + "; ".join(ch))
+            ev.append(f"t={t} [{ACTION_NAMES[a]}]{' (survival)' if surv else ''}: " + "; ".join(ch))
     if len(ev) > max_events:
         ev = ev[: max_events // 2] + [f"... ({len(ev) - max_events} more events) ..."] + ev[-max_events // 2:]
     return ev
 
 
 def summarize(seg: Segment, idx: int) -> str:
-    acts = collections.Counter(ACTION_NAMES[a] for _, _, _, a in seg.steps)
+    acts = collections.Counter(ACTION_NAMES[st[3]] for st in seg.steps if not (len(st) > 4 and st[4]))
+    n_surv = sum(1 for st in seg.steps if len(st) > 4 and st[4])
     top = ", ".join(f"{k} {v}" for k, v in acts.most_common(8))
     lines = [f"Execution {idx} ({seg.outcome}, {seg.length} steps{', restored from checkpoint' if seg.from_frontier else ''}):",
              f"  start: inventory {_inv_str(seg.start)}; {_intr_str(seg.start)}; next to: {_near_str(seg.start)}"]
@@ -147,7 +153,9 @@ def summarize(seg: Segment, idx: int) -> str:
     lines.append("  events:" + ("" if ev else " none"))
     lines += ["    " + e for e in ev]
     lines.append(f"  end: inventory {_inv_str(seg.end)}; {_intr_str(seg.end)}")
-    lines.append(f"  actions: {top}")
+    lines.append(f"  actions (excluding survival interrupts): {top}" if n_surv else f"  actions: {top}")
+    if n_surv:
+        lines.append(f"  survival interrupts: {n_surv} of {seg.length} steps")
     return "\n".join(lines)
 
 

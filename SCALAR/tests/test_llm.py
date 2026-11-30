@@ -58,7 +58,7 @@ def test_client_cache_and_staged_mode(tmp_path):
     client = LLMClient(cfg, tmp_path, stop_on_cache_miss=True)
     with pytest.raises(LLMCacheMiss):
         client.chat(msgs, tag="x")
-    params = {"temperature": float(cfg.temperature), "max_tokens": int(cfg.max_tokens)}
+    params = client.request_params(msgs)
     (tmp_path / f"{_key(cfg.model, msgs, params)}.json").write_text(json.dumps({"response": "cached!"}))
     assert client.chat(msgs, tag="x") == "cached!"
     assert client.usage["cached"] == 1
@@ -185,3 +185,65 @@ def test_llm_benchmark_scores_perfect_llm():
     assert res["reward_code"]["first_try_rate"] < 1.0  # collect_stone needed feedback
     assert res["oracle"] == {"path_coverage": 1.0, "requirement_key_f1": 1.0, "quantity_exact": 1.0}
     assert res["plan"]["ok"]
+
+
+# ---------------------------------------------------------------- request params / truncation
+class _StubCompletions:
+    def __init__(self, text, finish="stop"):
+        self.text, self.finish, self.kwargs = text, finish, None
+
+    def create(self, **kw):
+        self.kwargs = kw
+        msg = type("M", (), {"content": self.text})
+        choice = type("C", (), {"message": msg, "finish_reason": self.finish})
+        usage = type("U", (), {"prompt_tokens": 100, "completion_tokens": 50})
+        return type("R", (), {"choices": [choice], "usage": usage})
+
+
+def _client_with_stub(tmp_path, text, finish="stop", **over):
+    cfg = load_config(None, [f"llm.{k}={v}" for k, v in over.items()])
+    client = LLMClient(cfg.llm, tmp_path)
+    stub = _StubCompletions(text, finish)
+    client._client = type("O", (), {"chat": type("Ch", (), {"completions": stub})})
+    return client, stub
+
+
+def test_request_params_follow_config(tmp_path):
+    client, stub = _client_with_stub(tmp_path, '{"ok": 1}')
+    assert client.chat([{"role": "user", "content": "hi"}], tag="t") == '{"ok": 1}'
+    kw = stub.kwargs
+    assert kw["model"] == "scalar-llm" and kw["temperature"] == 0.6 and kw["seed"] == 0
+    assert kw["top_p"] == 0.95 and kw["presence_penalty"] == 1.5
+    assert kw["extra_body"] == {"top_k": 20, "min_p": 0.0}  # vLLM-specific keys
+    assert kw["max_tokens"] == 16384
+    rec = json.loads(next(tmp_path.glob("*.json")).read_text())
+    assert rec["finish_reason"] == "stop" and rec["params"]["extra_body"]["top_k"] == 20
+
+
+def test_max_tokens_capped_to_context(tmp_path):
+    client, stub = _client_with_stub(tmp_path, "x", max_model_len=20000)
+    long_prompt = "a" * 30000  # ~10k tokens by the conservative estimate
+    client.chat([{"role": "user", "content": long_prompt}], tag="t")
+    assert stub.kwargs["max_tokens"] <= 20000 - 10000 - 256
+
+
+def test_truncated_answer_feedback_and_reasoning_dropped(tmp_path):
+    answers = iter([("<think>" + "hmm " * 50, "length"), ('<think>short</think>{"x": 5}', "stop")])
+
+    class Truncating(FakeLLM):
+        def chat(self, messages, tag=""):
+            text, self.last_finish_reason = next(answers)
+            self.calls.append((tag, messages))
+            return text
+
+    llm = Truncating(lambda *a: "")
+    obj, errs = ask_json(llm, "s", "u", tag="t", validate=lambda o: [])
+    assert obj == {"x": 5} and errs == []
+    retry_msgs = llm.calls[1][1]
+    assert "cut off" in retry_msgs[-1]["content"]
+    assert "hmm" not in retry_msgs[-2]["content"]  # reasoning not resent
+
+
+def test_unclosed_think_block_is_ignored():
+    with pytest.raises(ValueError):
+        extract_json('<think>maybe {"wrong": 1} and then I ran out')
