@@ -1,7 +1,8 @@
-"""Export a full-chain learning curve and per-skill tables from saved runs."""
+"""Export SCALAR stone-plan success and crafting milestones from saved runs."""
 import argparse
 import csv
 import io
+import json
 from pathlib import Path
 from statistics import mean, stdev
 
@@ -19,7 +20,7 @@ GOALS = {
     "table": "Place table",
     "wood_pickaxe": "Make wood pickaxe",
     "stone": "Collect stone",
-    "chain": "Full chain",
+    "chain": "Stone plan",
 }
 STYLES = (("#0072B2", "o", "-"), ("#D55E00", "s", "--"),
           ("#009E73", "^", "-."), ("#CC79A7", "D", ":"))
@@ -33,10 +34,11 @@ def load_runs(paths):
     expected = {}
     for path in paths:
         record = read(path / "run.json")
-        identities.add((record["comparison_identity"], record["source_identity"],
+        identities.add((record["comparison_identity"], record["source_identity"], record.get("scalar_identity"),
+                        record.get("training_environment"),
                         fingerprint(record["runtime"]), record["python_hash_seed"]))
         settings = record["config"]["training"]
-        budgets = [4 * budget for budget in settings["budgets_per_goal"]]
+        budgets = settings["frames_per_skill"]
         condition = record["condition"]
         if condition not in LABELS:
             raise ValueError(f"Unknown condition: {condition}")
@@ -45,32 +47,25 @@ def load_runs(paths):
             if seed in seeds:
                 raise ValueError(f"Duplicate run for {condition}, training seed {seed}")
             seeds.add(seed)
-            result_path = path / f"seed-{seed}" / "results.json"
-            result = read(result_path) if result_path.exists() else {}
-            evaluations = {}
-            for row in result.get("evaluations", []):
-                budget = row["training_steps"]
-                if budget not in budgets or budget in evaluations:
-                    raise ValueError(f"Unexpected or duplicate checkpoint {budget} in {result_path}")
-                evaluations[budget] = row
-                observations[condition, seed, budget] = row
             for budget in budgets:
-                row = evaluations.get(budget)
+                result_path = path / f"seed-{seed}/cap-{budget}/comparison_result.json"
+                result = read(result_path) if result_path.exists() else {}
+                evaluations = result.get("evaluations", [])
+                row = evaluations[0] if evaluations else None
+                if row is not None:
+                    observations[condition, seed, budget] = {
+                        **row, "training_steps": result["training_steps"],
+                    }
                 availability.append({
-                    "condition": condition,
-                    "seed": seed,
-                    "training_steps": budget,
-                    "status": "evaluated" if row is not None else (
-                        "checkpoint_missing" if result_path.exists() else "results_missing"
-                    ),
-                    "first_threshold_steps": result.get("first_threshold_steps"),
-                    "evaluation_steps": row["real_steps"] if row is not None else None,
-                    "training_prerequisite_steps": row.get("training_prerequisite_steps") if row else None,
+                    "condition": condition, "seed": seed, "frame_cap_per_skill": budget,
+                    "status": result.get("scalar_stage", "results_missing"),
+                    "evaluated": row is not None, "training_steps": result.get("training_steps"),
+                    "evaluation_steps": row["evaluation_steps"] if row is not None else None,
                     "run": str(path.resolve()),
                 })
     if len(identities) != 1:
         raise ValueError("Report requires matching comparison settings, source code and runtime")
-    budgets = sorted({row["training_steps"] for row in availability})
+    budgets = sorted({row["frame_cap_per_skill"] for row in availability})
     return expected, budgets, observations, availability
 
 
@@ -83,22 +78,16 @@ def summarize(expected, budgets, observations):
         seeds = sorted(expected[condition])
         for budget in budgets:
             for goal in GOALS:
-                metrics = [
-                    observations[condition, seed, budget]["summary"][goal]
-                    for seed in seeds if (condition, seed, budget) in observations
-                ]
-                rates = [rollup["success_rate"] for rollup in metrics]
-                conditional = [rollup["success_rate_given_prefix"] for rollup in metrics
-                               if rollup["success_rate_given_prefix"] is not None]
+                evaluated = [observations[condition, seed, budget]
+                             for seed in seeds if (condition, seed, budget) in observations]
+                rates = [row["summary"][goal]["success_rate"] for row in evaluated]
                 rows.append({
-                    "condition": condition, "training_steps": budget, "goal": goal,
-                    "evaluated_seeds": len(metrics), "expected_seeds": len(seeds),
-                    "evaluation_episodes": sum(m["episodes"] for m in metrics),
-                    "eligible_episodes": sum(m["eligible_episodes"] for m in metrics),
+                    "condition": condition, "frame_cap_per_skill": budget, "goal": goal,
+                    "evaluated_seeds": len(evaluated), "expected_seeds": len(seeds),
+                    "evaluation_episodes": sum(row["summary"][goal]["episodes"] for row in evaluated),
+                    "mean_training_steps": mean(row["training_steps"] for row in evaluated) if evaluated else None,
                     "mean_success": mean(rates) if rates else None,
                     "seed_sd": stdev(rates) if len(rates) > 1 else None,
-                    "mean_success_given_prefix": mean(conditional) if conditional else None,
-                    "seeds_with_eligible_episodes": len(conditional),
                 })
     return rows
 
@@ -124,16 +113,16 @@ def table_value(row):
 def latex_table(rows, budget):
     by_condition = {}
     for row in rows:
-        if row["training_steps"] == budget:
+        if row["frame_cap_per_skill"] == budget:
             by_condition.setdefault(row["condition"], []).append(row)
     newline = r" \\"
     lines = [
         r"\begin{table}[t]", r"\centering",
-        rf"\caption{{Crafter success (\%) at {budget:,} training steps. Values are means "
+        rf"\caption{{Craftax-Classic success (\%) with a {budget:,}-frame cap per skill. Values are means "
         r"across training seeds with sample standard deviations when available. "
         r"Seed counts are evaluated/expected. Dashes indicate missing results.}",
         r"\label{tab:crafter-skill-success}", r"\begin{tabular}{lrrrrrr}", r"\hline",
-        "Condition & Wood & Table & Wood pickaxe & Stone & Full chain & Seeds" + newline,
+        "Condition & Wood & Table & Wood pickaxe & Stone & Stone plan & Seeds" + newline,
         r"\hline",
     ]
     for condition, group in by_condition.items():
@@ -154,7 +143,7 @@ def plot(out, rows, budgets):
             track = [row for row in rows if row["condition"] == condition and row["goal"] == "chain"]
             if not any(row["evaluated_seeds"] for row in track):
                 continue
-            x = [row["training_steps"] for row in track]
+            x = [row["frame_cap_per_skill"] for row in track]
             y = [100 * row["mean_success"] if row["mean_success"] is not None else float("nan")
                  for row in track]
             ax.plot(x, y, color=color, linestyle=line, label=label, linewidth=1.5)
@@ -167,7 +156,7 @@ def plot(out, rows, budgets):
                             color=color, marker=marker, linestyle="none", capsize=3,
                             markerfacecolor=color if row["evaluated_seeds"] == row["expected_seeds"] else "white",
                             markersize=5)
-        ax.set(xlabel="Real Crafter training steps", ylabel="Full-chain success",
+        ax.set(xlabel="Craftax-Classic frame cap per skill", ylabel="SCALAR stone-plan success",
                ylim=(-3, 103), xticks=budgets)
         ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
         ax.yaxis.set_major_formatter(PercentFormatter(100))
@@ -175,9 +164,15 @@ def plot(out, rows, budgets):
         ax.grid(axis="y", alpha=0.25)
         ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 1), ncol=2)
         for suffix in ("pdf", "svg", "png"):
-            atomic(out / f"full_chain.{suffix}",
+            atomic(out / f"stone_plan.{suffix}",
                    lambda stream: fig.savefig(stream, format=suffix, dpi=300))
         plt.close(fig)
+
+
+def print_comparison(paths):
+    expected, budgets, observations, _ = load_runs(map(Path, paths))
+    for row in summarize(expected, budgets, observations):
+        print(json.dumps(row))
 
 
 def main():
@@ -185,7 +180,7 @@ def main():
     parser.add_argument("runs", type=Path, nargs="+")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--table-budget", type=int,
-                        help="Scheduled total training steps for the LaTeX table (default: final budget)")
+                        help="Scheduled frame cap per skill for the LaTeX table (default: final budget)")
     args = parser.parse_args()
     out = args.out.resolve()
     if out.is_relative_to(ROOT) and not out.is_relative_to(ROOT / "Comparison_Conditions"):
@@ -208,7 +203,7 @@ def main():
         "table_budget": budget,
         "policy_metrics_only": True,
         "figure_caption": (
-            "Full-chain success on held-out Crafter games versus real environment training steps. "
+            "SCALAR stone-plan completion on fresh Craftax-Classic games versus the frame cap per skill. "
             "Points show the mean across training seeds. Error bars show one sample standard "
             "deviation across seeds when at least two seeds are available, clipped to 0–100%. "
             "Open markers indicate "

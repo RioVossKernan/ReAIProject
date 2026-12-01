@@ -3,7 +3,4 @@ pillow
 imageio
 opensimplex
 ruamel.yaml
-torch>=2.6
 matplotlib
-craftax==1.7.0
-openai>=1.40

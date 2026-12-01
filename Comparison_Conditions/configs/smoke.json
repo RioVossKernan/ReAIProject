@@ -25,46 +25,39 @@
     }
   },
   "scalar": {
-    "client": {
+    "llm": {
       "model": "SET_SHARED_TEXT_MODEL",
       "base_url": "http://127.0.0.1:8000/v1",
       "api_key_env": "SCALAR_API_KEY",
       "temperature": 0,
       "max_tokens": 2048,
       "timeout_s": 120,
-      "cache": true
+      "cache": true,
+      "max_retries": 2
     },
-    "retries": 2
+    "ppo": {
+      "num_envs": 2,
+      "num_steps": 4,
+      "num_minibatches": 2,
+      "update_epochs": 1,
+      "trunk_width": 16,
+      "head_width": 8
+    },
+    "training": {
+      "min_attempts": 1,
+      "skill_timeout": 16
+    }
   },
   "training": {
     "seeds": [
       201
     ],
-    "evaluation_seeds": [
-      301,
-      302
-    ],
-    "budgets_per_goal": [
+    "evaluation_seed": 301,
+    "evaluation_episodes": 2,
+    "evaluation_max_steps": 80,
+    "frames_per_skill": [
       8,
       16
-    ],
-    "episode_steps": 80,
-    "skill_steps": 4,
-    "rollout_steps": 16,
-    "checkpoint_every_attempts": 1,
-    "torch_threads": 1,
-    "success_threshold": 0.8,
-    "ppo": {
-      "device": "cpu",
-      "n_epochs": 1,
-      "batch_size": 4,
-      "learning_rate": 0.00025,
-      "gamma": 0.99,
-      "gae_lambda": 0.95,
-      "clip_epsilon": 0.2,
-      "entropy_coef": 0.01,
-      "value_coef": 0.5,
-      "max_grad_norm": 0.5
-    }
+    ]
   }
 }

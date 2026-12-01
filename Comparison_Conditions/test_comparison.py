@@ -1,6 +1,5 @@
-"""Development checks with real Crafter/PPO and scripted inference."""
+"""Real Crafter evidence checks and SCALAR handoff tests."""
 from argparse import Namespace
-import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,10 +9,9 @@ import numpy as np
 
 from .__main__ import run_locked, validate
 from .artifacts import digest, read, save
-from .env import ACTIONS, new_game, snapshot, state, transition, verify_replay
+from .env import ACTIONS, new_game, snapshot, transition, verify_replay
 from .evidence import collect
-from .scalar_adapter import FIELDS, GOALS, compile_reward, render
-from scalar.llm.client import LLMClient
+from .scalar_runner import ACHIEVEMENTS, scalar_identity
 
 SMOKE = Path(__file__).parent / "configs" / "smoke.json"
 
@@ -25,35 +23,6 @@ def fake_rulebook(*, examples, settings):
     return {"rulebook": "Development fixture", "calls": [
         {"prompt": "scripted vision input", "response": "Development fixture"}
     ], "usage": {"calls": 0}, "development_fixture": True}
-
-
-def fake_text(self, messages, tag):
-    prompt = messages[1]["content"]
-    assert "achievement" not in prompt.lower()
-    assert "craftax" not in prompt.lower()
-    stage, _, name = tag.split("#")[0].partition(":")
-    count = "lambda n: n"
-    one = "lambda n: 1"
-    if stage == "extract":
-        return json.dumps({"skills": [
-            {"name": key + "_skill", "gain": {key: {
-                "type": "placed" if key == "table" else "inventory", "expression": count,
-            }}} for key in GOALS
-        ]})
-    key = name.removesuffix("_skill")
-    if stage == "prereqs":
-        requirements = {"wood": {}, "table": {"wood": "lambda n: 2*n"},
-                        "wood_pickaxe": {"table": one, "wood": count},
-                        "stone": {"wood_pickaxe": one}}
-        req = requirements[key]
-        return json.dumps({"requirements": req, "consumption": {"wood": req["wood"]} if "wood" in req else {}})
-    if stage == "reward_design":
-        return json.dumps({"sparse_reward_only_function": "read the corresponding counter"})
-    field = "near_table" if key == "table" else key
-    return json.dumps({"code": (
-        f"def task_is_done(prev, curr, start, n):\n    return curr[{field!r}] - start[{field!r}] >= n\n"
-        f"def task_reward(prev, curr, start, n):\n    return curr[{field!r}] - prev[{field!r}]\n"
-    )})
 
 
 class ComparisonTests(unittest.TestCase):
@@ -113,95 +82,82 @@ class ComparisonTests(unittest.TestCase):
                 self.assertEqual([s["sha256"] for s in sources],
                                  [s["sha256"] for s in manifests["static"]["sources"]])
 
-    def test_no_achievement_inputs_and_disjoint_seeds(self):
-        game = new_game(5, 30)
-        game.reset()
-        self.assertEqual(set(state(game)), set(FIELDS))
-        self.assertNotIn("achievement", render("extract", RULEBOOK="observations").lower())
-        with self.assertRaisesRegex(ValueError, "declared field"):
-            compile_reward("def task_is_done(prev, curr, start, n):\n    return curr['collect_wood'] > 0\n"
-                           "def task_reward(prev, curr, start, n):\n    return 0")
+    def test_splits_are_disjoint(self):
         cfg = read(SMOKE)
-        cfg["training"]["evaluation_seeds"] = cfg["evidence"]["seeds"]
+        cfg["training"]["evaluation_seed"] = cfg["evidence"]["seeds"][0]
         with self.assertRaisesRegex(ValueError, "disjoint"):
             validate(cfg)
 
-    def test_four_loops_resume_and_budget(self):
+    def test_native_loop_required(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(ValueError, "SCALAR loop and evaluator"):
+                scalar_identity(Path(temporary), lambda _: None)
+
+    def test_four_conditions_delegate_and_resume(self):
+        import shutil
+
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
+            upstream = root / "SCALAR"
+            for name in ("scalar/loop.py", "scalar/eval.py", "configs/default.yaml"):
+                path = upstream / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("# subprocess mocked")
             cfg = read(SMOKE)
             cfg["rulebook"]["adapter"] = f"{__name__}:fake_rulebook"
             cfg["evidence"]["real_probe_manifest"] = str(root / "real-probes/evidence/manifest.json")
-            cfg["training"]["budgets_per_goal"] = [6, 10]
             config = root / "config.json"
             save(config, cfg)
-            with patch.object(LLMClient, "chat", fake_text):
-                for condition in ("real-probes", "static", "recorded", "world-model"):
-                    external = None
-                    if condition == "world-model":
-                        import shutil
-                        external = root / "export"
-                        shutil.copytree(root / "real-probes/evidence/public", external / "public")
-                        save(external / "provenance.json", {
-                            "anchor_manifest_sha256": digest(cfg["evidence"]["real_probe_manifest"]),
-                            "model_checkpoint": "development-fixture",
-                        })
-                    out = root / condition
-                    args = Namespace(config=config, condition=condition, world_model_input=external, stage="all")
+
+            def native(module, args, *_paths, **_kwargs):
+                if module.endswith("scalar_adapter"):
+                    native_cfg = read(args[1])
+                    directory = Path(native_cfg["run"]["dir"])
+                    self.assertEqual(Path(native_cfg["run"]["rulebook"]).read_text(), "Development fixture")
+                    self.assertEqual(native_cfg["run"]["goal_key"], "stone")
+                    self.assertFalse(native_cfg["frontier"]["enabled"])
+                    if "--stop-before" in args:
+                        save(directory / "state.json", {"stage": "train", "total_frames": 0})
+                        return 5
+                    save(directory / "state.json", {"stage": "done", "total_frames": 8})
+                    (directory / "ckpt").mkdir()
+                    (directory / "ckpt/params.msgpack").touch()
+                else:
+                    self.assertEqual(module, "scalar.eval")
+                    save(Path(args[1]) / "eval_seed301_greedy.json", {
+                        "achievements": dict.fromkeys(ACHIEVEMENTS.values(), 50),
+                        "goal_success": 0.25, "episodes": 2, "mean_length": 4,
+                    })
+                return 0
+
+            for condition in ("real-probes", "static", "recorded", "world-model"):
+                external = None
+                if condition == "world-model":
+                    external = root / "export"
+                    shutil.copytree(root / "real-probes/evidence/public", external / "public")
+                    save(external / "provenance.json", {
+                        "anchor_manifest_sha256": digest(cfg["evidence"]["real_probe_manifest"]),
+                        "model_checkpoint": "development-fixture",
+                    })
+                args = Namespace(config=config, condition=condition, world_model_input=external,
+                                 stage="all", scalar_root=upstream)
+                out = root / condition
+                with patch("Comparison_Conditions.scalar_runner.run_native", side_effect=native) as launch:
+                    args.stage = "evidence"
                     run_locked(args, out)
-                    rules = digest(out / "rulebook.json")
-                    skills = digest(out / "proposals.json")
-                    results_path = out / "seed-201" / "results.json"
-                    progress = read(results_path)
-                    self.assertEqual(progress["counts"], dict.fromkeys(GOALS, 10))
-                    self.assertGreater(progress["prerequisite_steps"], 0)
-                    self.assertEqual([row["training_steps"] for row in progress["evaluations"]], [24, 40])
-                    self.assertTrue(all(row["summary"]["chain"]["episodes"] == 2 for row in progress["evaluations"]))
-                    with patch.object(LLMClient, "chat", side_effect=AssertionError("Unexpected regeneration")):
-                        run_locked(args, out)
-                    self.assertEqual((rules, skills), (digest(out / "rulebook.json"), digest(out / "proposals.json")))
-                    self.assertEqual(progress, read(results_path))
+                    self.assertEqual(launch.call_count, 0)
+                    args.stage = "rulebook"
+                    run_locked(args, out)
+                    args.stage = "proposals"
+                    run_locked(args, out)
+                    self.assertEqual(launch.call_count, 2)
+                    args.stage = "all"
+                    run_locked(args, out)
+                    self.assertEqual(launch.call_count, 6)
                     args.stage = "evaluate"
-                    args.checkpoint = out / "seed-201" / "steps-24.pt"
-                    args.seed = 201
-                    with patch("builtins.print"):
-                        run_locked(args, out)
-                    self.assertEqual(read(out / "evaluation-seed-201-steps-24.json")["episodes"],
-                                     progress["evaluations"][0]["episodes"])
-                    args.seed = 999
-                    with self.assertRaisesRegex(ValueError, "differs"):
-                        run_locked(args, out)
-
-    def test_resume_after_interrupted_training(self):
-        from .training import Curriculum
-
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            cfg = read(SMOKE)
-            cfg["rulebook"]["adapter"] = f"{__name__}:fake_rulebook"
-            config = root / "config.json"
-            save(config, cfg)
-            out = root / "static"
-            args = Namespace(config=config, condition="static", world_model_input=None, stage="all")
-            original_evaluate = Curriculum.evaluate
-            calls = 0
-
-            def interrupt_second_evaluation(self, seeds):
-                nonlocal calls
-                calls += 1
-                if calls == 2:
-                    raise InterruptedError("Simulated interruption")
-                return original_evaluate(self, seeds)
-
-            with patch.object(LLMClient, "chat", fake_text), patch.object(
-                Curriculum, "evaluate", interrupt_second_evaluation
-            ), self.assertRaises(InterruptedError):
-                run_locked(args, out)
-            first_checkpoint = out / "seed-201/steps-32.pt"
-            first_digest = digest(first_checkpoint)
-            with patch.object(LLMClient, "chat", side_effect=AssertionError("Unexpected regeneration")):
-                run_locked(args, out)
-            progress = read(out / "seed-201/results.json")
-            self.assertEqual(progress["counts"], dict.fromkeys(GOALS, 16))
-            self.assertEqual([row["training_steps"] for row in progress["evaluations"]], [32, 64])
-            self.assertEqual(digest(first_checkpoint), first_digest)
+                    args.seed, args.budget = 201, 8
+                    run_locked(args, out)
+                    self.assertEqual(launch.call_count, 7)
+                result = read(out / "seed-201/cap-8/comparison_result.json")
+                self.assertEqual(result["evaluations"][0]["summary"]["chain"]["success_rate"], 0.25)
+                self.assertEqual(result["evaluations"][0]["summary"]["wood"]["success_rate"], 0.5)

@@ -7,7 +7,6 @@ import json
 import os
 from pathlib import Path
 import platform
-import statistics
 import subprocess
 
 from .artifacts import digest, read, save
@@ -22,8 +21,8 @@ def fingerprint(value):
 
 
 def source_identity():
-    directories = (ROOT / "SCALAR" / "scalar", ROOT / "World_Model" / "crafter-main" / "crafter")
-    files = [ROOT / "PPO_Crafter" / "ppo_crafter.py", *(ROOT / "Comparison_Conditions").glob("*.py")]
+    directories = (ROOT / "World_Model" / "crafter-main" / "crafter",)
+    files = list((ROOT / "Comparison_Conditions").glob("*.py"))
     files += [p for folder in directories for p in folder.rglob("*")
               if p.is_file() and p.suffix in (".py", ".md", ".yaml", ".png")]
     return fingerprint({str(file.relative_to(ROOT)): digest(file) for file in sorted(files)})
@@ -31,7 +30,7 @@ def source_identity():
 
 def versions():
     result = {"python": platform.python_version(), "platform": platform.platform()}
-    for name in ("numpy", "pillow", "ruamel.yaml", "opensimplex", "imageio", "torch",
+    for name in ("numpy", "pillow", "ruamel.yaml", "opensimplex", "imageio", "optax",
                  "matplotlib", "craftax", "jax", "flax", "openai"):
         try:
             result[name] = importlib.metadata.version(name)
@@ -44,7 +43,7 @@ def validate(cfg):
     from .env import ACTIONS
 
     evidence, train = cfg["evidence"], cfg["training"]
-    seed_sets = [evidence["seeds"], train["seeds"], train["evaluation_seeds"]]
+    seed_sets = [evidence["seeds"], train["seeds"], [train["evaluation_seed"]]]
     seen = set()
     for seeds in seed_sets:
         if not seeds or any(type(seed) is not int or not 0 <= seed < 2**32 for seed in seeds):
@@ -56,18 +55,16 @@ def validate(cfg):
     if (not candidates or len(set(candidates)) != len(candidates)
             or any(type(action) is not int or not 0 <= action < len(ACTIONS) for action in candidates)):
         raise ValueError("Candidate actions must be unique valid Crafter action indices")
-    budgets = train["budgets_per_goal"]
-    if not budgets or sorted(set(budgets)) != budgets or budgets[0] < 1:
-        raise ValueError("Training budgets must be positive and strictly increasing")
-    if evidence["warmup_steps"] < 0 or evidence["warmup_steps"] >= evidence["episode_steps"]:
-        raise ValueError("Warmup must stop before the episode limit")
-    if min(evidence["clip_steps"], train["episode_steps"], train["rollout_steps"],
-           train["skill_steps"], train["checkpoint_every_attempts"], train["torch_threads"],
-           train["ppo"]["n_epochs"], train["ppo"]["batch_size"]) < 1:
-        raise ValueError("Expected positive horizons, update sizes and checkpoint intervals")
-    if not 0 < train["success_threshold"] <= 1 or train["ppo"]["device"] != "cpu":
-        raise ValueError("Set a threshold in (0, 1] and use CPU for checkpoint RNG reproducibility")
-    train["reserved_seeds"] = sorted(seen)
+    caps = train["frames_per_skill"]
+    update_size = cfg["scalar"]["ppo"]["num_envs"] * cfg["scalar"]["ppo"]["num_steps"]
+    if update_size < 1 or not caps or sorted(set(caps)) != caps or any(
+        type(cap) is not int or cap <= 0 or cap % update_size for cap in caps
+    ):
+        raise ValueError("Frame caps must increase and be positive multiples of SCALAR's PPO update size")
+    if not 0 <= evidence["warmup_steps"] < evidence["episode_steps"] or min(
+        evidence["clip_steps"], train["evaluation_episodes"], train["evaluation_max_steps"]
+    ) < 1:
+        raise ValueError("Check evidence horizons and evaluation sizes")
 
 
 def evidence_stage(condition, cfg, directory, external):
@@ -96,6 +93,10 @@ def run_locked(args, out):
         raise ValueError("The world-model condition requires --world-model-input")
     if args.condition != "world-model" and args.world_model_input:
         raise ValueError("--world-model-input applies only to the world-model condition")
+    from .scalar_runner import run_condition, scalar_identity
+
+    scalar_root = Path(args.scalar_root).resolve()
+    native_id = scalar_identity(scalar_root, fingerprint) if args.stage not in ("evidence", "rulebook") else None
     runtime = versions()
     external = str(Path(args.world_model_input).resolve()) if args.world_model_input else None
     control = {**cfg, "evidence": {k: v for k, v in cfg["evidence"].items() if k != "real_probe_manifest"}}
@@ -103,16 +104,21 @@ def run_locked(args, out):
               "comparison_identity": fingerprint(control),
               "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "source_identity": source_identity(), "runtime": runtime,
+              "scalar_identity": native_id, "training_environment": "craftax-classic",
               "python_hash_seed": os.environ.get("PYTHONHASHSEED")}
     identity_path = out / "run.json"
-    if identity_path.exists() and read(identity_path) != record:
-        raise ValueError("Run directory belongs to a different configuration, code revision, or runtime")
-    if not identity_path.exists():
-        save(identity_path, record)
+    if identity_path.exists():
+        previous = read(identity_path)
+        old_native = previous.get("scalar_identity")
+        if {**previous, "scalar_identity": None} != {**record, "scalar_identity": None} or (
+            old_native and native_id and old_native != native_id
+        ):
+            raise ValueError("Run directory belongs to a different configuration, code revision, or runtime")
+        record["scalar_identity"] = native_id or old_native
+    save(identity_path, record)
     evidence_path = out / "evidence" / "manifest.json"
     rule_path = out / "rulebook.json"
-    proposal_path = out / "proposals.json"
-    execute = STAGES if args.stage == "all" else (args.stage,)
+    execute = ("evidence", "rulebook", "train") if args.stage == "all" else (args.stage,)
     for stage in execute:
         if stage == "evidence":
             if evidence_path.exists():
@@ -125,77 +131,9 @@ def run_locked(args, out):
             examples = check_evidence(out, read(evidence_path))
             if not rule_path.exists():
                 save(rule_path, generate_rulebook(examples, cfg["rulebook"]))
-        elif stage == "proposals":
-            from .scalar_adapter import proposals
-
-            check_evidence(out, read(evidence_path))
-            if not proposal_path.exists():
-                save(proposal_path, proposals(read(rule_path)["rulebook"], cfg["scalar"], out))
         else:
-            from .training import Curriculum, train
-
             check_evidence(out, read(evidence_path))
-            proposed = read(proposal_path)
-            identity = fingerprint([record, digest(evidence_path), digest(rule_path), digest(proposal_path)])
-            if stage == "evaluate":
-                curriculum = Curriculum(proposed, cfg["training"], args.seed)
-                progress = curriculum.load_checkpoint(args.checkpoint, identity)
-                evaluation = curriculum.evaluate(cfg["training"]["evaluation_seeds"])
-                save(out / f"evaluation-seed-{args.seed}-steps-{sum(progress['counts'].values())}.json",
-                     evaluation)
-                print(json.dumps(evaluation["summary"], indent=2))
-            else:
-                for seed in cfg["training"]["seeds"]:
-                    seed_out = out / f"seed-{seed}"
-                    try:
-                        train(proposed, cfg["training"], seed, seed_out, identity)
-                    except (ValueError, ArithmeticError, TypeError) as error:
-                        save(seed_out / "training_failure.json",
-                             {"type": type(error).__name__, "error": str(error)})
-                        raise
-
-
-def compare(paths):
-    result = {}
-    identities = set()
-    seen = set()
-    failures = []
-    for folder in paths:
-        folder = Path(folder)
-        record = read(folder / "run.json")
-        identities.add((record["comparison_identity"], record["source_identity"],
-                        fingerprint(record["runtime"]), record["python_hash_seed"]))
-        condition = record["condition"]
-        for seed in record["config"]["training"]["seeds"]:
-            if (condition, seed) in seen:
-                raise ValueError("Duplicate condition and training seed")
-            seen.add((condition, seed))
-            results_path = folder / f"seed-{seed}" / "results.json"
-            if not results_path.exists():
-                diagnostics = folder / "proposal_diagnostics.json"
-                failures.append({
-                    "condition": condition, "seed": seed, "status": "no_training_results",
-                    "proposal_events": read(diagnostics)["events"] if diagnostics.exists() else [],
-                })
-                continue
-            training = read(results_path)
-            for row in training["evaluations"]:
-                key = (condition, row["training_steps"])
-                result.setdefault(key, []).append({
-                    "seed": seed, "goals": row["summary"], "evaluation_steps": row["real_steps"],
-                    "first_threshold_steps": training["first_threshold_steps"],
-                })
-    if len(identities) != 1:
-        raise ValueError("Comparison controls, source code or runtime differ across runs")
-    for failure in failures:
-        print(json.dumps(failure))
-    for (condition, budget), rows in sorted(result.items()):
-        summary = {}
-        for goal in rows[0]["goals"]:
-            rates = [row["goals"][goal]["success_rate"] for row in rows]
-            summary[goal] = {"mean": statistics.mean(rates),
-                             "seed_stdev": statistics.stdev(rates) if len(rates) > 1 else None}
-        print(json.dumps({"condition": condition, "training_steps": budget, "summary": summary, "seeds": rows}))
+            run_condition(stage, args, cfg, out, read(rule_path)["rulebook"], scalar_root, ROOT)
 
 
 def main():
@@ -207,22 +145,31 @@ def main():
     run.add_argument("--config", type=Path, required=True)
     run.add_argument("--out", type=Path, required=True)
     run.add_argument("--world-model-input")
-    run.add_argument("--checkpoint", type=Path)
+    run.add_argument("--scalar-root", type=Path, default=ROOT / "SCALAR")
+    run.add_argument("--budget", type=int, help="Per-skill SCALAR frame cap to evaluate")
     run.add_argument("--seed", type=int)
     report = sub.add_parser("compare")
     report.add_argument("runs", nargs="+")
-    sub.add_parser("check")
+    check = sub.add_parser("check")
+    check.add_argument("--scalar-root", type=Path, default=ROOT / "SCALAR")
     args = parser.parse_args()
     if args.command == "check":
-        from . import env, scalar_adapter, training  # noqa: F401
-        import openai  # noqa: F401
+        from . import env  # noqa: F401
+        from .scalar_runner import run_native, scalar_identity
+
+        native = args.scalar_root.resolve()
+        scalar_identity(native, fingerprint)
+        run_native("Comparison_Conditions.scalar_adapter", ["--help"], native, ROOT)
+        run_native("scalar.eval", ["--help"], native, ROOT)
         print(json.dumps(versions(), indent=2))
         return
     if args.command == "compare":
-        compare(args.runs)
+        from .paper.__main__ import print_comparison
+
+        print_comparison(args.runs)
         return
-    if args.stage == "evaluate" and (args.checkpoint is None or args.seed is None):
-        parser.error("The evaluate stage requires --checkpoint and --seed")
+    if args.stage == "evaluate" and (args.budget is None or args.seed is None):
+        parser.error("The evaluate stage requires --budget and --seed")
     if args.out.resolve().is_relative_to(ROOT) and not args.out.resolve().is_relative_to(ROOT / "Comparison_Conditions"):
         parser.error("Place run outputs in Comparison_Conditions or outside the checkout")
     args.out.mkdir(parents=True, exist_ok=True)

@@ -10,10 +10,6 @@ import crafter
 import numpy as np
 
 ACTIONS = tuple(crafter.constants.actions)
-INVENTORY = tuple(crafter.constants.items)
-PLACED = ("table", "furnace", "plant")
-MATERIALS = tuple(crafter.constants.materials)
-TOOLS = tuple(key for key in INVENTORY if key.endswith(("pickaxe", "sword")))
 
 
 class ComparisonCrafter(crafter.Env):
@@ -36,30 +32,6 @@ def snapshot(game):
 def transition(game, action):
     frame, _, done, info = game.step(action)
     return frame, bool(done), info
-
-
-def state(game):
-    """Fresh scalar-only reward state. Counters and raw game objects stay private."""
-    player = game._player
-    x, y = player.pos
-    tiles = {
-        (dx, dy): game._world[(x + dx, y + dy)]
-        for dx in range(-3, 4)
-        for dy in range(-3, 4)
-    }
-    result = {key: int(player.inventory[key]) for key in INVENTORY}
-    for key in PLACED:
-        result["near_" + key] = sum(
-            (material == key or (key == "plant" and isinstance(obj, crafter.objects.Plant)))
-            and max(abs(dx), abs(dy)) <= 1
-            for (dx, dy), (material, obj) in tiles.items()
-        )
-    for key in MATERIALS:
-        result["distance_" + key] = min(
-            (abs(dx) + abs(dy) for (dx, dy), (material, _) in tiles.items() if material == key),
-            default=99,
-        )
-    return result
 
 
 def verify_replay(expected, actual):
