@@ -1,1 +1,5 @@
 crafter @ git+https://github.com/danijar/crafter@e04542a2159f1aad3d4c5ad52e8185717380ee3a
+# Clip recording and the S3 + Neon clip store (World_Model/clip_io.py, World_Model/clipstore/)
+av
+boto3
+psycopg[binary]>=3.2

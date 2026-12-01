@@ -24,6 +24,7 @@ import json
 import os
 import pathlib
 import sys
+import time
 
 SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
 DREAMERV3_PATH = SCRIPT_DIR / "dreamerv3-main"
@@ -31,7 +32,6 @@ sys.path.insert(0, str(DREAMERV3_PATH))
 sys.path.insert(0, str(DREAMERV3_PATH / "dreamerv3"))
 os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 
-import av  # noqa: E402
 import crafter  # noqa: E402
 import elements  # noqa: E402
 import embodied  # noqa: E402
@@ -39,18 +39,34 @@ import numpy as np  # noqa: E402
 import ruamel.yaml as yaml  # noqa: E402
 from dreamerv3 import main as dreamer_main  # noqa: E402
 
+from clip_io import write_batch_info, write_mp4  # noqa: E402,F401  (re-exported)
+
 
 def resolve_checkpoint(path):
-  """Return (checkpoint folder containing agent.pkl, training run dir)."""
+  """Return (checkpoint folder containing agent.pkl, run dir holding config.yaml).
+
+  Two layouts are supported:
+  - a training run: <run>/ckpt/latest names <run>/ckpt/<id>/ (run dir = <run>)
+  - a flat folder (e.g. a GitHub release): <dir>/agent.pkl with config.yaml beside it
+  """
   p = pathlib.Path(path)
   for candidate in (p, p / "ckpt"):
     latest = candidate / "latest"
     if latest.exists():
       folder = candidate / latest.read_text().strip()
-      return folder, candidate.parent
+      return _require_done(folder), candidate.parent
   if (p / "agent.pkl").exists():
-    return p, p.parent.parent
+    return _require_done(p), p
   raise FileNotFoundError(f"no checkpoint found under {path}")
+
+
+def _require_done(folder):
+  """elements.checkpoint.load() refuses folders without a `done` marker."""
+  if not (folder / "done").exists():
+    raise FileNotFoundError(
+        f"{folder} has no `done` marker (training writes it last). "
+        f"If the save finished, create it with: touch {folder}/done")
+  return folder
 
 
 def build_config(passthrough, seed, logdir, run_dir):
@@ -79,21 +95,6 @@ def build_config(passthrough, seed, logdir, run_dir):
   return config.update(logdir=str(logdir), seed=seed)
 
 
-def write_mp4(path, frames, fps):
-  """Encode a list of HxWx3 uint8 RGB frames as H.264 (yuv420p)."""
-  container = av.open(str(path), mode="w")
-  stream = container.add_stream("libx264", rate=fps)
-  stream.width = frames[0].shape[1]
-  stream.height = frames[0].shape[0]
-  stream.pix_fmt = "yuv420p"
-  for frame in frames:
-    for packet in stream.encode(av.VideoFrame.from_ndarray(frame, format="rgb24")):
-      container.mux(packet)
-  for packet in stream.encode():
-    container.mux(packet)
-  container.close()
-
-
 def main():
   ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
   ap.add_argument("--checkpoint", required=True)
@@ -102,6 +103,12 @@ def main():
                   help="number of complete episodes to roll out")
   ap.add_argument("--max_steps", type=int, default=0,
                   help="stop after this many env steps in total (0 = no cap)")
+  ap.add_argument("--max_seconds", type=float, default=0,
+                  help="stop after this much wall-clock time (0 = no limit); "
+                       "the unfinished episode is flushed so its clips are kept")
+  ap.add_argument("--checkpoint_id", default="",
+                  help="provenance string written to each sidecar "
+                       "(default: the checkpoint folder name)")
   ap.add_argument("--clip_seconds", type=float, default=2.0)
   ap.add_argument("--fps", type=int, default=15)
   ap.add_argument("--scale", type=int, default=4,
@@ -123,6 +130,9 @@ def main():
   cp.agent = agent
   cp.load(str(ckpt), keys=["agent"])
   print(f"Loaded agent from {ckpt}")
+  write_batch_info(out, "record_clips", args, passthrough, seed=args.seed,
+                   policy="dreamer",
+                   world_model_checkpoint=args.checkpoint_id or ckpt.name)
 
   manifest = open(out / "manifest.jsonl", "a")
   stats = {"clips": 0, "episodes": 0, "steps": 0}
@@ -142,7 +152,7 @@ def main():
       sidecar = {
           "clip_id": clip_id,
           "source": "policy_rollout",
-          "world_model_checkpoint": ckpt.name,
+          "world_model_checkpoint": args.checkpoint_id or ckpt.name,
           "env": {"name": "crafter", "frame_size_px": [64, 64],
                   "seed": args.seed, "episode_index": episode_index,
                   "start_step": start},
@@ -178,15 +188,27 @@ def main():
   policy = lambda carry, obs: agent.policy(carry, obs, mode="eval")
   driver.reset(agent.init_policy)
 
-  while state["episodes"] < args.episodes:
-    if args.max_steps and stats["steps"] >= args.max_steps:
-      print(f"stopping at max_steps={args.max_steps} before finishing all episodes")
-      break
-    driver(policy, steps=1)
-
-  manifest.close()
-  print(f"done: {stats['episodes']} episodes, {stats['steps']} steps, "
-        f"{stats['clips']} clips -> {clips_dir}")
+  t0 = time.time()
+  try:
+    while state["episodes"] < args.episodes:
+      if args.max_steps and stats["steps"] >= args.max_steps:
+        print(f"stopping at max_steps={args.max_steps} before finishing all episodes")
+        break
+      if args.max_seconds and time.time() - t0 >= args.max_seconds:
+        print(f"stopping at max_seconds={args.max_seconds}")
+        break
+      driver(policy, steps=1)
+  except KeyboardInterrupt:
+    print("interrupted; saving the unfinished episode")
+  finally:
+    # Keep clips from the episode in progress. Its last frame has a valid
+    # action, but save_episode drops the final frame, so only complete
+    # 30-frame windows are written.
+    if len(state["frames"]) > clip_len:
+      save_episode(state["frames"], state["actions"], state["episodes"])
+    manifest.close()
+    print(f"done: {stats['episodes']} complete episodes, {stats['steps']} steps, "
+          f"{stats['clips']} clips -> {clips_dir}")
 
 
 if __name__ == "__main__":

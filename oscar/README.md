@@ -160,6 +160,11 @@ umask 077; printf 'KEY=value\n' > ~/.reai.env
 REAI_ENV_FILE=~/.reai.env oscar/submit.sh ...
 ```
 
+For the clip store (`World_Model/clipstore`), the file needs `DATABASE_URL`,
+`S3_BUCKET`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Put the database
+URL in single quotes (`DATABASE_URL='postgresql://...&...'`): Apptainer parses
+the file like a shell script, and the `&` in the URL would otherwise break it.
+
 Never put secrets on the command line, because the command is logged to
 `run_info.txt`. `.env` is excluded from the Docker build (`.dockerignore`), so
 credentials can't end up inside a shared image.
