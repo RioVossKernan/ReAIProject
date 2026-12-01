@@ -4,8 +4,10 @@
 #
 #   oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 -m 64G -t 02:00:00 \
 #     --sif "$REAI_VLM_SIF" -- bash oscar/vlm_job.sh \
-#     python VLM_Model/write_rulebook.py --clips VLM_Model/clips --name onevision
+#     python3 VLM_Model/write_rulebook.py --clips VLM_Model/clips --name onevision
 #
+# Works in the `vlm` image and in the official vLLM image (docker://vllm/vllm-openai):
+# it needs only python3 and vllm in the container.
 # With no command, it runs write_rulebook.py on VLM_Model/clips with --name smoke.
 # The client sees VLM_BASE_URL and VLM_MODEL. Settings (environment):
 #   VLM_MODEL            [llava-hf/llava-onevision-qwen2-7b-ov-hf]
@@ -24,10 +26,10 @@ export VLM_BASE_URL="http://127.0.0.1:$port/v1"
 out=${REAI_RUN_DIR:-$PWD/vlm_run}
 mkdir -p "$out"
 
-(( $# )) || set -- python VLM_Model/write_rulebook.py --clips VLM_Model/clips --name smoke --max_clips 2
+(( $# )) || set -- python3 VLM_Model/write_rulebook.py --clips VLM_Model/clips --name smoke --max_clips 2
 
-pip freeze > "$out/pip-freeze.txt" 2>/dev/null || true
-python -c "import torch, vllm; print('torch', torch.__version__, '| cuda', torch.cuda.is_available(), '| vllm', vllm.__version__)"
+python3 -m pip freeze > "$out/pip-freeze.txt" 2>/dev/null || true
+python3 -c "import torch, vllm; print('torch', torch.__version__, '| cuda', torch.cuda.is_available(), '| vllm', vllm.__version__)"
 
 if [[ -n ${HF_HOME:-} ]]; then export HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}; fi  # weights come from oscar/vlm_download.sh
 
@@ -43,7 +45,9 @@ trap 'kill $server 2>/dev/null; wait $server 2>/dev/null || true' EXIT
 
 echo "waiting for vLLM ($VLM_MODEL) on port $port; log: $out/vllm.log"
 deadline=$(( SECONDS + ${VLM_STARTUP_TIMEOUT:-1200} ))
-until curl -sf "http://127.0.0.1:$port/health" >/dev/null; do
+healthy() { python3 -c "import sys, urllib.request; urllib.request.urlopen(sys.argv[1], timeout=5)" \
+  "http://127.0.0.1:$port/health" 2>/dev/null; }
+until healthy; do
   if ! kill -0 "$server" 2>/dev/null; then
     echo "vLLM exited during startup; last log lines:" >&2; tail -n 40 "$out/vllm.log" >&2; exit 1
   fi

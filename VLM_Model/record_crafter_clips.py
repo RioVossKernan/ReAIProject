@@ -80,7 +80,7 @@ def main(argv=None) -> int:
             if done:
                 break
         name = f"crafter_{args.policy}_s{args.seed}_{i:03d}"
-        imageio.mimsave(out / f"{name}.mp4", frames, fps=args.fps, macro_block_size=1)
+        imageio.mimsave(out / f"{name}.mp4", frames, fps=args.fps, codec="libx264")
         (out / f"{name}.json").write_text(json.dumps(
             {"policy": args.policy, "seed": args.seed, "episode": i, "steps": len(actions),
              "achievements": unlocked, "actions": actions}, indent=1))
