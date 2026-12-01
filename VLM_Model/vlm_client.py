@@ -50,14 +50,34 @@ def read_clip(path: str | os.PathLike, num_frames: int) -> np.ndarray:
     """Read a video and return `num_frames` evenly spaced frames as uint8 [T, H, W, 3].
 
     Raises on unreadable or empty files instead of substituting blank frames.
+    Decodes with imageio when it is installed, else OpenCV (a vLLM dependency, so
+    the official vLLM container can run the clients without extra packages).
     """
-    import imageio
-
-    reader = imageio.get_reader(str(path))
+    if not pathlib.Path(path).is_file():
+        raise FileNotFoundError(path)
     try:
-        frames = [np.asarray(f) for f in reader]
-    finally:
-        reader.close()
+        import imageio
+    except ImportError:
+        imageio = None
+    if imageio is not None:
+        reader = imageio.get_reader(str(path))
+        try:
+            frames = [np.asarray(f) for f in reader]
+        finally:
+            reader.close()
+    else:
+        import cv2
+
+        cap = cv2.VideoCapture(str(path))
+        frames = []
+        try:
+            while True:
+                ok, bgr = cap.read()
+                if not ok:
+                    break
+                frames.append(bgr[..., ::-1])  # BGR -> RGB
+        finally:
+            cap.release()
     if not frames:
         raise ValueError(f"no frames in {path}")
     idx = sample_frame_indices(len(frames), num_frames)

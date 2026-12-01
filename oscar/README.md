@@ -205,25 +205,48 @@ oscar/submit.sh -n dreamer -p gpu --gpu-type nvidia_rtx_a5000 -g 1 -c 2 -m 32G -
 
 ### Running the VLM (rulebook from gameplay clips)
 
-The VLM has its own image, from the Dockerfile's `vlm` target (vLLM + CUDA
-PyTorch, ~10 GB), so it never disturbs the JAX image. A job starts a vLLM server
-for the model, waits until it is healthy, runs a client against it, and stops it.
-Details and local testing: [`VLM_Model/README.md`](../VLM_Model/README.md).
+The VLM has its own image (vLLM + CUDA PyTorch), so it never disturbs the JAX
+image. A job starts a vLLM server for the model, waits until it is healthy, runs a
+client against it, and stops it. Details and local testing:
+[`VLM_Model/README.md`](../VLM_Model/README.md).
+
+**The vLLM build must target CUDA 12.x.** Oscar's GPU driver supports CUDA 12.9
+at most. vLLM 0.33's default build is CUDA 13 and fails at startup with
+`The NVIDIA driver on your system is too old (found version 12090)`. Tested on an
+L40S on 2026-11-26: the official image `vllm/vllm-openai:v0.32.0-x86_64-cu129`.
+The Dockerfile's `vlm` target (`REAI_DOCKER_TARGET=vlm oscar/build_image.sh`, then
+`oscar/build_sif.sh`) has not been run on Oscar; if you use it, check that
+`torch.version.cuda` is 12.x.
 
 ```bash
-# Laptop: build and upload the VLM image
-REAI_DOCKER_TARGET=vlm oscar/build_image.sh
-# Oscar login node: convert it (symlink reai-vlm.sif, reai-dev.sif is untouched)
-oscar/build_sif.sh /oscar/scratch/$USER/reai/images/reai-dev-<tag>-vlm.tar
-# Download weights (~16 GB) into $REAI_HF_HOME on scratch, in a CPU job
+source oscar/env.sh
+# One-time: pull the official image in a CPU job (~1 h, ~11 GB SIF). Without the
+# mksquashfs limits it uses every core on the node and runs out of memory.
+sbatch -J vllm-pull -p batch -c 8 --mem 48G -t 02:00:00 --export=ALL --wrap \
+  "apptainer build --mksquashfs-args '-processors 8 -mem 4G' \
+   $REAI_IMAGE_DIR/vllm-openai-v0.32.0-cu129.sif docker://vllm/vllm-openai:v0.32.0-x86_64-cu129"
+ln -sf vllm-openai-v0.32.0-cu129.sif $REAI_IMAGE_DIR/reai-vlm.sif   # the $REAI_VLM_SIF default
+# One-time: that image ships a torchcodec built for CUDA 13 (libnvrtc.so.13 missing),
+# and vLLM only skips it on ImportError, so `vllm serve` crashes. Shadow it with a
+# stub (only audio/video decoding uses torchcodec; the clients send frames).
+mkdir -p ~/reai/stubs/torchcodec
+echo 'raise ImportError("torchcodec disabled: CUDA 13 build in a CUDA 12.9 image")' \
+  > ~/reai/stubs/torchcodec/__init__.py
+# Pass this to VLM jobs only (the path is the image's site-packages)
+vlm_binds=$HOME/reai/stubs/torchcodec:/usr/local/lib/python3.12/dist-packages/torchcodec
+
+# Download weights (~15 GB) into $REAI_HF_HOME on scratch, in a CPU job (~3 min)
 oscar/vlm_download.sh
-# Smoke test on gpu-debug: 2 clips from VLM_Model/clips, rulebook "smoke"
-oscar/submit.sh -n vlm-smoke -p gpu-debug -g 1 -c 4 -m 32G -t 00:45:00 \
-  --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh
+# Clips: 3 PPO rollouts into VLM_Model/clips (CPU job, team image)
+oscar/submit.sh -n vlm-clips -g 0 -c 4 -m 8G -t 00:15:00 -- \
+  python VLM_Model/record_crafter_clips.py --policy ppo --num_clips 3
+# Smoke test on gpu-debug (~5 min): 2 clips, rulebook "smoke"
+REAI_BINDS=$vlm_binds oscar/submit.sh -n vlm-smoke -p gpu-debug -g 1 --gpu-type l40s \
+  -c 8 -m 64G -t 01:00:00 --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh
 # Full run: writes SCALAR/rulebooks/vlm_onevision.md in your checkout
-oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 -m 64G -t 02:00:00 \
-  --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh \
-  python VLM_Model/write_rulebook.py --clips VLM_Model/clips --name onevision
+REAI_BINDS=$vlm_binds oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 -m 64G \
+  -t 02:00:00 --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh \
+  python3 VLM_Model/write_rulebook.py --clips VLM_Model/clips --name onevision
 ```
 
 - `job.sbatch` binds `$REAI_HF_HOME` (default `/oscar/scratch/$USER/reai/hf`) and
@@ -235,6 +258,9 @@ oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 -m 64G -t 02:00:00 \
   `VLM_MAX_MODEL_LEN=16384` and fewer `--num_frames`. Avoid the Quadro RTX 6000
   (no bf16).
 - `vllm.log` and `pip-freeze.txt` are saved in the run directory.
+- `vlm_job.sh`, `vlm_download.sh` and the clients run in both the official image
+  and the `vlm` target: they use `python3`, check health with Python instead of
+  curl, and `read_clip` falls back to OpenCV when imageio isn't installed.
 
 ## Monitoring
 
@@ -294,10 +320,12 @@ target at `f6b1f32`) on 2026-11-12.
 | DreamerV3 resume in a second job | Not run yet: it reported "Did not find any checkpoint" on a fresh dir, so it does check at startup |
 
 **Not integrated yet:**
-1. **PyTorch on GPU.** The `gpu` image's PyTorch is the CPU build. The `vlm`
-   image has CUDA PyTorch (pinned by vLLM) but no JAX; it has not been run on
-   Oscar yet. Training the PyTorch world models on Oscar would use it or a
-   similar target.
+1. **PyTorch on GPU.** The `gpu` image's PyTorch is the CPU build. The official
+   vLLM image (CUDA 12.9 PyTorch, no JAX) runs the VLM on Oscar (2026-11-26, L40S:
+   `write_rulebook.py`, `skill_reward_proposer.py` and
+   `train_hierarchical_rl.py --mode propose_skills` end to end). The Dockerfile's
+   `vlm` target has not been run on Oscar. Training the PyTorch world models on
+   Oscar would use a similar image.
 2. **Resume across jobs.** DreamerV3 supports it (above) but it hasn't been
    exercised across two jobs yet.
 3. **S3 backup (S3 owner).** Back up the run directories. Credentials go in each
