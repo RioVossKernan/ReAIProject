@@ -38,7 +38,7 @@ import pathlib
 import numpy as np
 
 import crafter_states
-from clip_io import upscale, write_mp4
+from clip_io import upscale, write_batch_info, write_mp4
 
 ACTION_NAMES = list(crafter_states.constants.actions)
 
@@ -143,6 +143,8 @@ def main():
     policy = DreamerPolicy(args.checkpoint, passthrough, args.seed, out)
   else:
     policy = RandomPolicy(args.seed + 1)
+  write_batch_info(out, "record_state_clips", args, passthrough, seed=args.seed,
+                   policy=policy.name)
 
   coverage = {name: collections.Counter() for name in crafter_states.FACTORS}
   deaths = asleep = written = 0

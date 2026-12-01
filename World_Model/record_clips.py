@@ -39,7 +39,7 @@ import numpy as np  # noqa: E402
 import ruamel.yaml as yaml  # noqa: E402
 from dreamerv3 import main as dreamer_main  # noqa: E402
 
-from clip_io import write_mp4  # noqa: E402,F401  (re-exported for dream_clips.py)
+from clip_io import write_batch_info, write_mp4  # noqa: E402,F401  (re-exported)
 
 
 def resolve_checkpoint(path):
@@ -130,6 +130,9 @@ def main():
   cp.agent = agent
   cp.load(str(ckpt), keys=["agent"])
   print(f"Loaded agent from {ckpt}")
+  write_batch_info(out, "record_clips", args, passthrough, seed=args.seed,
+                   policy="dreamer",
+                   world_model_checkpoint=args.checkpoint_id or ckpt.name)
 
   manifest = open(out / "manifest.jsonl", "a")
   stats = {"clips": 0, "episodes": 0, "steps": 0}

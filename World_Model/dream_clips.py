@@ -108,6 +108,8 @@ def main():
   cp.agent = agent
   cp.load(str(ckpt), keys=["agent"])
   print(f"Loaded agent from {ckpt}")
+  rc.write_batch_info(out, "dream_clips", args, passthrough, seed=args.seed,
+                      policy="dreamer", world_model_checkpoint=ckpt.name)
 
   model = agent.model
   # jit compiles the constants inside the model code; eager calls would copy

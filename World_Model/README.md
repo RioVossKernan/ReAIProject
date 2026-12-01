@@ -147,6 +147,58 @@ truth for checking, never for the VLM. `coverage.json` counts every factor
 value. Use a different `--seed` per parallel job. Tests:
 `python -m pytest -q World_Model/tests`.
 
+### Storing clips: S3 + Neon (`clipstore/`)
+
+Every recorder writes `batch.json` (a batch ID plus args, seed, git commit, host
+and Slurm job) next to its clips. `clipstore ingest` uploads a finished folder
+to S3 and indexes it in Neon Postgres. It is safe to re-run: stored clips are
+skipped, so an interrupted ingest just continues.
+
+| Neon table | One row per | Holds |
+|---|---|---|
+| `clip_batches` | recording run | recorder, args, seed, policy, checkpoint, git commit, action names |
+| `clips` | clip | S3 keys of the MP4, sidecar and ground truth; size, sha256, fps, frames, actions, dream/real pairing, `split` |
+| `clip_states` | sampled-state clip | private ground truth: stage, vitals, scene, daytime, stations, creature, achievements |
+
+S3 layout (`clip_id` is a UUID, the same in Neon, S3 and the sidecar):
+```
+clips/v1/<source>/<batch_id>/<clip_id>.mp4 and .json   public: VLM input
+ground-truth/v1/<batch_id>/<clip_id>.json              private: never VLM input
+batches/v1/<batch_id>/batch.json, coverage.json
+```
+`split` (90/5/5 train/val/test) is fixed by the world a clip came from, so
+clips from one world, or a dream and its real twin, never straddle splits.
+
+Settings come from the environment or the repo's `.env`: `DATABASE_URL`,
+`S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`. The
+bucket's real region is detected automatically.
+
+```bash
+python -m World_Model.clipstore check        # database + S3 upload rights
+python -m World_Model.clipstore init-db      # create tables (safe to re-run)
+python -m World_Model.clipstore ingest state_clips/ [--delete-local]
+python -m World_Model.clipstore export --split train --out train.jsonl \
+    [--source sampled_state_rollout] [--where "s.stage = 'diamond'"] [--presign 86400]
+python -m World_Model.clipstore fetch train.jsonl --cache videos/
+```
+Each `export` line is VLM-ready: `clip_id`, `video` (s3:// or presigned https),
+`actions`, `action_names`, `fps`, `n_frames`, size, split and pairing.
+`--with-ground-truth` adds the private state for evaluation only.
+
+At scale on OSCAR: submit CPU jobs with distinct seeds, each recording into its
+run dir and ingesting at the end (credentials via `REAI_ENV_FILE`, see
+`oscar/README.md`):
+```bash
+for seed in $(seq 0 19); do
+  oscar/submit.sh -n clips-$seed -g 0 -c 2 -m 8G -t 04:00:00 -- bash -c "
+    python World_Model/record_state_clips.py --out=\$REAI_RUN_DIR/clips \
+        --clips=5000 --seed=$seed &&
+    python -m World_Model.clipstore ingest \$REAI_RUN_DIR/clips --delete-local"
+done
+```
+`requirements.txt` now includes `av`, `boto3` and `psycopg`; rebuild the team
+image (`oscar/build_image.sh`) before the first OSCAR run.
+
 ## Configuration Options
 
 The `configs/cpu_lite.yaml` provides these settings:
