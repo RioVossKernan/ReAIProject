@@ -18,7 +18,7 @@ for the commands.
 | Server | `http://localhost:8000/v1` (`$VLM_BASE_URL`) |
 | Frames per clip | 16, evenly spaced over the whole clip, sent as an image sequence |
 | Frame size | 256×256 (nearest-neighbour, keeps the pixel art sharp) |
-| Image | Dockerfile `vlm` target, deps in `../requirements-vlm.txt` (linux/amd64 + CUDA) |
+| Image | On Oscar: official `vllm/vllm-openai:v0.32.0-x86_64-cu129` (Oscar's driver supports CUDA ≤ 12.9; see `oscar/README.md`). Alternative, untested on Oscar: Dockerfile `vlm` target, deps in `../requirements-vlm.txt` |
 
 The original target, `lmms-lab/LLaVA-Video-7B-Qwen2`, is in LLaVA-NeXT's own
 format, which plain transformers and vLLM do not load. LLaVA-OneVision is the
@@ -46,10 +46,10 @@ not in the repo.
 ```bash
 # 1. Clips (laptop or Oscar; needs crafter + torch, e.g. the cpu image: make shell)
 python VLM_Model/record_crafter_clips.py --num_clips 20 --policy ppo   # -> VLM_Model/clips/
-# 2. Rulebook (Oscar GPU job; see oscar/README.md)
-oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 -m 64G -t 02:00:00 \
-  --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh \
-  python VLM_Model/write_rulebook.py --clips VLM_Model/clips --name onevision
+# 2. Rulebook (Oscar GPU job; image setup and $vlm_binds: see oscar/README.md)
+REAI_BINDS=$vlm_binds oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 -m 64G \
+  -t 02:00:00 --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh \
+  python3 VLM_Model/write_rulebook.py --clips VLM_Model/clips --name onevision
 # 3. SCALAR with it
 #    run.rulebook=rulebooks/vlm_onevision.md
 ```
@@ -68,8 +68,10 @@ python -m pytest -q VLM_Model/tests   # needs numpy, imageio[ffmpeg], pillow, op
 ## Pinning
 
 `requirements-vlm.txt` has lower bounds only, because vLLM pins torch and
-transformers itself. After the first image works on Oscar, freeze it and commit
-the lock file:
+transformers itself. On Oscar the build must be CUDA 12.x (driver limit), so an
+unpinned install of the newest vLLM may not run there. The run directory's
+`pip-freeze.txt` records what the official image contains. If you build the `vlm`
+target, freeze it once it works on Oscar and commit the lock file:
 
 ```bash
 docker run --rm --platform linux/amd64 reai-dev:oscar-<tag>-vlm pip freeze > requirements-vlm.lock.txt

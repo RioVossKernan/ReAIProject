@@ -164,3 +164,12 @@ def test_proposer_uses_client_and_refuses_without_vlm(server, clip):
 
 def test_defaults_point_at_onevision():
     assert vlm_client.DEFAULT_MODEL == "llava-hf/llava-onevision-qwen2-7b-ov-hf"
+
+
+def test_read_clip_falls_back_to_opencv(clip, monkeypatch):
+    pytest.importorskip("cv2")
+    monkeypatch.setitem(sys.modules, "imageio", None)  # import imageio -> ImportError
+    frames = read_clip(clip, 6)
+    assert frames.shape == (6, 64, 64, 3) and frames.dtype == np.uint8
+    means = frames.reshape(6, -1).mean(1)
+    assert means[0] < 10 and means[-1] > 200 and np.all(np.diff(means) > 0)

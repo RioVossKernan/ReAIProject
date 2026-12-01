@@ -2,6 +2,9 @@
 # top of requirements.txt. Used by VLM_Model/ (vlm_client.py, write_rulebook.py).
 # Linux x86_64 + CUDA only: vllm pulls its own CUDA PyTorch and a compatible
 # transformers, so torch/transformers are deliberately not listed here.
+# Oscar's GPU driver supports CUDA 12.9 at most: the vllm build must be CUDA 12.x
+# (vLLM 0.33's default build is CUDA 13 and fails there). Tested on Oscar: the
+# official image vllm/vllm-openai:v0.32.0-x86_64-cu129 (see oscar/README.md).
 # After a successful build, freeze the image into requirements-vlm.lock.txt
 # (see VLM_Model/README.md) and pin from that.
 vllm>=0.8.5
