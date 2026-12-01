@@ -32,13 +32,14 @@ sys.path.insert(0, str(DREAMERV3_PATH))
 sys.path.insert(0, str(DREAMERV3_PATH / "dreamerv3"))
 os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 
-import av  # noqa: E402
 import crafter  # noqa: E402
 import elements  # noqa: E402
 import embodied  # noqa: E402
 import numpy as np  # noqa: E402
 import ruamel.yaml as yaml  # noqa: E402
 from dreamerv3 import main as dreamer_main  # noqa: E402
+
+from clip_io import write_mp4  # noqa: E402,F401  (re-exported for dream_clips.py)
 
 
 def resolve_checkpoint(path):
@@ -92,21 +93,6 @@ def build_config(passthrough, seed, logdir, run_dir):
       config = config.update(configs[name])
     config = elements.Flags(config).parse(other_flags)
   return config.update(logdir=str(logdir), seed=seed)
-
-
-def write_mp4(path, frames, fps):
-  """Encode a list of HxWx3 uint8 RGB frames as H.264 (yuv420p)."""
-  container = av.open(str(path), mode="w")
-  stream = container.add_stream("libx264", rate=fps)
-  stream.width = frames[0].shape[1]
-  stream.height = frames[0].shape[0]
-  stream.pix_fmt = "yuv420p"
-  for frame in frames:
-    for packet in stream.encode(av.VideoFrame.from_ndarray(frame, format="rgb24")):
-      container.mux(packet)
-  for packet in stream.encode():
-    container.mux(packet)
-  container.close()
 
 
 def main():

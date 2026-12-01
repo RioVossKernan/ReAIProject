@@ -121,6 +121,32 @@ cd crafter-main
 python -m crafter.run_gui
 ```
 
+## Recording Clips for the VLM
+
+| Script | Clips start | Frames |
+|---|---|---|
+| `record_clips.py` | where a DreamerV3 policy takes the game, from each episode's start | real |
+| `record_state_clips.py` | in a uniformly sampled game state (below) | real |
+| `dream_clips.py` | at real states, then imagined by the world model | dreamed |
+
+`record_state_clips.py` covers the whole game evenly instead of only what a
+policy reaches. Each clip starts in a state drawn by `crafter_states.py`,
+uniform over progress stage (bare hands to diamonds), vitals, time of day,
+terrain in view (forest, lake, cave, visible iron/diamond/lava, ...), nearby
+table/furnace and creature. The state is built by editing Crafter at a real
+matching spot in a generated world, so terrain is never painted. A random
+policy (or `--policy=dreamer`) then plays for 2 seconds.
+
+```bash
+python World_Model/record_state_clips.py --out=state_clips --clips=2000 --seed=0
+```
+
+`clips/` holds the public MP4s and action sidecars. `private/` holds each
+clip's sampled state and per-frame inventory, position and achievements: ground
+truth for checking, never for the VLM. `coverage.json` counts every factor
+value. Use a different `--seed` per parallel job. Tests:
+`python -m pytest -q World_Model/tests`.
+
 ## Configuration Options
 
 The `configs/cpu_lite.yaml` provides these settings:
