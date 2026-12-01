@@ -14,12 +14,21 @@ env:
   max_timesteps: 10000
 
 llm:
+  # Chosen model: Qwen/Qwen3-14B-AWQ (see docs/llm_selection.md). The sampling values
+  # below are the model card's thinking-mode recommendations; change them with the model.
   base_url: http://localhost:8000/v1   # vLLM OpenAI-compatible server
   api_key_env: LLM_API_KEY             # env var with the key (vLLM accepts any string)
-  model: REPLACE_WITH_SERVED_MODEL     # e.g. the --served-model-name given to vLLM
-  temperature: 0.0
-  max_tokens: 8192
-  timeout_s: 600
+  model: scalar-llm                    # name vLLM serves the model under (slurm/serve_llm.sh)
+  temperature: 0.6
+  sampling:                  # passed to vLLM; non-OpenAI keys (top_k, min_p) go in extra_body
+    top_p: 0.95
+    top_k: 20
+    min_p: 0.0
+    presence_penalty: 1.5    # model card: strongly recommended for quantized models
+  seed: 0                    # per-request seed: sampled answers are reproducible
+  max_tokens: 16384          # thinking mode reasons before answering
+  max_model_len: 32768       # must match vLLM --max-model-len; max_tokens is capped to fit
+  timeout_s: 900
   max_retries: 3             # retries with the validation error fed back
   cache: true
 
@@ -58,6 +67,17 @@ training:
   skill_timeout: 1000        # steps a single skill may run before the attempt is abandoned
   log_every_updates: 10
   ckpt_every_updates: 50
+
+survival:
+  enabled: true
+  keys: [drink, food, energy]  # intrinsics to protect; providers come from the library's intrinsic gains
+  low: 3                     # interrupt the running skill when the level is <= low
+  refill_to: 8               # ... and run the survival skill until it is back to refill_to
+  timeout: 300               # max steps per interrupt
+  cooldown: 50               # steps after an interrupt before the next may start
+  train_first: true          # train survival skills (with that intrinsic lowered at reset) before the plan
+  propose_missing: true      # ask the LLM for a skill restoring an intrinsic no skill restores
+  frames_per_skill: 1.0e7
 
 frontier:
   enabled: true

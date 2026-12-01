@@ -171,6 +171,8 @@ class PPOStage:
             "target_frame_frac": infos.on_target.mean(),
             "target_reward": (infos.reward * infos.on_target).sum() / jnp.maximum(infos.on_target.sum(), 1),
             "mean_pos": infos.pos.mean(),
+            "interrupts": infos.interrupt.sum(), "surv_done": infos.surv_done.sum(),
+            "surv_frame_frac": infos.surv.mean(),
         }
         rs = rs.replace(params=params, opt_state=opt_state, rng=rng, frames=rs.frames + B)
         return rs, metrics

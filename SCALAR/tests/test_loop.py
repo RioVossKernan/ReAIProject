@@ -1,0 +1,208 @@
+import json
+
+import pytest
+
+from scalar.config import load_config
+from scalar.llm.client import FakeLLM
+from scalar.loop import EXIT_CACHE_MISS, EXIT_DONE, EXIT_STOPPED, Run
+from scalar.skills.oracle import oracle_library
+from tests.helpers import oracle_responder
+
+TINY = [
+    "ppo.num_envs=64", "ppo.num_steps=64", "ppo.num_minibatches=4",
+    "training.frames_per_skill=800000", "training.goal_extra_frames=0",
+    "training.grad_threshold=0.5", "training.goal_threshold=0.5",
+    "training.min_attempts=200", "training.success_window=1000",
+    "training.log_every_updates=50", "training.ckpt_every_updates=10",
+    "analysis.collect_envs=32", "analysis.collect_steps=300",
+    "survival.enabled=false",  # survival has its own tests below
+]
+
+
+def _events(run):
+    return [json.loads(l) for l in (run.dir / "logs" / "events.jsonl").read_text().splitlines()]
+
+
+def test_staged_mode_exits_on_cache_miss(tmp_path):
+    cfg = load_config(None, [f"run.dir={tmp_path}", "run.stop_on_llm_cache_miss=true"])
+    run = Run(cfg)
+    assert run.run() == EXIT_CACHE_MISS
+    assert run.state["stage"] == "extract"
+    assert json.loads((tmp_path / "state.json").read_text())["stage"] == "extract"
+
+
+def test_plan_gap_triggers_proposal(tmp_path):
+    """Library without a coal provider: the loop proposes collect_coal, generates its code, and plans."""
+    lib = oracle_library()
+    lib.remove("collect_coal")
+    lib.save(tmp_path / "lib_src", bump=False)
+    cfg = load_config(None, [f"run.dir={tmp_path / 'run'}", f"run.library={tmp_path / 'lib_src' / 'latest.json'}"])
+    llm = FakeLLM(oracle_responder())
+    run = Run(cfg, llm=llm)
+    # extract(load) -> rewards (none pending) -> plan (gap) -> rewards (new skill) -> plan -> train
+    for _ in range(5):
+        run.step()
+    assert "collect_coal" in run.lib and run.lib["collect_coal"].origin == "proposal"
+    assert run.state["stage"] == "train"
+    ev = [e["event"] for e in _events(run)]
+    assert "plan_error" in ev and "proposal" in ev
+    assert any(t.startswith("propose:coal") for t, _ in llm.calls)
+
+
+@pytest.mark.slow
+def test_walking_skeleton_rulebook_to_trained_agent_with_resume(tmp_path):
+    """M3 with a scripted (oracle) LLM: rulebook -> skills -> code -> plan -> train ->
+    trajectory analysis -> goal graduated. Interrupted mid-way and resumed from disk."""
+    overrides = TINY + [f"run.dir={tmp_path}", "run.goal_key=wood_pickaxe"]
+    cfg = load_config(None, overrides)
+    run = Run(cfg, llm=FakeLLM(oracle_responder()))
+    # extract, prereqs, rewards, plan, train(collect_wood -> first success), analyze
+    assert run.run(max_iterations=6) == EXIT_STOPPED
+
+    # resume in a fresh process-like object from disk only
+    run2 = Run(load_config(None, overrides), llm=FakeLLM(oracle_responder()))
+    assert run2.state["iterations"] == 6
+    code = run2.run()
+    assert code == EXIT_DONE, run2.state
+    st = run2.state["skills"]
+    for name in ("collect_wood", "place_table", "make_wood_pickaxe"):
+        assert st[name]["status"] == "graduated", (name, st[name])
+    ev = [e["event"] for e in _events(run2)]
+    assert ev.count("spec_confirmed") >= 2  # trajectory analysis ran and confirmed the oracle specs
+    assert "done" in ev
+    assert (tmp_path / "ckpt" / "params.msgpack").exists()
+
+    # evaluation from disk: full chain from fresh worlds, no frontier restores
+    from scalar.eval import evaluate, load_run
+    cfg_r, lib_r, params_r, surv_r = load_run(tmp_path)
+    res = evaluate(cfg_r, lib_r, params_r, episodes=64, max_steps=3000, survival=surv_r)
+    assert res["goal_success"] > 0.2, res
+    assert res["achievements"]["make_wood_pickaxe"] > 20.0
+    done = list(res["completed"].values())
+    assert done[0] > 0.5 and done == sorted(done, reverse=True)
+
+
+@pytest.mark.slow
+def test_staged_mode_handoff(tmp_path):
+    """RL job (no LLM) trains until trajectory analysis needs the LLM, saves the
+    summaries and exits 3; the LLM job reuses them (no GPU work) and exits 5 before training."""
+    from scalar.loop import EXIT_STAGE_REACHED
+    overrides = TINY + [f"run.dir={tmp_path}", "run.goal_key=wood_pickaxe", "run.library=oracle"]
+    # oracle skills are pre-verified; un-verify collect_wood so analysis runs
+    rl = Run(load_config(None, overrides + ["run.stop_on_llm_cache_miss=true"]))
+    rl.step(); rl.step()  # extract(load) -> rewards
+    rl.lib["collect_wood"].verified = False
+    rl.save_library("test: unverify")
+    assert rl.run() == EXIT_CACHE_MISS
+    assert rl.state["stage"] == "analyze_success"
+    summaries = list((tmp_path / "analysis").glob("success_collect_wood_*.txt"))
+    assert summaries and "Execution 1 (success" in summaries[0].read_text()
+
+    llm = FakeLLM(oracle_responder())
+    job = Run(load_config(None, overrides), llm=llm)
+    job._collect = lambda name: (_ for _ in ()).throw(AssertionError("LLM job must not collect"))
+    assert job.run(stop_before="train") == EXIT_STAGE_REACHED
+    assert any(t.startswith("traj_success:collect_wood") for t, _ in llm.calls)
+    assert job.lib["collect_wood"].verified
+
+
+# ---------------------------------------------------------------- survival
+def _oracle_run(tmp_path, extra=(), lib=None, llm=None):
+    if lib is not None:
+        lib.save(tmp_path / "lib_src", bump=False)
+        src = str(tmp_path / "lib_src" / "latest.json")
+    else:
+        src = "oracle"
+    cfg = load_config(None, [f"run.dir={tmp_path / 'run'}", f"run.library={src}", *extra])
+    return Run(cfg, llm=llm or FakeLLM(oracle_responder()))
+
+
+def test_survival_skills_trained_first(tmp_path):
+    run = _oracle_run(tmp_path)
+    for _ in range(3):  # extract(load) -> rewards -> plan
+        run.step()
+    assert run.state["stage"] == "train"
+    assert run.state["current"] == "collect_drink" and run.state["train_survival_key"] == "drink"
+    assert run.survival_providers() == {"drink": "collect_drink", "food": "eat_cow", "energy": "sleep"}
+    assert run.survival_ready() == {}
+
+
+def test_missing_survival_skill_is_proposed(tmp_path):
+    lib = oracle_library()
+    lib.remove("sleep")
+    llm = FakeLLM(oracle_responder())
+    run = _oracle_run(tmp_path, lib=lib, llm=llm)
+    for _ in range(5):  # extract -> rewards -> plan (propose energy skill) -> rewards -> plan
+        run.step()
+    assert "sleep" in run.lib and run.lib["sleep"].origin == "proposal"
+    assert any(t.startswith("propose:energy") for t, _ in llm.calls)
+    assert run.state["stage"] == "train" and run.state["current"] == "collect_drink"
+    assert any(e.get("for") == "survival:energy" for e in _events(run))
+
+
+def test_unlearnable_survival_skill_is_abandoned_not_stuck(tmp_path):
+    run = _oracle_run(tmp_path, extra=["ppo.num_envs=16", "ppo.num_steps=16", "ppo.num_minibatches=2",
+                                       "survival.frames_per_skill=256", "training.grad_threshold=1.01",
+                                       "analysis.enabled=false"])
+    for _ in range(4):  # extract -> rewards -> plan -> train(collect_drink, budget spent)
+        run.step()
+    assert run.skill_state("collect_drink")["status"] == "abandoned"
+    assert run.state["stage"] == "plan" and run.state["train_survival_key"] is None
+    run.step()  # plan -> next survival skill
+    assert run.state["current"] == "eat_cow" and "drink" not in run.survival_providers()
+
+
+@pytest.mark.slow
+def test_survival_drink_learns_and_interrupts_prevent_thirst(tmp_path):
+    """The drink skill learns in its survival stage (drink lowered at reset). Then, with
+    it as an interrupt during an unrelated long-running skill, drink no longer hits 0."""
+    import jax
+    import jax.numpy as jnp
+    import numpy as np
+    from scalar.planner.planner import Plan, PlanStep
+    from scalar.rl import networks
+    from scalar.rl.executor import NUM_ACTIONS
+    from scalar.rl.trainer import build_stage, train_stage
+
+    cfg = load_config(None, ["ppo.num_envs=64", "ppo.num_steps=64", "ppo.num_minibatches=4",
+                             "training.skill_timeout=5000", "frontier.enabled=false"])
+    lib = oracle_library()
+    stage = build_stage(cfg, lib, Plan([PlanStep("collect_drink", 1)], goal_key="drink"), 1_500_000,
+                        train_survival_key="drink")
+    params = networks.init_params(jax.random.PRNGKey(0), stage.executor.obs_dim, NUM_ACTIONS, cfg.skills.max_skills,
+                                  cfg.ppo.trunk_width, cfg.ppo.head_width, cfg.ppo.head_layers)
+    rs = stage.init_runner(jax.random.PRNGKey(1), params)
+    rs, res = train_stage(stage, rs, budget_frames=1_500_000, threshold=0.6, min_attempts=200, window=1000,
+                          stop_on_first_success=False)
+    assert res.status == "graduated", res.success_rate
+
+    def thirst_fraction(survival):
+        # collect_diamond never finishes for an untrained head: the agent just wanders for a long time
+        import dataclasses
+        st = build_stage(cfg, lib, Plan([PlanStep("collect_diamond", 1)], goal_key="diamond"), 1, survival=survival)
+        ex = dataclasses.replace(st.executor, reset_low_key=2, reset_low_max=3)  # start thirsty
+
+        @jax.jit
+        def run(params, key):
+            carry, obs = ex.init(key, 64)
+
+            def body(c, k):
+                carry, obs = c
+                ka, ke = jax.random.split(k)
+                logits, _ = networks.apply(params, obs, ex.slot_of(carry), st.slot_ids)
+                a = jax.random.categorical(ka, logits)
+                carry, obs, info = ex.step(carry, a, ke)
+                return (carry, obs), (carry.z.drink == 0, info.interrupt)
+
+            _, (dry, ints) = jax.lax.scan(body, (carry, obs), jax.random.split(key, 200))
+            return dry.mean(), ints.sum()
+
+        dry, ints = run(rs.params, jax.random.PRNGKey(5))
+        return float(dry), int(ints)
+
+    dry_off, _ = thirst_fraction(None)
+    dry_on, n_int = thirst_fraction({"drink": "collect_drink"})
+    assert n_int > 0
+    print("fraction of steps with drink == 0: without interrupts", dry_off, "with", dry_on)
+    assert dry_off > 0.2, dry_off            # without interrupts the agent runs dry
+    assert dry_on < dry_off / 3, (dry_on, dry_off)

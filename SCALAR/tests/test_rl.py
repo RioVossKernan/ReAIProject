@@ -60,6 +60,54 @@ def test_executor_success_resets_fresh_without_frontier():
     assert np.all(np.asarray(carry.state.timestep) == 0)
 
 
+def _wood_unchanged(prev, curr, start, n):
+    return jnp.float32(0.0)
+
+
+def test_survival_interrupt_pause_timeout_cooldown_resume():
+    """Drink starts low (<= surv_low). The plan skill is interrupted by the drink
+    skill, which never finishes here -> times out -> cooldown -> plan skill resumes
+    with its start state and step counter intact -> interrupted again after cooldown."""
+    ex = Executor(step_slot=[0], step_n=[1], reward_fns=[_zero, _one], done_fns=[_never, _never],
+                  skill_timeout=1000, reset_ratio=1,
+                  surv_slots=[1], surv_keys=[2], surv_n_tables=[list(range(10))],
+                  surv_low=3, surv_refill_to=8, surv_timeout=3, surv_cooldown=4,
+                  reset_low_key=2, reset_low_max=2)  # drink starts at 1 or 2
+    carry, _ = ex.init(jax.random.PRNGKey(0), 2)
+    step = jax.jit(ex.step)
+    acts = jnp.zeros((2,), jnp.int32)
+    start_pos = np.asarray(carry.z_start.inventory.wood).copy()
+    trace = []
+    for i in range(12):
+        slot_before = np.asarray(ex.slot_of(carry))
+        carry, _, info = step(carry, acts, jax.random.PRNGKey(10 + i))
+        trace.append((int(slot_before[0]), bool(info.surv[0]), bool(info.interrupt[0]), bool(info.seg_done[0])))
+    slots = [t[0] for t in trace]
+    # step 0: plan skill acts, interrupt starts (plan segment cut); steps 1-3: drink skill (timeout at 3)
+    assert slots[:4] == [0, 1, 1, 1], trace
+    assert trace[0][2] and trace[0][3]
+    # cooldown: 4 blocked checks, so the plan skill acts 5 steps and is interrupted on the 5th
+    assert slots[4:9] == [0, 0, 0, 0, 0] and trace[8][2] and not any(t[2] for t in trace[4:8]), trace
+    assert slots[9] == 1
+    # plan skill step counter only counts its own steps (1 + 5), and its start state is kept
+    assert int(carry.skill_t[0]) == 6
+    assert np.array_equal(np.asarray(carry.z_start.inventory.wood), start_pos)
+    # n for the interrupt = deficit to refill_to (table is identity)
+    drink = int(np.asarray(carry.surv_start.drink)[0])
+    assert int(carry.surv_n[0]) == 8 - drink
+
+
+def test_survival_training_stage_dynamic_n():
+    ex = Executor(step_slot=[0], step_n=[1], reward_fns=[_zero], done_fns=[_never], reset_ratio=1,
+                  step_refill_key=[1], step_n_tables=[[1, 1, 1, 1, 1, 1, 1, 2, 2, 2]],  # food: 6 per n
+                  reset_low_key=1, reset_low_max=3)
+    carry, _ = ex.init(jax.random.PRNGKey(3), 8)
+    food = np.asarray(carry.z.food)
+    assert food.min() >= 1 and food.max() <= 3
+    expected = np.array([[1, 1, 1, 1, 1, 1, 1, 2, 2, 2][8 - f] for f in food])
+    assert np.array_equal(np.asarray(carry.cur_n), expected)
+
+
 def test_network_slots_and_head_reset():
     params = networks.init_params(jax.random.PRNGKey(0), 10, NUM_ACTIONS, max_skills=5, trunk_width=16, head_width=8)
     obs = jax.random.normal(jax.random.PRNGKey(1), (6, 10))

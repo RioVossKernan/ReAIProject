@@ -1,2 +1,4 @@
-# Separate environment for serving the open-weight LLM on OSCAR (conflicts with jax CUDA deps)
+# The LLM server is NOT installed with pip: on OSCAR it runs from vLLM's official
+# container (docker://vllm/vllm-openai), pulled by SCALAR/slurm/setup_oscar.sh.
+# This file is kept for running vLLM on a non-container machine:
 vllm

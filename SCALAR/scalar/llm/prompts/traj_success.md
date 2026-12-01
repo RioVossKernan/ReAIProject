@@ -14,7 +14,8 @@ A skill specification is a hypothesis. We trained a policy on it, and it now suc
 
 # Instructions
 - `requirements`: the smallest amounts that were sufficient at the skill's start across these executions. If the agent always collected a material DURING the skill before succeeding, that material was needed. If the agent started with more than needed and some was left unused, lower the requirement.
-- `consumption`: what actually decreased because of the skill (compare start and end, and ignore what was collected during the skill).
+- `consumption`: what decreased ON THE STEP that produced the skill's gain (the event line where the primary gain increases). Resources spent on OTHER actions during the execution (e.g. placing a table or making another tool) belong to other skills and are NOT this skill's consumption.
+- If the agent repeatedly performs another skill's action during the execution before succeeding (e.g. places a table, then crafts), that is a sign a nearby/placed requirement was not met at the start. Keep that requirement (e.g. crafting_table), and do not inflate material quantities to pay for it.
 - `gain`: what actually increased.
 - Tools (pickaxes, swords) are DURABLE. Keep tool requirements that the skill needs, and never consume tools.
 - Keep the skill's purpose and primary gain. Only fix quantities, missing or unnecessary requirements, and consumption.

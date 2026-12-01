@@ -27,6 +27,16 @@ class LLMError(Exception):
     pass
 
 
+# Parameters the OpenAI chat API accepts directly; anything else in llm.sampling
+# (e.g. top_k, min_p for vLLM) goes in extra_body.
+_STANDARD_PARAMS = {"top_p", "presence_penalty", "frequency_penalty", "seed", "stop"}
+
+
+def estimate_tokens(messages: Messages) -> int:
+    """Conservative token estimate (~3 chars/token plus per-message overhead)."""
+    return sum(len(m.get("content") or "") for m in messages) // 3 + 8 * len(messages)
+
+
 def _key(model: str, messages: Messages, params: dict) -> str:
     blob = json.dumps({"model": model, "messages": messages, "params": params}, sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()
@@ -42,8 +52,27 @@ class LLMClient:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.stop_on_cache_miss = stop_on_cache_miss
         self.log = log
-        self.usage = {"calls": 0, "cached": 0, "prompt_tokens": 0, "completion_tokens": 0}
+        self.usage = {"calls": 0, "cached": 0, "prompt_tokens": 0, "completion_tokens": 0, "truncated": 0}
+        self.last_finish_reason = None
         self._client = None
+
+    def request_params(self, messages: Messages) -> dict:
+        """Sampling parameters for one request. max_tokens is capped so prompt + answer
+        fit in llm.max_model_len (vLLM rejects requests that don't)."""
+        max_tokens = int(self.cfg.max_tokens)
+        max_len = self.cfg.get("max_model_len")
+        if max_len:
+            room = int(max_len) - estimate_tokens(messages) - 256
+            max_tokens = max(512, min(max_tokens, room))
+        params = {"temperature": float(self.cfg.temperature), "max_tokens": max_tokens}
+        extra = {}
+        for k, v in dict(self.cfg.get("sampling") or {}).items():
+            (params if k in _STANDARD_PARAMS else extra).__setitem__(k, v)
+        if self.cfg.get("seed") is not None:
+            params["seed"] = int(self.cfg.seed)
+        if extra:
+            params["extra_body"] = extra
+        return params
 
     def _openai(self):
         if self._client is None:
@@ -54,12 +83,14 @@ class LLMClient:
         return self._client
 
     def chat(self, messages: Messages, tag: str = "") -> str:
-        params = {"temperature": float(self.cfg.temperature), "max_tokens": int(self.cfg.max_tokens)}
+        params = self.request_params(messages)
         key = _key(self.model, messages, params)
         path = self.cache_dir / f"{key}.json" if self.cache_dir else None
         if path and self.cfg.get("cache", True) and path.exists():
             self.usage["cached"] += 1
-            return json.loads(path.read_text())["response"]
+            rec = json.loads(path.read_text())
+            self.last_finish_reason = rec.get("finish_reason")
+            return rec["response"]
         if self.stop_on_cache_miss:
             raise LLMCacheMiss(tag)
         t0 = time.time()
@@ -74,18 +105,22 @@ class LLMClient:
         else:
             raise LLMError(f"LLM call failed after retries: {last}")
         text = resp.choices[0].message.content or ""
+        self.last_finish_reason = getattr(resp.choices[0], "finish_reason", None)
+        if self.last_finish_reason == "length":
+            self.usage["truncated"] += 1
         u = getattr(resp, "usage", None)
         pt, ct = (u.prompt_tokens, u.completion_tokens) if u else (0, 0)
         self.usage["calls"] += 1
         self.usage["prompt_tokens"] += pt
         self.usage["completion_tokens"] += ct
-        rec = {"tag": tag, "model": self.model, "messages": messages, "response": text,
+        rec = {"tag": tag, "model": self.model, "messages": messages, "params": params, "response": text,
+               "finish_reason": self.last_finish_reason,
                "prompt_tokens": pt, "completion_tokens": ct, "seconds": round(time.time() - t0, 1)}
         if path:
             path.write_text(json.dumps(rec, indent=1))
         if self.log:
             self.log({"event": "llm_call", "tag": tag, "prompt_tokens": pt, "completion_tokens": ct,
-                      "seconds": rec["seconds"]})
+                      "finish_reason": self.last_finish_reason, "seconds": rec["seconds"]})
         return text
 
 
@@ -95,7 +130,8 @@ class FakeLLM:
     def __init__(self, responder: Callable[[str, Messages], str]):
         self.responder = responder
         self.calls: list[tuple[str, Messages]] = []
-        self.usage = {"calls": 0, "cached": 0, "prompt_tokens": 0, "completion_tokens": 0}
+        self.usage = {"calls": 0, "cached": 0, "prompt_tokens": 0, "completion_tokens": 0, "truncated": 0}
+        self.last_finish_reason = None
 
     def chat(self, messages: Messages, tag: str = "") -> str:
         self.calls.append((tag, messages))
@@ -104,7 +140,7 @@ class FakeLLM:
 
 
 # ---------------------------------------------------------------- parsing
-_THINK = re.compile(r"<think>.*?</think>", re.S)
+_THINK = re.compile(r"<think>.*?(?:</think>|\Z)", re.S)  # also an unclosed (truncated) block
 
 
 def extract_json(text: str):
@@ -163,9 +199,13 @@ def ask_json(llm, system: str, user: str, *, tag: str, validate: Callable[[objec
             obj, errors = None, [str(e)]
         if not errors:
             return obj, []
+        feedback = "Your answer has these problems:\n- " + "\n- ".join(errors)
+        if getattr(llm, "last_finish_reason", None) == "length":
+            feedback = ("Your answer was cut off because it reached the length limit before the JSON was "
+                        "complete. Think more briefly and keep the answer short.\n") + feedback
         messages = messages + [
-            {"role": "assistant", "content": text},
-            {"role": "user", "content": "Your answer has these problems:\n- " + "\n- ".join(errors)
-             + "\nReturn the complete corrected JSON only."},
+            # drop the reasoning from the history: it is long and not needed to fix the answer
+            {"role": "assistant", "content": _THINK.sub("", text).strip() or "(no answer)"},
+            {"role": "user", "content": feedback + "\nReturn the complete corrected JSON only."},
         ]
     return obj, errors
