@@ -42,8 +42,15 @@ printf 'raise ImportError("torchcodec disabled by SCALAR (CUDA-13 build in a CUD
   > "$SCALAR_VLLM_SHIM/torchcodec/__init__.py"
 apptainer exec --cleanenv --bind "$SCALAR_VLLM_SHIM" --env PYTHONPATH="$SCALAR_VLLM_SHIM" "$SCALAR_VLLM_SIF" \
   python3 -c "import vllm; print('vllm', vllm.__version__)" | tee "$REAI_IMAGE_DIR/vllm-version.txt"
+# Import the server module (where the torchcodec crash happened). This works on a CPU node;
+# `vllm serve --help` does not (it stops with "Failed to infer device type" without a GPU).
 apptainer exec --cleanenv --bind "$SCALAR_VLLM_SHIM" --env PYTHONPATH="$SCALAR_VLLM_SHIM" "$SCALAR_VLLM_SIF" \
-  vllm serve --help > /dev/null && echo "vllm serve CLI OK"   # the step torchcodec used to crash
+  python3 -c "
+import importlib.util as u
+assert 'vllm-shim' in (u.find_spec('torchcodec').origin or ''), 'torchcodec stub is not first on the path'
+import vllm.entrypoints.openai.api_server
+print('vllm server imports OK')" \
+  || echo "WARNING: vllm server import check failed (see above); the GPU job's vllm log will show the real error"
 
 # 3. model weights (skip with --no-model, or if SCALAR_LLM_MODEL is a local folder)
 if [[ -n $model && ! -e $model ]]; then
