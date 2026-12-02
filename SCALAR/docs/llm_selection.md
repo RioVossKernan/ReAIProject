@@ -38,6 +38,10 @@ The client strips `<think>…</think>` reasoning (including an unclosed block wh
 
 **GPU:** request Ampere cards (`--gpu-type` with the RTX A5000 / RTX 3090 names from `sinfo -p gpu -o %G`), where vLLM's 4-bit kernels are best supported. Avoid the Turing Quadro RTX 6000.
 
+## vLLM version (2026-12-02)
+The first rerun crashed on node `gpu2608` with `The NVIDIA driver on your system is too old (found version 12090)`. OSCAR's GPU nodes have **different driver versions**: some only support CUDA 12.9, while `vllm/vllm-openai:latest` (v0.34.0) is built for CUDA 13. We therefore pin **`vllm/vllm-openai:v0.32.0-cu129`**, the last vLLM release built for CUDA 12.9, which runs on every node (`SCALAR_VLLM_TAG` in `slurm/common.sh`).
+That image ships a torchcodec built for CUDA 13, which crashes `vllm serve` at import even for text models (vLLM issues #60406, #63121). `setup_oscar.sh` writes a stub `torchcodec` package to `~/reai/vllm-shim`, and `serve_llm.sh` puts it first on the server's `PYTHONPATH`. vLLM then disables audio input, which SCALAR doesn't use. If you upgrade vLLM later, check whether the stub is still needed.
+
 ## Still to do on OSCAR
 1. `SCALAR/slurm/setup_oscar.sh` downloads this model by default (~10 GB) into `$SCALAR_HF_HOME`.
 2. `SCALAR/slurm/submit.sh llmbench -n bench-qwen3-14b-awq --gpu-type <ampere-type>`
