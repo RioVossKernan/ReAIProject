@@ -206,3 +206,28 @@ def test_survival_drink_learns_and_interrupts_prevent_thirst(tmp_path):
     print("fraction of steps with drink == 0: without interrupts", dry_off, "with", dry_on)
     assert dry_off > 0.2, dry_off            # without interrupts the agent runs dry
     assert dry_on < dry_off / 3, (dry_on, dry_off)
+
+
+def test_proposal_retry_includes_previous_errors(tmp_path):
+    """OSCAR run 1: identical retries were answered from the cache with the same bad
+    proposal. A retry must carry the earlier rejection reasons (so it is a new request)."""
+    lib = oracle_library()
+    lib.remove("collect_coal")
+    bad = json.dumps({"skill_name": "collect_coal", "description": "", "gain": {"coal": {"type": "inventory", "expression": "lambda n: n"}},
+                      "requirements": {"M.ZOMBIE": "lambda n: 1"}, "consumption": {}, "ephemeral": False})
+    calls = []
+
+    def responder(tag, msgs):
+        calls.append((tag, msgs))
+        if tag.startswith("propose:"):
+            return bad
+        return oracle_responder()(tag, msgs)
+
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "llm.max_retries=0"], lib=lib, llm=FakeLLM(responder))
+    run.step(); run.step()          # extract(load) -> rewards -> plan
+    run.step()                      # plan: gap -> proposal 1 fails
+    run.step()                      # plan: gap -> proposal 2 (with errors)
+    props = [m for t, m in calls if t.startswith("propose:coal")]
+    assert len(props) == 2
+    assert "rejected because" not in props[0][1]["content"]
+    assert "rejected because" in props[1][1]["content"] and "'zombie'" in props[1][1]["content"]

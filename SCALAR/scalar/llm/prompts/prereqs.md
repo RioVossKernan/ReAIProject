@@ -24,6 +24,7 @@ Step 2, requirements vs consumption:
   - Prefer requirement keys that existing skills provide: {{GAIN_KEYS}}. Any other key must be a valid interface name (inventory field, placed block, achievement).
   - Values are lambdas of n, e.g. "lambda n: 2*n". If the rulebook gives no exact quantity, give your best estimate. Inventory counts never exceed 9.
 Step 3, `ephemeral`: true if the skill's effect is a block placed in the world rather than an inventory item.
+- KEY FORMAT: every key in requirements / consumption / gain is a plain lowercase name such as "wood", "crafting_table" or "place_table". Never write code here (not A.PLACE_TABLE, not z.inventory.wood).
 
 # Output
 Return ONLY valid JSON:

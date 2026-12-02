@@ -27,14 +27,14 @@ No official SCALAR code is released, so everything below is reconstructed from t
 - [x] `configs/default.yaml` + `scalar/config.py` (YAML with `key=value` overrides)
 - [x] Stand-in rulebook `rulebooks/crafter_paper.md` (no recipe quantities)
 - [~] OSCAR scripts in `slurm/`: setup (venv + vLLM container + weights), `submit.sh` with modes `run`/`rl`/`llm`/`bench`/`llmbench`/`eval`, walltime checkpoint + self-resubmission, staged chaining. Syntax-checked and dry-run locally only.
-- [ ] First OSCAR run: `setup_oscar.sh`, GPU check
+- [x] First OSCAR run: `setup_oscar.sh` (venv, vLLM image, Qwen3-14B-AWQ weights) and GPU check (`bench`) succeeded on 2026-12-01
 
 **Phase 1: Environment, abstract state, throughput**
 - [x] `AbstractState` from Craftax `EnvState` (`scalar/env/abstract_state.py`), tested against raw state and brute force
 - [x] `interface_spec.md` given to the LLM (a test keeps it in sync with the code)
 - [x] Frontier save/restore primitive (bit-exact test)
 - [x] Throughput benchmark tool (`scalar/tools/benchmark_throughput.py`; CPU: ~1.1k fps with 9 active heads)
-- [ ] Run it on A5000 / Quadro RTX (`submit.sh bench`) and update the budget numbers in §3
+- [x] Measured on OSCAR (2026-12-01, RTX A5500, 9 active heads): 512 envs 22.8k fps (8.2e7 frames/h), **1024 envs 38.8k fps (1.4e8/h)**, 2048 envs 62.9k fps (2.3e8/h). At 1024 envs the paper's 1e8 frames/skill is ~43 min/skill, so full diamond runs can use the paper's budget.
 
 **Phase 2: LLM stages and skill library**
 - [x] Skill schema, safe `lambda n:` evaluation, versioned library with stable ids
@@ -144,10 +144,10 @@ The true recipes from the Craftax source are **never put in a prompt**. They are
 - **Co-located (default):** one Slurm job with 2–3 GPUs. vLLM runs on GPU 0 (or 0–1) and JAX training on the last GPU. Simple, but the LLM GPU sits idle most of the time.
 - **Staged:** the loop runs as a state machine. LLM stages run in a short vLLM job and RL stages in a longer JAX job, handing off through the run directory. This uses fewer GPU-hours and fits walltime limits better. Implement it once co-located mode works.
 
-**Budget estimate (measure in Phase 1).** The paper reports about 1e9 frames per hour on an H100 with 1024 envs. We assume about 3–5× slower on an A5000 or 3090, so roughly 2–5e8 frames per hour. Starting budgets:
-- 3e7 frames per skill (paper: 1e8), with early stop at graduation;
-- expect about 12–18 skills on the path to diamond, plus retrains after spec corrections;
-- **a full diamond run takes about 1–3 GPU-days**, and we need several seeds plus ablations. Phase 1's throughput benchmark replaces these guesses.
+**Budget (measured 2026-12-01 on an RTX A5500).** With 9 active skill heads: 1024 envs (the paper's setting) run at 38.8k frames/s = 1.4e8 frames/hour; 2048 envs reach 2.3e8/hour. (The paper reports about 1e9/hour on an H100.)
+- skeleton / first runs: the default 3e7 frames per skill (~13 min at 1024 envs) with early stop at graduation;
+- full diamond runs: the paper's 1e8 frames per skill (~43 min each), set with `training.frames_per_skill=1e8` once the skeleton run has shown the loop works;
+- expect about 12–18 skills on the diamond path including survival skills and retrains, so **roughly 8–12 GPU-hours per full run** in the worst case (every skill using its whole budget), plus the LLM GPU in co-located mode.
 
 ---
 

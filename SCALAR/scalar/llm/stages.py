@@ -17,7 +17,7 @@ from scalar.env.abstract_state import ACHIEVEMENT_NAMES, INVENTORY_FIELDS
 from scalar.llm.client import ask_json
 from scalar.planner.planner import is_feasible, is_novel
 from scalar.skills.library import SkillLibrary
-from scalar.skills.spec import PLACEABLE, Gain, Skill, check_skill
+from scalar.skills.spec import PLACEABLE, Gain, Skill, _normalize_dict, check_skill
 from scalar.skills.validate import validate_skill
 
 PROMPTS = pathlib.Path(__file__).parent / "prompts"
@@ -104,8 +104,8 @@ def extract_skills(llm, rulebook: str, max_retries: int = 3, log=None) -> SkillL
 # ------------------------------------------------------------------ E.2
 def _apply_spec(base: Skill, obj: dict, keep_gain: bool = True) -> Skill:
     s = copy.deepcopy(base)
-    s.requirements = {k: str(v) for k, v in (obj.get("requirements") or {}).items()}
-    s.consumption = {k: str(v) for k, v in (obj.get("consumption") or {}).items()}
+    s.requirements = _normalize_dict(obj.get("requirements") or {}, requirement=True)
+    s.consumption = _normalize_dict(obj.get("consumption") or {}, requirement=False)
     if "ephemeral" in obj:
         s.ephemeral = bool(obj["ephemeral"])
     if not keep_gain and obj.get("gain"):

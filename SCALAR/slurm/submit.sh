@@ -13,7 +13,7 @@
 #   eval      (1) evaluate a finished run (needs --run-dir)
 #
 # Options:
-#   -n, --name NAME      run name [scalar]          --run-dir DIR   resume / reuse an existing run dir
+#   -n, --name NAME      run name, used in the run-dir and job name [the mode]          --run-dir DIR   resume / reuse an existing run dir
 #   -c, --config FILE    SCALAR config (relative to SCALAR/) [configs/default.yaml]
 #   -A, --account A      [$REAI_ACCOUNT]            -p, --partition P  [$REAI_GPU_PARTITION]
 #   --gpu-type TYPE      e.g. nvidia_rtx_a5000 (list: sinfo -p gpu -o %G)
@@ -37,7 +37,7 @@ case $mode in run) gpus=2; time=48:00:00 ;; rl) gpus=1; time=48:00:00 ;; llm) gp
   bench|llmbench|eval) gpus=1; time=01:00:00 ;; -h|--help) usage; exit 0 ;;
   *) echo "unknown mode $mode (see --help)" >&2; exit 2 ;; esac
 
-name=scalar run_dir="" config="" account=$REAI_ACCOUNT partition=$REAI_GPU_PARTITION gpu_type="" cpus=8 mem=64G dry=0
+name=$mode run_dir="" config="" account=$REAI_ACCOUNT partition=$REAI_GPU_PARTITION gpu_type="" cpus=8 mem=64G dry=0
 while [[ $# -gt 0 ]]; do
   case $1 in
     -n|--name) name=$2; shift 2 ;;

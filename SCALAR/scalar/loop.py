@@ -296,9 +296,15 @@ class Run:
                 raise Stuck(f"could not obtain a skill providing {e.missing_key!r}")
             self.state["proposals"][e.missing_key] = n + 1
             self.save_state()
-            s, errs = stages.propose_skill(self.llm, self.rulebook, self.lib, e.missing_key, str(e),
+            problem = str(e)
+            prev = self.state.setdefault("proposal_errors", {}).get(e.missing_key)
+            if prev:  # a retry must differ from the last (cached) attempt, and say what went wrong
+                problem += ("\nAn earlier proposal for this key was rejected because:\n- " + "\n- ".join(prev[:5])
+                            + f"\n(attempt {n + 1} of {MAX_PROPOSALS_PER_KEY})")
+            s, errs = stages.propose_skill(self.llm, self.rulebook, self.lib, e.missing_key, problem,
                                            max_retries=int(self.cfg.llm.max_retries))
             if s is None:
+                self.state["proposal_errors"][e.missing_key] = errs
                 self.event({"event": "proposal_failed", "key": e.missing_key, "errors": errs})
                 return self.go("plan")
             self.lib.add(s)
