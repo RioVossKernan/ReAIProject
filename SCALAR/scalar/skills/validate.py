@@ -6,8 +6,10 @@ A skill's code must pass all checks before any RL time is spent on it:
   3. on random-rollout transitions: rewards finite and bounded; done is not
      trivially true at the skill's start, and not constantly true
   4. synthetic success: a state where the skill's declared gain has been
-     obtained must give done=True and a positive reward, and the unchanged
-     state must give done=False.
+     obtained (and its consumption used up) must give done=True and a positive
+     reward, and the unchanged state must give done=False.
+  5. repeat: a skill with a non-achievement gain must also be done when its
+     achievements were already unlocked (the plan may run it again later).
 Error messages are written to be fed back to the LLM.
 """
 from __future__ import annotations
@@ -18,7 +20,9 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from scalar.env.abstract_state import AbstractState, abstract_state
+from scalar.env.abstract_state import BIG, BLOCK_NAMES, AbstractState, abstract_state
+
+GRASS = BLOCK_NAMES.index("grass")
 from scalar.skills.codegen import CodegenError, CompiledSkillFns, compile_skill_code
 from scalar.skills.spec import Skill
 
@@ -79,8 +83,27 @@ def _synthetic_success(skill: Skill, base: AbstractState, n: int):
             start = start.replace(**{key: jnp.int32(max(0, 9 - amt))})
             succ = succ.replace(**{key: jnp.int32(9)})
             made_any = True
+        elif g.type == "placed":
+            # the block appears in front of the player (and in the 8 surrounding cells); before, it
+            # was nowhere around and the player faced grass (where every placeable can go)
+            b = BLOCK_NAMES.index(key)
+            start = start.replace(facing_block=jnp.int32(GRASS), near_block=start.near_block.at[b].set(False),
+                                  block_dist=start.block_dist.at[b].set(BIG),
+                                  block_offset=start.block_offset.at[b].set(jnp.zeros(2, jnp.int32)))
+            succ = succ.replace(facing_block=jnp.int32(b), near_block=succ.near_block.at[b].set(True),
+                                block_dist=succ.block_dist.at[b].set(1),
+                                block_offset=succ.block_offset.at[b].set(jnp.array([0, 1], jnp.int32)))
+            made_any = True
     if not made_any:
         return None
+    # materials are used up on the same step (placing a table costs wood, crafting costs wood, ...)
+    for key, amt in skill.consumed(n).items():
+        if key in skill.gain or not hasattr(start.inventory, key):
+            continue
+        c = max(0, min(8, int(amt)))
+        have = c + 1
+        start = start.replace(inventory=start.inventory.replace(**{key: jnp.int32(have)}))
+        succ = succ.replace(inventory=succ.inventory.replace(**{key: jnp.int32(have - c)}))
     # keep the rest of the state consistent between start and success
     return start, succ
 

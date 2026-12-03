@@ -296,6 +296,49 @@ def test_validation_rejects_skill_that_cannot_repeat():
         assert validate_skill(sk)[1] == [], sk.name
 
 
+PLACE_NEAR_TABLE = '''
+def task_is_done(prev, curr, start, n):
+    return curr.near_block[B.CRAFTING_TABLE] & ~start.near_block[B.CRAFTING_TABLE] & (curr.inventory.wood <= start.inventory.wood - 2)
+
+def task_reward(prev, curr, start, n):
+    return task_is_done(prev, curr, start, n).astype(jnp.float32)
+'''
+PLACE_NEEDS_ACHIEVEMENT = '''
+def task_is_done(prev, curr, start, n):
+    return curr.near_block[B.CRAFTING_TABLE] & curr.achievements[A.PLACE_TABLE] & ~start.achievements[A.PLACE_TABLE]
+
+def task_reward(prev, curr, start, n):
+    return task_is_done(prev, curr, start, n).astype(jnp.float32)
+'''
+PLACE_PLANT_FACING = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.facing_block == B.PLANT) & (prev.facing_block != B.PLANT) & curr.achievements[A.PLACE_PLANT]
+
+def task_reward(prev, curr, start, n):
+    return task_is_done(prev, curr, start, n).astype(jnp.float32)
+'''
+
+
+def test_validation_synthesizes_placed_gains():
+    """OSCAR run 5 dropped place_table/place_furnace/place_stone/place_plant: 'placed' gains were
+    not put into the synthetic states, so correct code looked like it never finished."""
+    from scalar.skills.spec import Gain
+    from scalar.skills.validate import validate_skill
+    lib = oracle_library()
+    s = lib["place_table"]
+    s.gain = {"crafting_table": Gain("placed", "lambda n: 1"), "place_table": Gain("achievement", "lambda n: 1")}
+    s.reward_code = PLACE_NEAR_TABLE
+    assert validate_skill(s)[1] == []
+    s.reward_code = PLACE_NEEDS_ACHIEVEMENT
+    assert any("executed a second time" in e for e in validate_skill(s)[1])
+    p = lib["place_table"]
+    p.name, p.requirements, p.consumption = "place_plant", {"sapling": "lambda n: 1"}, {"sapling": "lambda n: 1"}
+    p.gain = {"plant": Gain("placed", "lambda n: 1"), "place_plant": Gain("achievement", "lambda n: 1")}
+    p.reward_code = PLACE_PLANT_FACING
+    errs = validate_skill(p)[1]
+    assert not any("declared gain was obtained" in e for e in errs), errs
+
+
 def test_reward_targets_say_not_to_use_achievements_for_repeatable_skills():
     from scalar.llm.stages import reward_targets
     s = oracle_library()["collect_wood"]
