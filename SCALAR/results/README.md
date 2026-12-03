@@ -23,4 +23,4 @@ Checkpoints and `llm_cache/` are never copied; they stay in the run dir on OSCAR
 
 | Folder | Milestone | Setup | Goal success (95% CI) | Deaths | Frames | Wall time | Commit |
 |---|---|---|---|---|---|---|---|
-| `m5_oracle_diamond` | M5 | Hand-written oracle skills, no LLM, goal diamond, 1 GPU (`gpu` partition) | 70.3% (64.4–75.6) | 30.5% | 144.0M (131M of them on `collect_diamond`) | 37 min training + 41 s eval | see `provenance.json` |
+| `m5_oracle_diamond` | M5 | Hand-written oracle skills, no LLM, goal diamond, 1 GPU (`gpu` partition) | 70.3% (64.4–75.6) | 30.5% | 144.0M (131M of them on `collect_diamond`) | 37 min training + 41 s eval | `1d222e4` |
