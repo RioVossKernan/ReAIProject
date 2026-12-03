@@ -4,7 +4,7 @@ Results we may cite in the final paper. Each folder is one finished run, archive
 
 ```bash
 cd ~/ReAIProject/SCALAR
-$SCALAR_VENV/bin/python -m scalar.tools.archive_run <run_dir> <name> --note "<one line: what this run tests>"
+~/reai/scalar-venv/bin/python -m scalar.tools.archive_run <run_dir> <name> --note "<one line: what this run tests>"
 ```
 
 Each folder holds:
