@@ -45,6 +45,10 @@ case $SCALAR_MODE in
     export CUDA_VISIBLE_DEVICES=${GPUS[1]}
     run_py "${loop[@]}" "${LLM_ARGS[@]}"; code=$?
     case $code in 0) follow_up eval ;; 4) follow_up run ;; esac ;;
+  api)   # Claude API (configs/anthropic.yaml): no vLLM server, the GPU is for training
+    [[ -n ${ANTHROPIC_API_KEY:-} ]] || { echo "api mode needs ANTHROPIC_API_KEY (export it in ~/.reai_oscar.env)" >&2; exit 1; }
+    run_py "${loop[@]}"; code=$?
+    case $code in 0) follow_up eval ;; 4) follow_up api ;; esac ;;
   rl)
     run_py "${loop[@]}" run.stop_on_llm_cache_miss=true; code=$?
     case $code in 0) follow_up eval ;; 3) follow_up llm ;; 4) follow_up rl ;; esac ;;

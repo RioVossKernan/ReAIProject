@@ -247,3 +247,44 @@ def test_truncated_answer_feedback_and_reasoning_dropped(tmp_path):
 def test_unclosed_think_block_is_ignored():
     with pytest.raises(ValueError):
         extract_json('<think>maybe {"wrong": 1} and then I ran out')
+
+
+def test_anthropic_backend_request_shape(tmp_path, monkeypatch):
+    """llm.provider=anthropic: system prompt moved to `system`, adaptive thinking, effort,
+    text blocks joined (thinking/fallback blocks dropped), usage counted, answer cached."""
+    from types import SimpleNamespace as NS
+    from scalar.config import load_config
+    from scalar.llm.client import LLMClient
+
+    sent = {}
+
+    class Stream:
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def get_final_message(self):
+            return NS(content=[NS(type="thinking", thinking=""), NS(type="text", text='{"ok": true}')],
+                      stop_reason="end_turn",
+                      usage=NS(input_tokens=10, cache_read_input_tokens=5, cache_creation_input_tokens=0, output_tokens=7))
+
+    fake = NS(beta=NS(messages=NS(stream=lambda **kw: (sent.update(kw), Stream())[1])))
+    cfg = load_config("configs/anthropic.yaml")
+    llm = LLMClient(cfg.llm, tmp_path)
+    monkeypatch.setattr(llm, "_anthropic", lambda: fake)
+    msgs = [{"role": "system", "content": "sys"}, {"role": "user", "content": "hi"}]
+    assert llm.chat(msgs, tag="t") == '{"ok": true}'
+    assert sent["system"] == "sys" and sent["messages"] == [{"role": "user", "content": "hi"}]
+    assert sent["thinking"] == {"type": "adaptive"} and sent["output_config"] == {"effort": "high"}
+    assert sent["model"] == "claude-sonnet-5-5" and "temperature" not in sent
+    assert llm.usage["prompt_tokens"] == 15 and llm.usage["completion_tokens"] == 7
+    assert llm.chat(msgs, tag="t") == '{"ok": true}' and llm.usage["cached"] == 1
+
+
+def test_anthropic_backend_needs_key(tmp_path, monkeypatch):
+    from scalar.config import load_config
+    from scalar.llm.client import LLMClient, LLMError
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    llm = LLMClient(load_config("configs/anthropic.yaml").llm, tmp_path)
+    with pytest.raises(LLMError, match="ANTHROPIC_API_KEY"):
+        llm.chat([{"role": "user", "content": "x"}])

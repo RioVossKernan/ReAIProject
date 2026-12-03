@@ -43,7 +43,8 @@ No official SCALAR code is released, so everything below is reconstructed from t
 - [x] Prompts and stages: extract, prereqs, reward design+code, analyze success/failure, propose skill. Tested with scripted LLMs, including a full rulebook → library → plan run that reproduces the oracle plan.
 - [x] Model-selection benchmark (`scalar/tools/llm_benchmark.py`): codegen pass rates, agreement with the oracle, plan success
 - [x] Model chosen: **`Qwen/Qwen3-14B-AWQ`** (official 4-bit, ~10 GB, fits one 24 GB GPU). Reasons, alternatives and settings are in [docs/llm_selection.md](docs/llm_selection.md). The client passes the card's sampling settings with a fixed seed, caps `max_tokens` to the 32k context, strips (even unclosed) `<think>` blocks, and tells the model when an answer was truncated.
-- [ ] Run `submit.sh llmbench` with it on OSCAR and record the results in `docs/llm_selection.md`. Optionally compare `Qwen3.8-27B-FP8` on a 48 GB card.
+- [x] **Switched to the Claude API (2026-12-03):** `claude-sonnet-5-5` via `configs/anthropic.yaml` and `submit.sh api` (1 GPU, no vLLM). Why: OSCAR run 3, where Qwen3-14B could not fix its reward code from validator feedback; see [docs/llm_selection.md](docs/llm_selection.md).
+- [ ] (Optional, vLLM path only) Run `submit.sh llmbench` with it on OSCAR and record the results in `docs/llm_selection.md`. Optionally compare `Qwen3.8-27B-FP8` on a 48 GB card.
 
 **Phase 3: Planner and oracle library**
 - [x] Oracle library with the true Craftax recipes (tests and baselines only)
@@ -69,7 +70,7 @@ No official SCALAR code is released, so everything below is reconstructed from t
 **Milestones (§8)**
 - [x] **M1:** oracle `collect_wood` learned on CPU (91% success in about 86k frames)
 - [x] **M2:** oracle chain to `wood_pickaxe`, all stages graduated on CPU
-- [~] **M3:** walking skeleton passes end to end **with a scripted LLM** (rulebook → train → analysis → graduated → eval, with interrupt and resume). Still to do: the real LLM on OSCAR.
+- [~] **M3:** walking skeleton passes end to end **with a scripted LLM** (rulebook → train → analysis → graduated → eval, with interrupt and resume). With the real LLM on OSCAR: runs 1–3 (Qwen3-14B) got stuck on wood_pickaxe; the fixes are in PR #10. Next: skeleton4 with `submit.sh api`.
 - [x] **M4:** fault injection (5 wood instead of 1) corrected by trajectory analysis. This also showed the policy compensating for a missing table by placing one inside the skill; the success prompt now attributes consumption only to the step that produced the gain.
 - [ ] **M5:** oracle diamond on OSCAR (`submit.sh rl -- run.library=oracle`)
 - [ ] **M6:** full diamond run from the rulebook

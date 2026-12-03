@@ -5,6 +5,7 @@
 #
 # Modes (GPUs):
 #   run       (2) co-located: vLLM on GPU 0, SCALAR loop on GPU 1. Default way to run SCALAR.
+#   api       (1) SCALAR loop with the Claude API (configs/anthropic.yaml; needs ANTHROPIC_API_KEY)
 #   rl        (1) loop without an LLM; on an LLM cache miss it submits an `llm` job (staged mode).
 #               Also the mode for oracle runs:  submit.sh rl -- run.library=oracle
 #   llm       (1) vLLM + loop until the next training stage, then submits an `rl` job (staged mode)
@@ -33,7 +34,7 @@ usage() { sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'
 
 [[ $# -gt 0 ]] || { usage; exit 2; }
 mode=$1; shift
-case $mode in run) gpus=2; time=48:00:00 ;; rl) gpus=1; time=48:00:00 ;; llm) gpus=1; time=04:00:00 ;;
+case $mode in run) gpus=2; time=48:00:00 ;; api) gpus=1; time=48:00:00 ;; rl) gpus=1; time=48:00:00 ;; llm) gpus=1; time=04:00:00 ;;
   bench|llmbench|eval) gpus=1; time=01:00:00 ;; -h|--help) usage; exit 0 ;;
   *) echo "unknown mode $mode (see --help)" >&2; exit 2 ;; esac
 
@@ -61,6 +62,7 @@ if [[ -n $run_dir && -f $run_dir/submit_opts.sh ]]; then
   source "$run_dir/submit_opts.sh"
   account=${opt_account:-$account}; partition=${opt_partition:-$partition}; gpu_type=${opt_gpu_type:-$gpu_type}
 fi
+[[ $mode == api && -z $config && ! -f ${run_dir:-/nonexistent}/config_file.txt ]] && config=configs/anthropic.yaml
 [[ $name =~ ^[A-Za-z0-9._-]+$ ]] || { echo "--name may only contain A-Z a-z 0-9 . _ -" >&2; exit 2; }
 [[ $mode == eval && -z $run_dir ]] && { echo "eval needs --run-dir" >&2; exit 2; }
 

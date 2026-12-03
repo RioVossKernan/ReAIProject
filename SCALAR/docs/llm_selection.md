@@ -1,6 +1,24 @@
 # LLM selection
 
-## Decision (2026-11-29): `Qwen/Qwen3-14B-AWQ`
+## Decision (2026-12-03): Claude API (`claude-sonnet-5-5`), `configs/anthropic.yaml`
+
+After three OSCAR skeleton runs we switched from the local Qwen3-14B-AWQ to the Claude API:
+- **Run 3** (vLLM working, 189 calls): the 14B model's reward code for a proposed `craft_wood_pickaxe`
+  failed validation four times with the error fed back each time. Partly our prompt's fault
+  (its `>= n` example; fixed in 0ec6a6b), but the model also couldn't recover from specific feedback.
+  Reward code is SCALAR's hardest output.
+- **Infrastructure:** no vLLM server to keep working across OSCAR's mixed GPU drivers, and a run needs
+  1 GPU instead of 2 (`submit.sh api`).
+- **Cost** (measured on run 3: 390k input + 383k output tokens): about $5 per skeleton-sized run at
+  Sonnet 5.5's $2 / $10 per 1M tokens. Every answer is cached on disk, so resumes cost nothing.
+- **Settings:** adaptive thinking at `effort: high`, streamed requests, prompt caching, and server-side
+  refusal fallbacks (`fallbacks: "default"`). Claude 5.x models take no sampling parameters.
+
+The vLLM path still works (`submit.sh run`, `configs/default.yaml`) and the section below stays as
+the record of the open-weight choice.
+
+
+## Earlier decision (2026-11-29): `Qwen/Qwen3-14B-AWQ`
 
 The team chose this model as SCALAR's LLM: it writes skill specs, reward code and trajectory analyses. The choice is deliberately **conservative**: it must run reliably on one **24 GB** GPU of OSCAR's `gpu` partition (RTX 3090 / RTX A5000).
 
