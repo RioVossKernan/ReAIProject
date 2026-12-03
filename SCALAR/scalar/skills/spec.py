@@ -203,6 +203,12 @@ def check_skill(sk: Skill) -> list[str]:
         for k, v in dct.items():
             if key_type(k) is None:
                 errs.append(f"{sk.name}: {label} key {k!r} is not a known inventory/placed/achievement/intrinsic name.{valid_key_hint(k)}")
+            elif label == "requirements" and key_type(k) == "achievement":
+                # SCALAR E.5: don't add one-time achievements as prerequisites. They unlock once
+                # per episode, so a skill that requires one can't be planned a second time.
+                errs.append(f"{sk.name}: requirement {k!r} is an achievement; achievements unlock only once per "
+                            "episode, so they can't be requirements. Require the item, placed block or stat "
+                            "it produces instead (e.g. 'crafting_table' rather than 'place_table').")
             try:
                 exprs.evaluate(v, 1)
             except exprs.ExprError as e:

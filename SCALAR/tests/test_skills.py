@@ -227,3 +227,9 @@ def test_invalid_key_error_lists_valid_names():
     s = Skill("x", "", gain={"wood": Gain("inventory")}, requirements={"M.ZOMBIE": "lambda n: 1"})
     err = " ".join(check_skill(s))
     assert "plain lowercase names" in err and "crafting_table" in err
+
+
+def test_achievement_requirement_rejected():
+    """SCALAR E.5 / OSCAR run 4 (eat_plant required the place_plant achievement)."""
+    s = Skill("eat_plant", "", gain={"food": Gain("intrinsic")}, requirements={"collect_sapling": "lambda n: 1"})
+    assert any("achievements unlock only once" in e for e in check_skill(s))
