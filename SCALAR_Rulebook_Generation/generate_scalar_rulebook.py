@@ -2,11 +2,11 @@
 Rulebook Generation for SCALAR from Video Clip Summaries
 =========================================================
 
-Gives an LLM (Claude) text summaries of gameplay clips and has it write a
-game rulebook for SCALAR (Self-supervised Composition and Learning of Skills
-with LLM Planning and RL, arXiv:2603.09036), in the form described in
-SCALAR/rulebooks/README.md: a plain Markdown file in SCALAR/rulebooks/ named
-vlm_*.md, selected with run.rulebook=rulebooks/<file>.md.
+Gives an open-weight LLM (by default Qwen/Qwen3-1.7B) text summaries of gameplay
+clips and has it write a game rulebook for SCALAR (Self-supervised Composition
+and Learning of Skills with LLM Planning and RL, arXiv:2603.09036), in the form
+described in SCALAR/rulebooks/README.md: a plain Markdown file in
+SCALAR/rulebooks/ named vlm_*.md, selected with run.rulebook=rulebooks/<file>.md.
 
 SCALAR's LLM reads only the rulebook text and the interface spec
 (SCALAR/scalar/env/interface_spec.md). From the rulebook it proposes skills
@@ -27,23 +27,34 @@ Summaries can be given as:
     - a JSONL file with one such object per line
     - a directory of .txt or .md files, one summary per file (id = file name)
 
-Requires the Anthropic SDK (pip install anthropic) and credentials
-(ANTHROPIC_API_KEY, or a profile from `ant auth login`).
+No API key is needed. The model runs in one of two ways:
+    hf      (default) in this process, with Hugging Face transformers. Needs
+            torch and transformers. The default model is a 4 GB download on
+            first use and needs about 5 GB of GPU (or Apple unified) memory.
+    server  on an OpenAI-compatible server that is already running, such as
+            vLLM (as SCALAR uses on OSCAR) or Ollama. Needs no extra packages.
 
 Usage:
     python generate_scalar_rulebook.py --summaries clip_summaries.json
     python generate_scalar_rulebook.py --summaries summaries/ --output SCALAR/rulebooks/vlm_run2.md
-    python generate_scalar_rulebook.py --summaries clip_summaries.json --print_prompt  # no API call
+    python generate_scalar_rulebook.py --summaries clip_summaries.json --backend server \\
+        --base_url http://localhost:8000/v1 --model Qwen/Qwen3-4B-Instruct-2507
+    python generate_scalar_rulebook.py --summaries clip_summaries.json --print_prompt  # no model
 """
 
+import os
 import re
 import sys
 import json
+import time
 import hashlib
 import logging
 import argparse
 import datetime
 import textwrap
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -53,10 +64,33 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per file during model downloads
 
-SCALAR_DIR = Path(__file__).resolve().parent / "SCALAR"
+
+def find_scalar_dir() -> Path:
+    """
+    SCALAR/ next to this script or in a folder above it, so the copy in
+    SCALAR_Rulebook_Generation/ also writes to the project's SCALAR/rulebooks/
+    """
+    here = Path(__file__).resolve().parent
+    for folder in (here, *here.parents):
+        if (folder / "SCALAR" / "rulebooks").is_dir():
+            return folder / "SCALAR"
+    return here / "SCALAR"
+
+
+SCALAR_DIR = find_scalar_dir()
 RULEBOOK_DIR = SCALAR_DIR / "rulebooks"
 INTERFACE_SPEC = SCALAR_DIR / "scalar" / "env" / "interface_spec.md"
+
+# Small, so the first download (4 GB) and each run are quick, and run without its
+# reasoning phase unless --thinking is given. Larger models write more careful
+# rules but take longer: Qwen/Qwen3-4B-Instruct-2507 (8 GB), or Qwen/Qwen3-8B
+# (16 GB) with --thinking
+DEFAULT_MODEL = "Qwen/Qwen3-1.7B"
+DEFAULT_BASE_URL = "http://localhost:8000/v1"  # SCALAR's llm.base_url (vLLM)
+API_KEY_ENV = "LLM_API_KEY"  # SCALAR's llm.api_key_env; only for servers started with a key
+SERVER_TIMEOUT_S = 3600  # one request returns the whole rulebook, which can take minutes
 
 
 # =============================================================================
@@ -191,7 +225,20 @@ that support the rule.
 - Summaries can be wrong or disagree with each other: they may come from automatic \
 captioning, or from footage imagined by a world model. Prefer rules that several \
 clips agree on, and put contradictions and important unknowns in open_questions.
-- Leave a section empty if the clips show nothing about it."""
+- Leave a section's list empty if the clips show nothing about it.
+
+<output_format>
+Answer with one JSON object and nothing else, in this form:
+{format_example}
+
+Each rule has:
+- "rule": one self-contained sentence stating the rule
+- "basis": {bases}
+- "evidence": a list of the ids of the clips that support the rule
+
+The sections, and what belongs in each:
+{section_list}
+</output_format>"""
 
 SUMMARIES_ONLY = (
     "Base every rule on the summaries, not on what you know about Crafter, "
@@ -201,6 +248,30 @@ PRIOR_KNOWLEDGE_ALLOWED = (
     "Where the summaries leave gaps, you may fill them from your own knowledge of "
     'Crafter. Mark those rules "prior_knowledge" and leave their evidence empty.'
 )
+
+
+def allowed_bases(use_prior_knowledge: bool) -> List[str]:
+    return ["observed", "inferred"] + (["prior_knowledge"] if use_prior_knowledge else [])
+
+
+def format_example() -> str:
+    """A skeleton of the JSON answer, with every section key spelled out."""
+    rule = '{"rule": "...", "basis": "...", "evidence": ["<clip id>", ...]}'
+    lines = [
+        "{",
+        '  "overview": "<two or three sentences on what the game is and what the '
+        'player works toward, as far as the clips show>",',
+        '  "sections": {',
+    ]
+    keys = list(SECTIONS)
+    for key in keys:
+        lines.append(f'    "{key}": [{rule}, ...]' + ("," if key != keys[-1] else ""))
+    lines += [
+        "  },",
+        '  "open_questions": ["<a contradiction between clips, or an important unknown>", ...]',
+        "}",
+    ]
+    return "\n".join(lines)
 
 
 def build_user_prompt(clips: List[Tuple[str, str]], use_prior_knowledge: bool) -> str:
@@ -217,12 +288,19 @@ def build_user_prompt(clips: List[Tuple[str, str]], use_prior_knowledge: bool) -
             f'<clip id="{clip_id}">\n{summary}\n</clip>' for clip_id, summary in clips
         ),
         grounding=PRIOR_KNOWLEDGE_ALLOWED if use_prior_knowledge else SUMMARIES_ONLY,
+        format_example=format_example(),
+        bases="one of " + ", ".join(f'"{b}"' for b in allowed_bases(use_prior_knowledge)),
+        section_list="\n".join(
+            f'- "{key}": {description}' for key, (_, description) in SECTIONS.items()
+        ),
     )
 
 
 def build_schema(use_prior_knowledge: bool) -> Dict[str, Any]:
-    """JSON schema the response must follow (enforced by structured outputs)."""
-    bases = ["observed", "inferred"] + (["prior_knowledge"] if use_prior_knowledge else [])
+    """
+    JSON schema the answer must follow. Every answer is checked against it,
+    and the server backend also asks the server to enforce it while generating.
+    """
     rule = {
         "type": "object",
         "properties": {
@@ -230,7 +308,7 @@ def build_schema(use_prior_knowledge: bool) -> Dict[str, Any]:
                 "type": "string",
                 "description": "One self-contained sentence stating the rule",
             },
-            "basis": {"type": "string", "enum": bases},
+            "basis": {"type": "string", "enum": allowed_bases(use_prior_knowledge)},
             "evidence": {
                 "type": "array",
                 "items": {"type": "string"},
@@ -348,54 +426,310 @@ def load_summaries(path: str) -> List[Tuple[str, str]]:
 
 
 # =============================================================================
-# LLM call
+# Open-weight model backends
 # =============================================================================
 
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
+Messages = List[Dict[str, str]]
+
+
+@dataclass
+class Reply:
+    text: str
+    truncated: bool  # stopped at the token limit before finishing
+    input_tokens: int
+    output_tokens: int
+
+
+class HFBackend:
+    """Runs an open-weight chat model in this process with Hugging Face transformers."""
+
+    def __init__(self, model_name: str, thinking: bool, temperature: Optional[float],
+                 seed: int):
+        import torch
+        import transformers
+        from packaging import version
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        transformers.set_seed(seed)
+        self.thinking = thinking
+        self.temperature = temperature
+
+        if torch.cuda.is_available():
+            device = "cuda"
+        elif torch.backends.mps.is_available():
+            device = "mps"
+        else:
+            device = "cpu"
+            logger.warning("No GPU found; generating on the CPU will be very slow")
+        # The checkpoint's own dtype (bf16 for Qwen3), except on GPUs without bf16 (V100)
+        dtype = (torch.float16 if device == "cuda" and not torch.cuda.is_bf16_supported()
+                 else "auto")
+        # transformers 4.56 renamed torch_dtype to dtype
+        dtype_arg = ("dtype" if version.parse(transformers.__version__) >= version.parse("4.56")
+                     else "torch_dtype")
+        # device_map needs accelerate; without it, load onto one device instead
+        try:
+            import accelerate  # noqa: F401
+            placement = {"device_map": "auto"}
+        except ImportError:
+            placement = {}
+
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        if not self.tokenizer.chat_template:
+            raise RuntimeError(f"{model_name} has no chat template; use an "
+                               "instruction-tuned (chat) model")
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_name, **{dtype_arg: dtype}, **placement
+        )
+        if not placement:
+            self.model.to(device)
+        self.model.eval()
+
+    def chat(self, messages: Messages, max_tokens: int) -> Reply:
+        import torch
+
+        # enable_thinking switches Qwen3-style reasoning on or off; templates
+        # without the switch ignore it
+        prompt = self.tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True,
+            enable_thinking=self.thinking,
+        )
+        # The template already holds any special tokens the model needs
+        inputs = self.tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
+        inputs = inputs.to(self.model.device)
+
+        # Without --temperature, use the sampling settings the model ships with
+        options: Dict[str, Any] = {"max_new_tokens": max_tokens}
+        if self.temperature is not None:
+            options["do_sample"] = self.temperature > 0
+            if self.temperature > 0:
+                options["temperature"] = self.temperature
+        if self.tokenizer.pad_token_id is not None:
+            options["pad_token_id"] = self.tokenizer.pad_token_id
+
+        with torch.no_grad():
+            output = self.model.generate(**inputs, **options)
+        num_input = inputs["input_ids"].shape[1]
+        new_tokens = output[0, num_input:]
+
+        eos = self.model.generation_config.eos_token_id
+        eos = set(eos if isinstance(eos, list) else [eos])
+        truncated = len(new_tokens) >= max_tokens and new_tokens[-1].item() not in eos
+        return Reply(
+            text=self.tokenizer.decode(new_tokens, skip_special_tokens=True),
+            truncated=truncated,
+            input_tokens=num_input,
+            output_tokens=len(new_tokens),
+        )
+
+
+class ServerBackend:
+    """
+    Sends the request to an OpenAI-compatible chat server, such as vLLM or
+    Ollama, which is asked to keep its answer to the rulebook schema.
+    """
+
+    def __init__(self, base_url: str, model_name: str, thinking: bool,
+                 temperature: Optional[float], seed: int, schema: Dict[str, Any]):
+        self.url = base_url.rstrip("/") + "/chat/completions"
+        self.model_name = model_name
+        self.thinking = thinking
+        self.temperature = temperature
+        self.seed = seed
+        self.schema = schema
+
+    def chat(self, messages: Messages, max_tokens: int) -> Reply:
+        body: Dict[str, Any] = {
+            "model": self.model_name,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "seed": self.seed,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "rulebook", "schema": self.schema, "strict": True},
+            },
+        }
+        # Without --temperature, the server uses the model's own sampling settings
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
+        if not self.thinking:
+            body["chat_template_kwargs"] = {"enable_thinking": False}  # vLLM, Qwen3
+
+        headers = {"Content-Type": "application/json"}
+        if os.environ.get(API_KEY_ENV):
+            headers["Authorization"] = f"Bearer {os.environ[API_KEY_ENV]}"
+        request = urllib.request.Request(
+            self.url, data=json.dumps(body).encode("utf-8"), headers=headers
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=SERVER_TIMEOUT_S) as response:
+                data = json.load(response)
+            choice = data["choices"][0]
+            text = choice["message"].get("content") or ""
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="replace").strip()[:1000]
+            raise RuntimeError(f"the server at {self.url} answered {e.code}: {detail}") from e
+        except OSError as e:  # connection refused, unknown host, timeout
+            reason = getattr(e, "reason", e)
+            raise RuntimeError(
+                f"could not reach a server at {self.url} ({reason}). Start one first "
+                "(see README_SCALAR_RULEBOOK.md), or use --backend hf"
+            ) from e
+        except (ValueError, KeyError, IndexError, TypeError) as e:
+            raise RuntimeError(f"the server at {self.url} sent a response that isn't an "
+                               f"OpenAI-style chat completion: {e!r}") from e
+
+        usage = data.get("usage") or {}
+        return Reply(
+            text=text,
+            truncated=choice.get("finish_reason") == "length",
+            input_tokens=usage.get("prompt_tokens", 0),
+            output_tokens=usage.get("completion_tokens", 0),
+        )
+
+
+# =============================================================================
+# Reading the answer
+# =============================================================================
+
+def strip_reasoning(text: str) -> str:
+    """Drop reasoning a thinking model wrote before its answer (<think>...</think>)."""
+    return text.rsplit("</think>", 1)[-1].strip()
+
+
+def extract_json(text: str) -> Dict[str, Any]:
+    """
+    The rulebook object in an answer. Models sometimes wrap it in a code fence
+    or put text around it, so this takes the last complete JSON object with
+    "sections" in it.
+    """
+    decoder = json.JSONDecoder()
+    found = []
+    start = text.find("{")
+    while start != -1:
+        try:
+            obj, end = decoder.raw_decode(text, start)
+        except json.JSONDecodeError:
+            start = text.find("{", start + 1)
+            continue
+        if isinstance(obj, dict) and "sections" in obj:
+            found.append(obj)
+        start = text.find("{", end)
+    if not found:
+        raise ValueError('the answer has no complete, valid JSON object with a "sections" '
+                         "key (check for trailing commas or unescaped quotes)")
+    return found[-1]
+
+
+def tidy(rulebook: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Fix harmless departures from the schema so they don't cost a retry: add
+    empty lists the model left out, drop extra keys, and turn numeric clip ids
+    into strings. Section names are left alone, because rules in an unknown
+    section would silently disappear from the rulebook.
+    """
+    rulebook = {k: v for k, v in rulebook.items()
+                if k in ("overview", "sections", "open_questions")}
+    rulebook.setdefault("open_questions", [])
+    sections = rulebook.get("sections")
+    if isinstance(sections, dict):
+        for key in SECTIONS:
+            if sections.get(key) is None:
+                sections[key] = []
+            if not isinstance(sections[key], list):
+                continue
+            for i, rule in enumerate(sections[key]):
+                if not isinstance(rule, dict):
+                    continue
+                rule = {k: v for k, v in rule.items() if k in ("rule", "basis", "evidence")}
+                if isinstance(rule.get("evidence"), list):
+                    rule["evidence"] = [
+                        str(c) if isinstance(c, int) and not isinstance(c, bool) else c
+                        for c in rule["evidence"]
+                    ]
+                sections[key][i] = rule
+    return rulebook
+
+
+def schema_errors(value: Any, schema: Dict[str, Any], where: str = "answer") -> List[str]:
+    """Where value breaks the schema (the subset build_schema uses)."""
+    kind = schema["type"]
+    if kind == "string":
+        if not isinstance(value, str):
+            return [f"{where} must be a string"]
+        if "enum" in schema and value not in schema["enum"]:
+            return [f"{where} is \"{value}\" but must be one of: {', '.join(schema['enum'])}"]
+        return []
+    if kind == "array":
+        if not isinstance(value, list):
+            return [f"{where} must be a list"]
+        return [error for i, item in enumerate(value)
+                for error in schema_errors(item, schema["items"], f"{where}[{i}]")]
+    if not isinstance(value, dict):
+        return [f"{where} must be a JSON object"]
+    properties = schema["properties"]
+    errors = [f'{where} is missing "{key}"' for key in schema["required"] if key not in value]
+    for key, item in value.items():
+        if key in properties:
+            errors += schema_errors(item, properties[key], f"{where}.{key}")
+        elif schema.get("additionalProperties") is False:
+            errors.append(f'{where} has an unknown key "{key}"; the allowed keys are: '
+                          f"{', '.join(properties)}")
+    return errors
 
 
 def request_rulebook(
-    client: Any,
+    backend: Any,
     user_prompt: str,
     schema: Dict[str, Any],
-    model: str,
-    effort: str,
     max_tokens: int,
-) -> Tuple[Dict[str, Any], Any]:
-    """Ask the model for a rulebook; return the parsed JSON and the raw message."""
-    # Streaming keeps a long generation clear of HTTP timeouts. On a policy
-    # decline, fallbacks="default" retries on Anthropic's recommended model.
-    with client.beta.messages.stream(
-        model=model,
-        max_tokens=max_tokens,
-        betas=[FALLBACK_BETA],
-        fallbacks="default",
-        thinking={"type": "adaptive"},
-        output_config={
-            "effort": effort,
-            "format": {"type": "json_schema", "schema": schema},
-        },
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_prompt}],
-    ) as stream:
-        message = stream.get_final_message()
+    retries: int,
+) -> Tuple[Dict[str, Any], Dict[str, int]]:
+    """
+    Ask the model for a rulebook. If the answer isn't valid JSON in the
+    schema, show the model what is wrong and ask again, up to `retries` times.
+    Returns the rulebook and the attempt and token counts.
+    """
+    messages: Messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user_prompt},
+    ]
+    stats = {"attempts": 0, "input_tokens": 0, "output_tokens": 0}
+    errors: List[str] = []
+    for attempt in range(1, retries + 2):
+        started = time.time()
+        reply = backend.chat(messages, max_tokens)
+        stats["attempts"] = attempt
+        stats["input_tokens"] += reply.input_tokens
+        stats["output_tokens"] += reply.output_tokens
+        logger.info(f"Attempt {attempt}: {reply.output_tokens} tokens "
+                    f"in {time.time() - started:.0f} s")
+        if reply.truncated:
+            raise RuntimeError(
+                f"the answer reached --max_tokens ({max_tokens}) before it finished; "
+                "raise --max_tokens, or leave out --thinking"
+            )
 
-    if message.stop_reason == "refusal":
-        category = getattr(message.stop_details, "category", None)
-        raise RuntimeError(f"the model declined the request (category: {category})")
-    if message.stop_reason == "max_tokens":
-        raise RuntimeError(
-            f"the response reached --max_tokens ({max_tokens}) before it finished; "
-            "raise --max_tokens and try again"
-        )
+        answer = strip_reasoning(reply.text)
+        try:
+            rulebook = tidy(extract_json(answer))
+            errors = schema_errors(rulebook, schema)
+        except ValueError as e:
+            errors = [str(e)]
+        if not errors:
+            return rulebook, stats
 
-    # After a fallback partway through, the fallback model continues the
-    # partial answer, so the full answer is all text blocks joined in order
-    text = "".join(block.text for block in message.content if block.type == "text")
-    try:
-        return json.loads(text), message
-    except json.JSONDecodeError as e:
-        raise RuntimeError(f"the response was not valid JSON: {e}") from e
+        logger.warning(f"Attempt {attempt}: the answer doesn't fit the format "
+                       f"({len(errors)} problem{'s' if len(errors) > 1 else ''}, "
+                       f"e.g. {errors[0]})")
+        messages = messages + [
+            {"role": "assistant", "content": answer},
+            {"role": "user", "content": "Your answer has these problems:\n- "
+                + "\n- ".join(errors[:20])
+                + "\nReturn the complete corrected JSON object only."},
+        ]
+    raise RuntimeError(f"no valid rulebook after {stats['attempts']} attempts; the last "
+                       f"answer had these problems: {'; '.join(errors[:5])}")
 
 
 # =============================================================================
@@ -469,7 +803,8 @@ def scalar_reference(rulebook_path: Path) -> Optional[str]:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate a SCALAR rulebook from gameplay clip summaries with Claude"
+        description="Generate a SCALAR rulebook from gameplay clip summaries with an "
+                    "open-weight LLM"
     )
     parser.add_argument(
         "--summaries", type=str, required=True,
@@ -486,17 +821,43 @@ def main():
              "so replacing one breaks the link to runs that used it)"
     )
     parser.add_argument(
-        "--model", type=str, default="claude-opus-5-5",
-        help="Claude model"
+        "--backend", type=str, default="hf", choices=["hf", "server"],
+        help="hf: run the model in this process with transformers; server: use an "
+             "OpenAI-compatible server (vLLM, Ollama) that is already running"
     )
     parser.add_argument(
-        "--effort", type=str, default="high",
-        choices=["low", "medium", "high", "xhigh", "max"],
-        help="How much the model reasons before answering"
+        "--model", type=str, default=DEFAULT_MODEL,
+        help="hf: Hugging Face model id or local folder of an instruction-tuned model; "
+             "server: the model name the server serves"
     )
     parser.add_argument(
-        "--max_tokens", type=int, default=64000,
-        help="Maximum response length in tokens"
+        "--base_url", type=str, default=DEFAULT_BASE_URL,
+        help=f"Server address for --backend server (Ollama: http://localhost:11434/v1). "
+             f"If the server was started with an API key, put it in {API_KEY_ENV}"
+    )
+    parser.add_argument(
+        "--max_tokens", type=int, default=None,
+        help="Maximum answer length in tokens, including any reasoning "
+             "(default: 8192, or 16384 with --thinking)"
+    )
+    parser.add_argument(
+        "--thinking", action="store_true",
+        help="Let a hybrid reasoning model (such as Qwen/Qwen3-8B) reason before it "
+             "answers: the rules may be more careful, but a run takes several times "
+             "longer. Models without a reasoning phase ignore it"
+    )
+    parser.add_argument(
+        "--temperature", type=float, default=None,
+        help="Sampling temperature; 0 for greedy decoding (default: the sampling "
+             "settings the model ships with)"
+    )
+    parser.add_argument(
+        "--seed", type=int, default=0,
+        help="Random seed for sampling"
+    )
+    parser.add_argument(
+        "--retries", type=int, default=2,
+        help="How many times to ask again when the answer isn't valid rulebook JSON"
     )
     parser.add_argument(
         "--use_prior_knowledge", action="store_true",
@@ -510,7 +871,7 @@ def main():
     )
     parser.add_argument(
         "--print_prompt", action="store_true",
-        help="Print the prompt and exit without calling the API"
+        help="Print the prompt and exit without running the model"
     )
     args = parser.parse_args()
 
@@ -527,7 +888,7 @@ def main():
         print(f"=== system ===\n{SYSTEM_PROMPT}\n\n=== user ===\n{user_prompt}")
         return
 
-    # Check the output before paying for the API call
+    # Check the output before loading the model
     output = Path(args.output) if args.output else default_output(args.summaries)
     if output.suffix != ".md":
         sys.exit(f"ERROR: --output must be a .md file (got {output})")
@@ -542,39 +903,39 @@ def main():
                        "will be mixed in, so this is not a clips-only rulebook "
                        "(see 'What the LLM may see' in SCALAR/SCALAR_PLAN.md)")
 
-    import anthropic
+    thinking = args.thinking
+    max_tokens = args.max_tokens or (16384 if thinking else 8192)
+    if args.backend == "hf":
+        logger.info(f"Loading {args.model} (downloaded from Hugging Face on first use)")
+        try:
+            backend = HFBackend(args.model, thinking, args.temperature, args.seed)
+        except ImportError as e:
+            sys.exit(f"ERROR: {e}. --backend hf needs torch and transformers "
+                     "(pip install torch transformers), or use --backend server")
+        except (OSError, ValueError, RuntimeError) as e:
+            # Unknown or gated model, no network, no chat template, or an
+            # architecture this transformers version doesn't know
+            sys.exit(f"ERROR: could not load {args.model}: {e}")
+    else:
+        backend = ServerBackend(args.base_url, args.model, thinking, args.temperature,
+                                args.seed, schema)
 
-    logger.info(f"Asking {args.model} for a rulebook (effort={args.effort})")
+    logger.info(f"Asking {args.model} for a rulebook "
+                f"({'with' if thinking else 'without'} reasoning)")
     try:
-        client = anthropic.Anthropic()
-        rulebook, message = request_rulebook(
-            client, user_prompt, schema, args.model, args.effort, args.max_tokens
+        rulebook, stats = request_rulebook(
+            backend, user_prompt, schema, max_tokens, args.retries
         )
-    except anthropic.AuthenticationError:
-        sys.exit("ERROR: Anthropic credentials were rejected; check ANTHROPIC_API_KEY "
-                 "or run `ant auth login`")
-    except anthropic.APIStatusError as e:
-        sys.exit(f"ERROR: Anthropic API error {e.status_code}: {e.message}")
-    except anthropic.APIConnectionError:
-        sys.exit("ERROR: could not reach the Anthropic API")
-    except anthropic.AnthropicError as e:
-        sys.exit(f"ERROR: {e}")
     except RuntimeError as e:
-        sys.exit(f"ERROR: {e}")
-    except TypeError as e:
-        # The SDK raises a plain TypeError when it finds no credentials at all
-        if "authentication" not in str(e):
-            raise
-        sys.exit("ERROR: no Anthropic credentials found; set ANTHROPIC_API_KEY "
-                 "or run `ant auth login`")
+        hint = ""
+        if "out of memory" in str(e).lower():
+            hint = (" (try a smaller --model such as Qwen/Qwen3-0.6B, a lower --max_tokens, "
+                    "or leave out --thinking)")
+        sys.exit(f"ERROR: {e}{hint}")
 
     warnings = check_evidence(rulebook, [clip_id for clip_id, _ in clips])
     for warning in warnings:
         logger.warning(warning)
-
-    fallback_used = any(block.type == "fallback" for block in message.content)
-    if fallback_used:
-        logger.warning(f"{args.model} declined; the rulebook was written by {message.model}")
 
     rules = [rule for key in SECTIONS for rule in rulebook["sections"][key]]
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -584,7 +945,7 @@ def main():
     rulebook_sha256 = None
     if rules:
         title = args.title or f"Crafter rulebook (VLM, from {len(clips)} gameplay clip summaries)"
-        note = source_note(message.model, len(clips), args.summaries, json_path.name,
+        note = source_note(args.model, len(clips), args.summaries, json_path.name,
                            args.use_prior_knowledge)
         data = render_markdown(rulebook, title, note).encode("utf-8")
         output.write_bytes(data)
@@ -599,13 +960,15 @@ def main():
                 "rulebook_sha256": rulebook_sha256,
                 "summaries": args.summaries,
                 "clip_ids": [clip_id for clip_id, _ in clips],
+                "backend": args.backend,
                 "model": args.model,
-                "served_by": message.model,
-                "fallback_used": fallback_used,
-                "effort": args.effort,
+                "base_url": args.base_url if args.backend == "server" else None,
+                "thinking": thinking,
+                "max_tokens": max_tokens,
+                "temperature": args.temperature,
+                "seed": args.seed,
                 "use_prior_knowledge": args.use_prior_knowledge,
-                "input_tokens": message.usage.input_tokens,
-                "output_tokens": message.usage.output_tokens,
+                **stats,
                 "warnings": warnings,
                 "created": datetime.datetime.now().isoformat(timespec="seconds"),
                 "system_prompt": SYSTEM_PROMPT,
