@@ -1,0 +1,48 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 10020721
+##  Job Name : scalar-eval-eval
+##  Nodelist : gpu2106
+##      CPUs : 1
+##  Mem/Node : 65536 MB
+## Directory : /oscar/home/rvossker/ReAIProject/SCALAR
+##   Job Started : Thu Dec  3 02:32:48 PM EST 2026
+###############################################################################
+== SCALAR eval | job 10020721 on gpu2106.oscar.ccv.brown.edu | gpus 0 | 2026-12-03T14:32:48-05:00
+== repo 1d222e4 | run dir /oscar/scratch/rvossker/reai/runs/scalar/oracle-diamond_20261203-133246_vwK9 | overrides: run.library=oracle training.frames_per_skill=1e8
+0, NVIDIA GeForce RTX 3090, 24576 MiB
+{
+  "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)",
+  "episodes": 256,
+  "greedy": false,
+  "goal_success": 0.703125,
+  "deaths": 0.3046875,
+  "timeouts": 0.0,
+  "unfinished": 0.0,
+  "mean_length": 204.04296875,
+  "survival_skills": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep"
+  },
+  "mean_interrupts": 1.4453125,
+  "completed": {
+    "0:collect_wood(2)": 1.0,
+    "1:place_table(1)": 1.0,
+    "2:collect_wood(1)": 1.0,
+    "3:make_wood_pickaxe(1)": 1.0,
+    "4:collect_stone(1)": 1.0,
+    "5:place_furnace(1)": 1.0,
+    "6:collect_wood(1)": 0.984375,
+    "7:collect_stone(1)": 0.98046875,
+    "8:make_stone_pickaxe(1)": 0.97265625,
+    "9:collect_wood(1)": 0.95703125,
+    "10:collect_stone(1)": 0.9453125,
+    "11:collect_coal(1)": 0.9296875,
+    "12:collect_iron(1)": 0.890625,
+    "13:make_iron_pickaxe(1)": 0.78515625,
+    "14:collect_diamond(1)": 0.703125
+  },
+  "crafter_score": 21.407256668008245
+}
+saved /oscar/scratch/rvossker/reai/runs/scalar/oracle-diamond_20261203-133246_vwK9/eval_seed123.json
+== SCALAR eval finished with exit code 0 at 2026-12-03T14:33:28-05:00
