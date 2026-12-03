@@ -143,7 +143,32 @@ def validate_compiled(skill: Skill, fns: CompiledSkillFns, n: int = 1) -> list[s
             errs.append("task_is_done is True although the declared gain was not obtained")
         if not r_succ > r_none:
             errs.append(f"task_reward is not higher on the step the gain is obtained ({gains}) than on a step with no progress (got {r_succ:.3f} vs {r_none:.3f})")
+        errs += _repeat_check(skill, fns, st, succ, n)
     return errs
+
+
+def _repeat_check(skill: Skill, fns: CompiledSkillFns, st: AbstractState, succ: AbstractState, n: int) -> list[str]:
+    """A skill with an inventory/intrinsic gain can run again later in the same episode
+    (e.g. collect_wood before and after placing a table). By then its achievements are
+    already unlocked and stay unlocked, so task_is_done must not depend on unlocking them
+    (OSCAR run 4 stalled for 260M frames on exactly that)."""
+    if all(g.type == "achievement" for g in skill.gain.values()):
+        return []
+    ach_keys = [k for k, g in skill.gain.items() if g.type == "achievement"]
+    st2 = st.replace(achievements=jnp.ones_like(st.achievements))
+    succ2 = succ.replace(achievements=jnp.ones_like(succ.achievements))
+    try:
+        d = bool(fns.is_done(st2, succ2, st2, jnp.int32(n)))
+    except Exception as e:
+        return [f"code failed on synthetic states: {type(e).__name__}: {str(e)[:200]}"]
+    if d:
+        return []
+    other = ", ".join(k for k, g in skill.gain.items() if g.type != "achievement")
+    return [("task_is_done is False when the skill is executed a second time in an episode: the gain "
+             f"({other}) was obtained, but achievements were already unlocked at `start`. Achievements unlock "
+             "only once per episode, so task_is_done must not require "
+             + (f"a newly unlocked achievement ({', '.join(ach_keys)})" if ach_keys else "a newly unlocked achievement")
+             + "; check the inventory/stat gain instead.")]
 
 
 def validate_skill(skill: Skill, n_values=(1, 2)) -> tuple[CompiledSkillFns | None, list[str]]:

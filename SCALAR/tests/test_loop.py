@@ -5,6 +5,7 @@ import pytest
 from scalar.config import load_config
 from scalar.llm.client import FakeLLM
 from scalar.loop import EXIT_CACHE_MISS, EXIT_DONE, EXIT_STOPPED, Run
+from scalar.planner.planner import plan
 from scalar.skills.oracle import oracle_library
 from tests.helpers import oracle_responder
 
@@ -268,3 +269,52 @@ def test_dropped_proposal_makes_next_proposal_a_new_request(tmp_path):
     assert "was dropped" in props[-1][1]["content"] and "lambda n: 1" in props[-1][1]["content"]
     rc = [m for t, m in calls if t.startswith("reward_code:make_wood_pickaxe")]
     assert "do NOT compare against n" in rc[0][1]["content"]
+
+
+# OSCAR run 4: collect_wood's code required the COLLECT_WOOD achievement to be newly
+# unlocked, so the second collect_wood in the plan never finished; the target was never
+# reached and failure analysis of the target had nothing to look at.
+RUN4_COLLECT_WOOD = """
+def task_is_done(prev, curr, start, n):
+    wood_ok = (curr.inventory.wood - start.inventory.wood) >= n
+    ach = curr.achievements[A.COLLECT_WOOD] & (~start.achievements[A.COLLECT_WOOD])
+    return jnp.logical_and(wood_ok, ach)
+
+def task_reward(prev, curr, start, n):
+    return (curr.inventory.wood - prev.inventory.wood).astype(jnp.float32)
+"""
+
+
+def test_validation_rejects_skill_that_cannot_repeat():
+    from scalar.skills.validate import validate_skill
+    s = oracle_library()["collect_wood"]
+    s.gain = {**s.gain, "collect_wood": type(s.gain["wood"])("achievement", "lambda n: 1")}
+    s.reward_code = RUN4_COLLECT_WOOD
+    _, errs = validate_skill(s)
+    assert any("executed a second time" in e for e in errs), errs
+    for sk in oracle_library():  # the oracle's code is unaffected
+        assert validate_skill(sk)[1] == [], sk.name
+
+
+def test_reward_targets_say_not_to_use_achievements_for_repeatable_skills():
+    from scalar.llm.stages import reward_targets
+    s = oracle_library()["collect_wood"]
+    s.gain = {**s.gain, "collect_wood": type(s.gain["wood"])("achievement", "lambda n: 1")}
+    assert "do NOT use it in task_is_done" in reward_targets(s)
+    z = oracle_library()["collect_wood"]
+    z.gain = {"defeat_zombie": type(s.gain["wood"])("achievement", "lambda n: 1")}
+    assert "Ignore n" in reward_targets(z)
+
+
+def test_stall_before_target_regenerates_failing_prefix_code(tmp_path):
+    from types import SimpleNamespace
+    lib = oracle_library()
+    lib["collect_wood"].reward_code = RUN4_COLLECT_WOOD
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe"], lib=lib)
+    run.step(); run.step()  # extract(load) -> rewards -> plan
+    p = plan(run.lib, "wood_pickaxe")
+    res = SimpleNamespace(total_attempts=0, max_pos=2, frames=1000)
+    run._handle_stall("make_wood_pickaxe", p, res)
+    assert run.state["stage"] == "rewards" and run.state["pending"] == ["collect_wood"]
+    ev = [e for e in _events(run) if e["event"] in ("target_never_reached", "revalidation_failed")]
+    assert ev[0]["stalled_skill"] == "collect_wood" and ev[1]["skill"] == "collect_wood"

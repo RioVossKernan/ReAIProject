@@ -70,7 +70,7 @@ No official SCALAR code is released, so everything below is reconstructed from t
 **Milestones (§8)**
 - [x] **M1:** oracle `collect_wood` learned on CPU (91% success in about 86k frames)
 - [x] **M2:** oracle chain to `wood_pickaxe`, all stages graduated on CPU
-- [~] **M3:** walking skeleton passes end to end **with a scripted LLM** (rulebook → train → analysis → graduated → eval, with interrupt and resume). With the real LLM on OSCAR: runs 1–3 (Qwen3-14B) got stuck on wood_pickaxe; the fixes are in PR #10. Next: skeleton4 with `submit.sh api`.
+- [~] **M3:** walking skeleton passes end to end **with a scripted LLM** (rulebook → train → analysis → graduated → eval, with interrupt and resume). With the real LLM on OSCAR: runs 1–3 (Qwen3-14B) got stuck on wood_pickaxe. Run 4 (Claude Sonnet 5.5) graduated the 3 survival skills, collect_wood and place_table (trajectory analysis corrected the table to 2 wood), then stalled: collect_wood's code required a newly unlocked achievement, so its second use in the plan never finished. Fixed (prompt, a repeat-execution validation check, stall detection that revalidates earlier skills). Next: skeleton5.
 - [x] **M4:** fault injection (5 wood instead of 1) corrected by trajectory analysis. This also showed the policy compensating for a missing table by placing one inside the skill; the success prompt now attributes consumption only to the step that produced the gain.
 - [ ] **M5:** oracle diamond on OSCAR (`submit.sh rl -- run.library=oracle`)
 - [ ] **M6:** full diamond run from the rulebook

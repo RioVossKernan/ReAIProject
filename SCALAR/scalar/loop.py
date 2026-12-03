@@ -45,6 +45,7 @@ from scalar.rl.ppo import make_optimizer, reset_head_opt_state
 from scalar.rl.trainer import build_stage, train_stage
 from scalar.skills.library import SkillLibrary
 from scalar.skills.oracle import oracle_library
+from scalar.skills.validate import validate_skill
 
 EXIT_DONE, EXIT_STUCK, EXIT_CACHE_MISS, EXIT_STOPPED, EXIT_STAGE_REACHED = 0, 2, 3, 4, 5
 MAX_PROPOSALS_PER_KEY = 3
@@ -387,9 +388,37 @@ class Run:
             st["status"] = "graduated"
             return self.go("plan", stage_frames=0, train_survival_key=None)
         # budget exhausted
+        if res.total_attempts == 0 and len(prefix.steps) > 1 and not self.state.get("train_survival_key"):
+            return self._handle_stall(name, prefix, res)
         if self.cfg.analysis.enabled and st["revisions"] < int(self.cfg.analysis.max_revisions_per_skill):
             return self.go("analyze_failure")
         return self._give_up(name, f"skill {name} did not reach {threshold:.0%} (got {res.success_rate:.1%}) and has no revisions left")
+
+    def _handle_stall(self, name, prefix, res):
+        """The target was never attempted: every env stalled at an earlier plan step, so
+        analysing the target's (non-existent) trajectories can't help (OSCAR run 4).
+        Re-check the earlier skills' code with the current validator and regenerate
+        any that fail; otherwise stop with a reason that names the stalled step."""
+        stall = prefix.steps[min(res.max_pos, len(prefix.steps) - 1)].skill
+        self.event({"event": "target_never_reached", "skill": name, "stalled_at_step": res.max_pos,
+                    "stalled_skill": stall, "frames": res.frames})
+        bad = {}
+        for s in dict.fromkeys(st.skill for st in prefix.steps[:-1]):
+            _, errs = validate_skill(self.lib[s], n_values=tuple(self.cfg.skills.validate_n))
+            if errs:
+                bad[s] = errs
+        if not bad:
+            st = self.skill_state(stall)
+            st["status"] = "stuck"
+            raise Stuck(f"plan step {res.max_pos} ({stall}) never completed while training {name}; "
+                        "its code passes validation, so this needs a closer look")
+        for s, errs in bad.items():
+            self.event({"event": "revalidation_failed", "skill": s, "errors": errs[:3]})
+            self.lib[s].reward_code = None
+            self.skill_state(s)["status"] = "untrained"
+            self.reset_skill_head(s)
+        self.save_library("revalidation: " + ", ".join(bad))
+        return self.go("rewards", pending=list(bad), stage_frames=0)
 
     def _collect(self, name: str):
         budget, _ = self._budget(name)

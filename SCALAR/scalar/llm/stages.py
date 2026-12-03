@@ -148,11 +148,19 @@ def reward_targets(skill: Skill) -> str:
     prompt's `>= n` example, the model wrote code that needs 2 pickaxes at n=2,
     failed validation 4 times, and the planner got stuck."""
     lines = []
+    repeatable = any(g.type != "achievement" for g in skill.gain.values())
     for key, g in skill.gain.items():
         amts = [max(1, g.amount(n)) for n in (1, 2, 3)]
         if g.type == "achievement":
-            lines.append(f"- {key} [achievement]: done when `curr.achievements[A.{key.upper()}]` is True "
-                         f"and `start.achievements[A.{key.upper()}]` was False. Ignore n.")
+            if repeatable:
+                # OSCAR run 4: `wood_ok & achievement-newly-unlocked` made the second
+                # collect_wood in a plan impossible (achievements unlock once per episode).
+                lines.append(f"- {key} [achievement]: do NOT use it in task_is_done. An achievement unlocks only "
+                             f"once per episode, but this skill can run several times in one episode (the plan may "
+                             f"need it again later), so the check must rely on the other gains listed here.")
+            else:
+                lines.append(f"- {key} [achievement]: done when `curr.achievements[A.{key.upper()}]` is True "
+                             f"and `start.achievements[A.{key.upper()}]` was False. Ignore n.")
             continue
         field = f"inventory.{key}" if g.type == "inventory" else key
         if len(set(amts)) == 1:
