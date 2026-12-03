@@ -3,3 +3,5 @@ runs/
 __pycache__/
 *.pyc
 .pytest_cache/
+# results/ is ignored by the repo root .gitignore; SCALAR keeps its paper results here
+!results/

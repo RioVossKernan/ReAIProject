@@ -18,6 +18,7 @@ python -m scalar.loop [--config FILE] run.dir=runs/x [overrides...]   # main loo
 python -m scalar.loop run.dir=runs/oracle run.library=oracle            # oracle skills, no LLM
 python -m scalar.eval --run runs/x                                      # evaluation -> runs/x/eval_*.json
 python -m scalar.tools.benchmark_throughput --num-envs 512 1024
+python -m scalar.tools.archive_run runs/x <name> --note "..."           # copy a finished run into results/<name>/ for the paper
 python -m scalar.tools.llm_benchmark --out bench.json llm.model=... llm.base_url=...
 ```
 
@@ -32,7 +33,8 @@ python -m scalar.tools.llm_benchmark --out bench.json llm.model=... llm.base_url
 | Trajectory collection/summaries, spec revision | `scalar/analysis/*.py` | `tests/test_analysis.py` (incl. M4) |
 | Main loop (state machine) | `scalar/loop.py` | `tests/test_loop.py` (incl. walking skeleton, staged handoff) |
 | Evaluation | `scalar/eval.py` | in `tests/test_loop.py` |
-| Benchmarks | `scalar/tools/*.py` | `tests/test_llm.py` (LLM benchmark) |
+| Benchmarks, result archiving | `scalar/tools/*.py` | `tests/test_llm.py` (LLM benchmark), `tests/test_loop.py` (archive) |
+| Archived results for the paper | `results/` (index in `results/README.md`) | |
 | OSCAR scripts | `slurm/*` | syntax + local dry run only |
 | Shared test helper: oracle-answering fake LLM | `tests/helpers.py` | |
 

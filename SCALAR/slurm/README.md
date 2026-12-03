@@ -66,6 +66,7 @@ Every run lives in `$SCALAR_RUNS_ROOT/<name>_<time>_<rand>/` (default `/oscar/sc
 - `<run>/logs/events.jsonl`: every decision (plans, revisions with diffs, proposals, stuck reasons)
 - `<run>/logs/metrics.jsonl`: training metrics; `<run>/library/v*.json`: every skill-library version
 - `<run>/vllm-<job>.log`: the LLM server log
+- When a run is worth citing: `$SCALAR_VENV/bin/python -m scalar.tools.archive_run <run> <name>` copies its small files into `SCALAR/results/<name>/` (see `results/README.md`)
 - Loop exit codes: `0` done · `2` stuck (read `state.json` → `stuck_reason`) · `3` LLM needed (staged) · `4` stopped for walltime · `5` reached the stop stage (staged)
 
 Walltime: jobs request `--signal=B:USR1@600`, so 10 minutes before the limit SCALAR checkpoints and the job resubmits itself (capped by `SCALAR_MAX_RESUBMITS`, default 30). With a free account's `gpu` limits (2 GPUs, 5760 GPU-min of running jobs), run one `run` job at a time, or `rl` jobs in parallel.

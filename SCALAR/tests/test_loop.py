@@ -318,3 +318,35 @@ def test_stall_before_target_regenerates_failing_prefix_code(tmp_path):
     assert run.state["stage"] == "rewards" and run.state["pending"] == ["collect_wood"]
     ev = [e for e in _events(run) if e["event"] in ("target_never_reached", "revalidation_failed")]
     assert ev[0]["stalled_skill"] == "collect_wood" and ev[1]["skill"] == "collect_wood"
+
+
+def test_archive_run_copies_small_files_and_writes_provenance(tmp_path, monkeypatch):
+    import gzip
+    from scalar.tools import archive_run
+    run = tmp_path / "oracle-diamond_x"
+    (run / "logs").mkdir(parents=True)
+    (run / "library").mkdir()
+    (run / "ckpt").mkdir()
+    (run / "llm_cache").mkdir()
+    (run / "state.json").write_text('{"stage": "done"}')
+    (run / "config.json").write_text("{}")
+    (run / "library" / "latest.json").write_text("{}")
+    (run / "ckpt" / "params.msgpack").write_bytes(b"x" * 10)
+    (run / "llm_cache" / "a.json").write_text("{}")
+    (run / "logs" / "events.jsonl").write_text(
+        json.dumps({"event": "train_end", "skill": "collect_wood", "status": "graduated", "success_rate": 0.9, "frames": 100}) + "\n"
+        + json.dumps({"event": "done", "goal_skill": "collect_wood"}) + "\n")
+    (run / "logs" / "metrics.jsonl").write_text("x" * (archive_run.GZIP_OVER + 1))
+    (run / "eval_seed123.json").write_text(json.dumps({"episodes": 256, "goal_success": 0.703125, "deaths": 0.3046875,
+                                                        "completed": {"0:collect_wood(1)": 1.0}}))
+    (run / "slurm-rl-10018257.out").write_text("== repo abc1234 | run dir x\n")
+    monkeypatch.setattr(archive_run, "RESULTS", tmp_path / "results")
+    out = archive_run.archive(run, "m5_oracle")
+    prov = json.loads((out / "provenance.json").read_text())
+    assert prov["git_commits"] == ["abc1234"] and prov["slurm_jobs"] == ["rl:10018257"]
+    assert "logs/metrics.jsonl.gz" in prov["files"] and gzip.open(out / "logs/metrics.jsonl.gz").read(1) == b"x"
+    assert not (out / "ckpt").exists() and not (out / "llm_cache").exists()
+    md = (out / "summary.md").read_text()
+    assert "70.3%" in md and "64.4% – 75.6%" in md and "| collect_wood | graduated |" in md
+    with pytest.raises(SystemExit):
+        archive_run.archive(run, "m5_oracle")
