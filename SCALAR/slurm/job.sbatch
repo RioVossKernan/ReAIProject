@@ -47,6 +47,7 @@ case $SCALAR_MODE in
     case $code in 0) follow_up eval ;; 4) follow_up run ;; esac ;;
   api)   # Claude API (configs/anthropic.yaml): no vLLM server, the GPU is for training
     [[ -n ${ANTHROPIC_API_KEY:-} ]] || { echo "api mode needs ANTHROPIC_API_KEY (export it in ~/.reai_oscar.env)" >&2; exit 1; }
+    python -c "import anthropic" 2>/dev/null || { echo "api mode needs the anthropic package: ~/.local/bin/uv pip install --python $SCALAR_VENV/bin/python anthropic==2.16.0" >&2; exit 1; }
     run_py "${loop[@]}"; code=$?
     case $code in 0) follow_up eval ;; 4) follow_up api ;; esac ;;
   rl)

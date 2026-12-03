@@ -11,7 +11,7 @@ SCALAR's LLM calls go to the Claude API (`configs/anthropic.yaml`, model `claude
 server or model weights are needed. One-time, on a login node:
 ```bash
 echo 'export ANTHROPIC_API_KEY=<your key>' >> ~/.reai_oscar.env && chmod 600 ~/.reai_oscar.env
-SCALAR/slurm/setup_oscar.sh --no-model     # or just: uv pip install --python ~/reai/scalar-venv/bin/python anthropic==2.16.0
+SCALAR/slurm/setup_oscar.sh --no-model     # or just: ~/.local/bin/uv pip install --python ~/reai/scalar-venv/bin/python anthropic==2.16.0
 ```
 Then use mode `api` (1 GPU) wherever the steps below say `run`:  `SCALAR/slurm/submit.sh api -n skeleton -- run.goal_key=wood_pickaxe`.
 The sections below describe the self-hosted vLLM path.
