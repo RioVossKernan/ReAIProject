@@ -1,0 +1,63 @@
+{
+  "evidence": {
+    "seeds": [
+      101,
+      102
+    ],
+    "sampling_seed": 42,
+    "warmup_steps": 9,
+    "clip_steps": 4,
+    "episode_steps": 80,
+    "candidate_actions": [
+      0,
+      1,
+      5,
+      8
+    ],
+    "real_probe_manifest": "Comparison_Conditions/runs/real-probes/evidence/manifest.json"
+  },
+  "rulebook": {
+    "adapter": "Comparison_Conditions.integrations:rulebook_pending",
+    "inference": {
+      "model": "SET_SHARED_VLM_MODEL",
+      "temperature": 0,
+      "max_tokens": 2048
+    }
+  },
+  "scalar": {
+    "llm": {
+      "model": "SET_SHARED_TEXT_MODEL",
+      "base_url": "http://127.0.0.1:8000/v1",
+      "api_key_env": "SCALAR_API_KEY",
+      "temperature": 0,
+      "max_tokens": 2048,
+      "timeout_s": 120,
+      "cache": true,
+      "max_retries": 2
+    },
+    "ppo": {
+      "num_envs": 2,
+      "num_steps": 4,
+      "num_minibatches": 2,
+      "update_epochs": 1,
+      "trunk_width": 16,
+      "head_width": 8
+    },
+    "training": {
+      "min_attempts": 1,
+      "skill_timeout": 16
+    }
+  },
+  "training": {
+    "seeds": [
+      201
+    ],
+    "evaluation_seed": 301,
+    "evaluation_episodes": 2,
+    "evaluation_max_steps": 80,
+    "frames_per_skill": [
+      8,
+      16
+    ]
+  }
+}

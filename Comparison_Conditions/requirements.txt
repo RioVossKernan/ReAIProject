@@ -1,0 +1,6 @@
+numpy
+pillow
+imageio
+opensimplex
+ruamel.yaml
+matplotlib
