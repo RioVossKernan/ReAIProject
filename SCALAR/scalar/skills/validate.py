@@ -135,7 +135,8 @@ def validate_compiled(skill: Skill, fns: CompiledSkillFns, n: int = 1) -> list[s
             r_none = float(fns.reward(st, st, st, jnp.int32(n)))
         except Exception as e:
             return errs + [f"code failed on synthetic states: {type(e).__name__}: {str(e)[:200]}"]
-        gains = ", ".join(f"{k} (+{g.amount(n)})" for k, g in skill.gain.items())
+        gains = ", ".join(f"{k} +{max(1, g.amount(n))}, from its gain expression `{g.expression}` at n={n}"
+                          for k, g in skill.gain.items())
         if not d_succ:
             errs.append(f"task_is_done is False in a state where the declared gain was obtained ({gains}); it must be True")
         if d_none:

@@ -229,5 +229,42 @@ def test_proposal_retry_includes_previous_errors(tmp_path):
     run.step()                      # plan: gap -> proposal 2 (with errors)
     props = [m for t, m in calls if t.startswith("propose:coal")]
     assert len(props) == 2
-    assert "rejected because" not in props[0][1]["content"]
-    assert "rejected because" in props[1][1]["content"] and "'zombie'" in props[1][1]["content"]
+    assert "failed because" not in props[0][1]["content"]
+    assert "failed because" in props[1][1]["content"] and "'zombie'" in props[1][1]["content"]
+
+
+def test_reward_targets_spell_out_constant_amounts():
+    """OSCAR run 3: tool gains are `lambda n: 1`; the prompt must not suggest `>= n` for them."""
+    from scalar.llm.stages import reward_targets
+    lib = oracle_library()
+    t = reward_targets(lib["make_wood_pickaxe"])
+    assert "do NOT compare against n" in t and ">= 1" in t
+    assert ">= n" in reward_targets(lib["collect_wood"])
+
+
+def test_dropped_proposal_makes_next_proposal_a_new_request(tmp_path):
+    """OSCAR run 3: the proposal was valid but its reward code always failed; the next
+    proposals were identical cached requests, so the run got stuck within a second."""
+    lib = oracle_library()
+    lib.remove("make_wood_pickaxe")
+    bad_code = ("def task_is_done(prev, curr, start, n):\n"
+                "    return (curr.inventory.wood_pickaxe - start.inventory.wood_pickaxe) >= n\n"
+                "def task_reward(prev, curr, start, n):\n"
+                "    return (curr.inventory.wood_pickaxe - prev.inventory.wood_pickaxe).astype(jnp.float32)\n")
+    calls, base = [], oracle_responder()
+
+    def responder(tag, msgs):
+        calls.append((tag, msgs))
+        if tag.startswith("reward_code:make_wood_pickaxe"):
+            return json.dumps({"code": bad_code})
+        return base(tag, msgs)
+
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe"], lib=lib,
+                      llm=FakeLLM(responder))
+    for _ in range(5):  # extract -> rewards -> plan (propose) -> rewards (fails, dropped) -> plan (propose again)
+        run.step()
+    props = [m for t, m in calls if t.startswith("propose:wood_pickaxe")]
+    assert len(props) >= 2
+    assert "was dropped" in props[-1][1]["content"] and "lambda n: 1" in props[-1][1]["content"]
+    rc = [m for t, m in calls if t.startswith("reward_code:make_wood_pickaxe")]
+    assert "do NOT compare against n" in rc[0][1]["content"]

@@ -165,7 +165,7 @@ def test_prompts_have_no_unfilled_placeholders():
         stages.render("prereqs", RULEBOOK=RULEBOOK, SKILLS=stages.gains_listing(lib), SKILL=stages.skill_json(s),
                       SKILL_NAME=s.name, GAIN_KEYS="a"),
         stages.render("reward_design", SKILL=stages.skill_json(s)),
-        stages.render("reward_code", SKILL=stages.skill_json(s), DESIGN="{}"),
+        stages.render("reward_code", SKILL=stages.skill_json(s), DESIGN="{}", TARGETS=stages.reward_targets(s)),
         stages.render("traj_success", SKILL="x", SKILLS="y", GAIN_KEYS="z", TRAJECTORIES="t"),
         stages.render("traj_failure", SKILL="x", SKILLS="y", GAIN_KEYS="z", TRAJECTORIES="t", RULEBOOK="r",
                       SUCCESS_RATE="1%", FRAMES="10"),

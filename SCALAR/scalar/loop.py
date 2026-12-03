@@ -191,6 +191,12 @@ class Run:
                                                  validate_n=tuple(self.cfg.skills.validate_n))
                 if errs:
                     self.event({"event": "reward_codegen_failed_dropping_skill", "skill": name, "errors": errs})
+                    # A later proposal for these keys must not be the same (cached) request:
+                    # tell it why this skill was dropped (OSCAR run 3 looped on a cached proposal).
+                    pe = self.state.setdefault("proposal_errors", {})
+                    for k in self.lib[name].gain:
+                        pe[k] = [f"skill {name!r} was dropped: no valid reward code could be written for it: " + e
+                                 for e in errs[:3]]
                     self.lib.remove(name)
                 else:
                     self.lib.replace(s)
@@ -299,7 +305,7 @@ class Run:
             problem = str(e)
             prev = self.state.setdefault("proposal_errors", {}).get(e.missing_key)
             if prev:  # a retry must differ from the last (cached) attempt, and say what went wrong
-                problem += ("\nAn earlier proposal for this key was rejected because:\n- " + "\n- ".join(prev[:5])
+                problem += ("\nAn earlier attempt to get a skill for this key failed because:\n- " + "\n- ".join(prev[:5])
                             + f"\n(attempt {n + 1} of {MAX_PROPOSALS_PER_KEY})")
             s, errs = stages.propose_skill(self.llm, self.rulebook, self.lib, e.missing_key, problem,
                                            max_retries=int(self.cfg.llm.max_retries))

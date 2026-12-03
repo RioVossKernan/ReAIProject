@@ -141,6 +141,31 @@ def infer_prereqs(llm, rulebook: str, lib: SkillLibrary, name: str, max_retries:
 
 
 # ------------------------------------------------------------------ E.3
+def reward_targets(skill: Skill) -> str:
+    """What task_is_done must check, per gain, with the amounts spelled out.
+
+    OSCAR run 3: a proposed tool skill had the gain `lambda n: 1`; following the
+    prompt's `>= n` example, the model wrote code that needs 2 pickaxes at n=2,
+    failed validation 4 times, and the planner got stuck."""
+    lines = []
+    for key, g in skill.gain.items():
+        amts = [max(1, g.amount(n)) for n in (1, 2, 3)]
+        if g.type == "achievement":
+            lines.append(f"- {key} [achievement]: done when `curr.achievements[A.{key.upper()}]` is True "
+                         f"and `start.achievements[A.{key.upper()}]` was False. Ignore n.")
+            continue
+        field = f"inventory.{key}" if g.type == "inventory" else key
+        if len(set(amts)) == 1:
+            amt, how = str(amts[0]), f"always {amts[0]}, whatever n is: do NOT compare against n"
+        elif amts == [1, 2, 3]:
+            amt, how = "n", "equal to n"
+        else:
+            amt, how = "<amount>", f"compute it from n with jnp operations (n=1 -> {amts[0]}, n=2 -> {amts[1]}, n=3 -> {amts[2]})"
+        lines.append(f"- {key} [{g.type}]: gain expression `{g.expression}`, so the amount is {how}. "
+                     f"Example: `(curr.{field} - start.{field}) >= {amt}`")
+    return "\n".join(lines)
+
+
 def generate_reward(llm, skill: Skill, attempts: int = 4, validate_n=(1, 2)) -> tuple[Skill, list[str]]:
     sj = skill_json(skill)
     design, errs = ask_json(
@@ -158,7 +183,7 @@ def generate_reward(llm, skill: Skill, attempts: int = 4, validate_n=(1, 2)) -> 
         _, e = validate_skill(cand, n_values=tuple(validate_n))
         return e
 
-    obj, errs = ask_json(llm, system(), render("reward_code", SKILL=sj, DESIGN=design_txt),
+    obj, errs = ask_json(llm, system(), render("reward_code", SKILL=sj, DESIGN=design_txt, TARGETS=reward_targets(skill)),
                          tag=f"reward_code:{skill.name}", validate=validate, max_retries=attempts - 1)
     if errs:
         return skill, errs
