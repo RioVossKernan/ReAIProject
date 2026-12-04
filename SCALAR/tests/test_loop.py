@@ -393,3 +393,27 @@ def test_archive_run_copies_small_files_and_writes_provenance(tmp_path, monkeypa
     assert "70.3%" in md and "64.4% – 75.6%" in md and "| collect_wood | graduated |" in md
     with pytest.raises(SystemExit):
         archive_run.archive(run, "m5_oracle")
+
+
+def test_trajectory_collection_starts_from_saved_frontier(tmp_path):
+    """OSCAR run 6: collect_diamond's failure analysis got 0 segments, because collection began
+    in fresh worlds and none finished the 13-step prefix in time. Training's frontier states
+    are now saved and collection starts there."""
+    import jax
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe", "ppo.num_envs=8",
+                                       "analysis.collect_envs=8", "analysis.collect_steps=40",
+                                       "training.skill_timeout=10"])
+    run.step(); run.step()  # extract(load) -> rewards -> plan
+    name = "make_wood_pickaxe"
+    stage, p = run._stage_for(name, 1000)
+    carry, _ = stage.executor.init(jax.random.PRNGKey(1), 8)
+    assert run._load_frontier(name, p, stage.executor) is None
+    run._save_frontier(name, p, carry)  # nothing reached the frontier: no file
+    assert not run._frontier_path().exists()
+    carry = carry.replace(fr_valid=carry.fr_valid.at[:3].set(True))
+    run._save_frontier(name, p, carry)
+    fr = run._load_frontier(name, p, stage.executor)
+    assert fr is not None and jax.tree_util.tree_leaves(fr[1])[0].shape[0] == 3
+    assert run._load_frontier("collect_wood", p, stage.executor) is None  # other skill: ignored
+    segs = run._collect(name)
+    assert segs and segs[0].from_frontier and all(s.outcome in ("success", "death", "timeout") for s in segs)

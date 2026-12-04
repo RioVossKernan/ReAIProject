@@ -31,6 +31,8 @@ import sys
 import time
 
 import jax
+import jax.numpy as jnp
+import numpy as np
 from flax import serialization
 
 from scalar.analysis.revise import apply_revision
@@ -372,6 +374,7 @@ class Run:
             ckpt_every=int(self.cfg.training.ckpt_every_updates), should_stop=lambda: self.stop_requested)
         self.params, self.opt_state = rs.params, rs.opt_state
         self.save_params()
+        self._save_frontier(name, prefix, rs.carry)
         used = res.frames - start_frames
         st["frames"] += used
         st["success_rate"] = res.success_rate
@@ -420,12 +423,44 @@ class Run:
         self.save_library("revalidation: " + ", ".join(bad))
         return self.go("rewards", pending=list(bad), stage_frames=0)
 
+    def _frontier_path(self):
+        return self.dir / "ckpt" / "frontier.npz"
+
+    def _save_frontier(self, name: str, prefix, carry):
+        """Keep some of training's frontier states (envs that got through the whole prefix) so
+        trajectory analysis can start there. Without them, a long prefix that fresh worlds
+        rarely finish gives no target attempts to analyze (OSCAR run 6, collect_diamond)."""
+        path = self._frontier_path()
+        valid = np.flatnonzero(np.asarray(jax.device_get(carry.fr_valid)))
+        if len(prefix.steps) < 2 or len(valid) == 0:
+            path.unlink(missing_ok=True)
+            return
+        idx = valid[: int(self.cfg.analysis.collect_envs)]
+        leaves = [np.asarray(jax.device_get(x))[idx] for x in jax.tree_util.tree_leaves((carry.fr_state, carry.fr_z))]
+        tmp = path.with_suffix(".tmp.npz")
+        np.savez(tmp, *leaves, skill=np.array(name), prefix=np.array(str(prefix)))
+        tmp.replace(path)
+
+    def _load_frontier(self, name: str, prefix, executor):
+        path = self._frontier_path()
+        if not path.exists():
+            return None
+        with np.load(path) as f:
+            if str(f["skill"]) != name or str(f["prefix"]) != str(prefix):
+                return None
+            carry, _ = executor.init(jax.random.PRNGKey(0), 1)
+            treedef = jax.tree_util.tree_structure((carry.fr_state, carry.fr_z))
+            leaves = [jnp.asarray(f[f"arr_{i}"]) for i in range(treedef.num_leaves)]
+        return jax.tree_util.tree_unflatten(treedef, leaves)
+
     def _collect(self, name: str):
         budget, _ = self._budget(name)
-        stage, _ = self._stage_for(name, budget)
+        stage, p = self._stage_for(name, budget)
         a = self.cfg.analysis
         key = jax.random.PRNGKey(int(self.cfg.run.seed) * 31 + self.state["iterations"])
-        return collect_segments(stage, self.params, key, int(a.collect_envs), int(a.collect_steps))
+        frontier = self._load_frontier(name, p, stage.executor)
+        self._collected_from_frontier = frontier is not None
+        return collect_segments(stage, self.params, key, int(a.collect_envs), int(a.collect_steps), frontier=frontier)
 
     def _analysis_text(self, kind: str, name: str) -> str:
         """Trajectory summaries for the LLM, cached on disk so that in staged mode
@@ -437,7 +472,8 @@ class Run:
         segs = self._collect(name)
         wins = [s for s in segs if s.outcome == "success"]
         fails = [s for s in segs if s.outcome != "success"]
-        self.event({"event": "trajectories", "skill": name, "kind": kind, "segments": len(segs), "successes": len(wins)})
+        self.event({"event": "trajectories", "skill": name, "kind": kind, "segments": len(segs), "successes": len(wins),
+                    "from_frontier": getattr(self, "_collected_from_frontier", False)})
         if kind == "success":
             text = summarize_many(wins, int(self.cfg.analysis.num_trajectories))
         else:
