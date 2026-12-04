@@ -24,3 +24,4 @@ Checkpoints and `llm_cache/` are never copied; they stay in the run dir on OSCAR
 | Folder | Milestone | Setup | Goal success (95% CI) | Deaths | Frames | Wall time | Commit |
 |---|---|---|---|---|---|---|---|
 | `m5_oracle_diamond` | M5 | Hand-written oracle skills, no LLM, goal diamond, 1 GPU (`gpu` partition) | 70.3% (64.4–75.6) | 30.5% | 144.0M (131M of them on `collect_diamond`) | 37 min training + 41 s eval | `1d222e4` |
+| `m3_skeleton5` | M3 | Claude Sonnet 5.5 (`configs/anthropic.yaml`), Crafter rulebook, goal wood_pickaxe, 1 GPU | 84.8% (79.9–88.7) | 15.2% | 4.2M | 17 min (49 LLM calls, 48 from cache) + 42 s eval | `3de33f8` (training), `1d8d196` (eval) |
