@@ -417,3 +417,37 @@ def test_trajectory_collection_starts_from_saved_frontier(tmp_path):
     assert run._load_frontier("collect_wood", p, stage.executor) is None  # other skill: ignored
     segs = run._collect(name)
     assert segs and segs[0].from_frontier and all(s.outcome in ("success", "death", "timeout") for s in segs)
+
+
+def test_eval_reports_death_causes():
+    import jax
+    import jax.numpy as jnp
+    from craftax.craftax_classic.envs.craftax_symbolic_env import CraftaxClassicSymbolicEnvNoAutoReset
+    from scalar.env.abstract_state import M, abstract_state
+    from scalar.eval import DEATH_CAUSES, LAVA, death_cause, evaluate
+    from scalar.rl import networks
+    from scalar.rl.executor import NUM_ACTIONS
+    from scalar.rl.trainer import build_stage
+    env = CraftaxClassicSymbolicEnvNoAutoReset()
+    _, s = env.reset_env(jax.random.PRNGKey(0), env.default_params)
+    z = abstract_state(s)
+    far = z.replace(mob_dist=jnp.full_like(z.mob_dist, 99), food=jnp.int32(5), drink=jnp.int32(5), energy=jnp.int32(5))
+    cause = lambda pre, st: DEATH_CAUSES[int(death_cause(pre, st))]
+    assert cause(far, s) == "other"
+    assert cause(far.replace(drink=jnp.int32(0)), s) == "starvation"
+    assert cause(far.replace(mob_dist=far.mob_dist.at[M.ZOMBIE].set(1)), s) == "zombie"
+    assert cause(far.replace(mob_dist=far.mob_dist.at[M.SKELETON].set(3)), s) == "skeleton"
+    p = s.player_position
+    assert cause(far.replace(drink=jnp.int32(0)), s.replace(map=s.map.at[p[0], p[1]].set(LAVA))) == "lava"
+
+    cfg = load_config(None, ["survival.enabled=false", "run.goal_key=wood_pickaxe", "training.skill_timeout=50"])
+    lib = oracle_library()
+    obs_dim = build_stage(cfg, lib, plan(lib, "wood_pickaxe"), 1).executor.obs_dim
+    c = cfg.ppo
+    params = networks.init_params(jax.random.PRNGKey(0), obs_dim, NUM_ACTIONS, int(cfg.skills.max_skills),
+                                  int(c.trunk_width), int(c.head_width), int(c.head_layers))
+    res = evaluate(cfg, lib, params, episodes=16, max_steps=200)
+    d = res["death_causes"]
+    assert set(d["causes"]) == set(DEATH_CAUSES) and 0.0 <= d["during_survival_interrupt"] <= 1.0
+    if res["deaths"] > 0:
+        assert abs(sum(d["causes"].values()) - 1.0) < 1e-6 and abs(sum(d["at_step"].values()) - 1.0) < 1e-6

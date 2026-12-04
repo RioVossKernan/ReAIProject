@@ -5,6 +5,8 @@ Metrics (one episode per env):
   achievements      per-achievement unlock rate at episode end (Crafter-style), plus the Crafter score
   completed         fraction of episodes that completed each plan step
   deaths / timeouts / mean_length
+  death_causes      share of deaths by cause (lava / zombie / skeleton / starvation = food, drink or
+                    energy at 0 / other), the plan step at death, and how many died during a survival interrupt
 
     python -m scalar.eval --run runs/myrun [--episodes 256]
 """
@@ -17,16 +19,32 @@ import pathlib
 import jax
 import jax.numpy as jnp
 import numpy as np
+from craftax.craftax_classic.constants import BlockType
 from flax import serialization
 
 from scalar.config import Config, load_config, resolve_path
-from scalar.env.abstract_state import ACHIEVEMENT_NAMES
+from scalar.env.abstract_state import ACHIEVEMENT_NAMES, M
 from scalar.planner.planner import plan
 from scalar.rl import networks
 from scalar.rl.executor import NUM_ACTIONS
 from scalar.rl.ppo import PPOStage
 from scalar.rl.trainer import build_stage
 from scalar.skills.library import SkillLibrary
+
+
+DEATH_CAUSES = ("lava", "zombie", "skeleton", "starvation", "other")
+LAVA = BlockType.LAVA.value
+
+
+def death_cause(pre, post_state):
+    """Index into DEATH_CAUSES for an agent that died on this step. pre: abstract state before
+    the step; post_state: env state after it. Checked in order; lava kills instantly."""
+    pos = post_state.player_position
+    lava = post_state.map[pos[0], pos[1]] == LAVA
+    zombie = pre.mob_dist[M.ZOMBIE] <= 1
+    skeleton = pre.mob_dist[M.SKELETON] <= 4
+    starving = (pre.food <= 0) | (pre.drink <= 0) | (pre.energy <= 0)
+    return jnp.select([lava, zombie, skeleton, starving], [0, 1, 2, 3], 4).astype(jnp.int32)
 
 
 def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: int, seed: int = 123,
@@ -45,6 +63,8 @@ def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: i
         acc = dict(done=z, success=z, death=z, timeout=z, length=jnp.zeros((episodes,), jnp.int32),
                    interrupts=jnp.zeros((episodes,), jnp.int32),
                    max_pos=jnp.zeros((episodes,), jnp.int32),
+                   cause=jnp.full((episodes,), -1, jnp.int32), death_pos=jnp.full((episodes,), -1, jnp.int32),
+                   death_surv=z,
                    ach=jnp.zeros((episodes, len(ACHIEVEMENT_NAMES)), bool))
 
         def cond(state):
@@ -68,6 +88,9 @@ def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: i
                 interrupts=acc["interrupts"] + (live & info.interrupt).astype(jnp.int32),
                 max_pos=jnp.where(live, jnp.maximum(acc["max_pos"], cont.pos + info.success.astype(jnp.int32)), acc["max_pos"]),
                 ach=jnp.where(end[:, None], cont.state.achievements, acc["ach"]),
+                cause=jnp.where(end & info.game_over, jax.vmap(death_cause)(carry.z, cont.state), acc["cause"]),
+                death_pos=jnp.where(end & info.game_over, cont.pos, acc["death_pos"]),
+                death_surv=acc["death_surv"] | (end & info.game_over & info.surv),
             )
             return t + 1, carry2, obs2, new, key
 
@@ -79,6 +102,14 @@ def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: i
     acc = jax.device_get(run(params, jax.random.PRNGKey(seed)))
     ach = acc["ach"].mean(0) * 100
     reached = [(acc["max_pos"] > i).mean() for i in range(L)]
+    dead = acc["death"]
+    nd = max(int(dead.sum()), 1)
+    death_info = {
+        "causes": {c: float((acc["cause"][dead] == i).sum() / nd) for i, c in enumerate(DEATH_CAUSES)},
+        "at_step": {f"{i}:{p.steps[i].skill}": float((acc["death_pos"][dead] == i).sum() / nd)
+                    for i in range(L) if (acc["death_pos"][dead] == i).any()},
+        "during_survival_interrupt": float(acc["death_surv"][dead].sum() / nd),
+    }
     return {
         "plan": str(p), "episodes": episodes, "greedy": greedy,
         "goal_success": float(acc["success"].mean()),
@@ -86,6 +117,7 @@ def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: i
         "unfinished": float((~acc["done"]).mean()), "mean_length": float(acc["length"].mean()),
         "survival_skills": survival or {}, "mean_interrupts": float(acc["interrupts"].mean()),
         "completed": {f"{i}:{s.skill}({s.n})": float(r) for i, (s, r) in enumerate(zip(p.steps, reached))},
+        "death_causes": death_info,
         "achievements": {n: float(v) for n, v in zip(ACHIEVEMENT_NAMES, ach)},
         "crafter_score": float(np.exp(np.mean(np.log(1 + ach))) - 1),
     }

@@ -84,6 +84,11 @@ def summarize(name: str, run: pathlib.Path, evals: dict[str, dict], events: list
         if e.get("completed"):
             L += ["", "| Plan step | Completed |", "|---|---|"]
             L += [f"| {k} | {v:.1%} |" for k, v in e["completed"].items()]
+        dc = e.get("death_causes")
+        if dc:
+            L += ["", "Deaths by cause (share of deaths): " + ", ".join(f"{k} {v:.0%}" for k, v in dc["causes"].items()),
+                  "", "Deaths by plan step: " + ", ".join(f"{k} {v:.0%}" for k, v in dc["at_step"].items()),
+                  "", f"Died during a survival interrupt: {dc['during_survival_interrupt']:.0%}"]
         L.append("")
     ends = [ev for ev in events if ev.get("event") == "train_end"]
     if ends:
