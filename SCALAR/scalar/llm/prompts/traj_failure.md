@@ -21,6 +21,7 @@ A skill is failing during training. Its success rate is {{SUCCESS_RATE}} after {
 - If the agent died because food, drink or energy ran out, add the item requirements that make the skill faster (e.g. materials it otherwise wastes time collecting). Do not add achievement requirements for this.
 - Tools are durable and never consumed.
 - Keep the skill's purpose and primary gain.
+- KEY FORMAT: every key in requirements / consumption / gain is a plain lowercase name such as "wood", "crafting_table" or "place_table". Never write code here (not A.PLACE_TABLE, not z.inventory.wood).
 
 # Output
 Return ONLY valid JSON:

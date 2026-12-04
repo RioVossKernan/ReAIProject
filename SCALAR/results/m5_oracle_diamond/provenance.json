@@ -1,0 +1,25 @@
+{
+  "name": "m5_oracle_diamond",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/scalar/oracle-diamond_20261203-133246_vwK9",
+  "git_commits": [
+    "1d222e4"
+  ],
+  "slurm_jobs": [
+    "eval:10020721",
+    "rl:10018257"
+  ],
+  "archived_at": "2026-12-03T15:20:46",
+  "archived_from_commit": "5da9b1d",
+  "note": "M5: hand-written oracle skills, no LLM, goal diamond. Checks the RL side (PPO, skill chaining, survival interrupts) on its own.",
+  "files": [
+    "config.json",
+    "overrides.txt",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "eval_seed123.json",
+    "slurm/slurm-eval-10020721.out",
+    "slurm/slurm-rl-10018257.out"
+  ]
+}

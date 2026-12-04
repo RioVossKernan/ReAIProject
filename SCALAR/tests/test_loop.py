@@ -5,6 +5,7 @@ import pytest
 from scalar.config import load_config
 from scalar.llm.client import FakeLLM
 from scalar.loop import EXIT_CACHE_MISS, EXIT_DONE, EXIT_STOPPED, Run
+from scalar.planner.planner import plan
 from scalar.skills.oracle import oracle_library
 from tests.helpers import oracle_responder
 
@@ -206,3 +207,343 @@ def test_survival_drink_learns_and_interrupts_prevent_thirst(tmp_path):
     print("fraction of steps with drink == 0: without interrupts", dry_off, "with", dry_on)
     assert dry_off > 0.2, dry_off            # without interrupts the agent runs dry
     assert dry_on < dry_off / 3, (dry_on, dry_off)
+
+
+def test_proposal_retry_includes_previous_errors(tmp_path):
+    """OSCAR run 1: identical retries were answered from the cache with the same bad
+    proposal. A retry must carry the earlier rejection reasons (so it is a new request)."""
+    lib = oracle_library()
+    lib.remove("collect_coal")
+    bad = json.dumps({"skill_name": "collect_coal", "description": "", "gain": {"coal": {"type": "inventory", "expression": "lambda n: n"}},
+                      "requirements": {"M.ZOMBIE": "lambda n: 1"}, "consumption": {}, "ephemeral": False})
+    calls = []
+
+    def responder(tag, msgs):
+        calls.append((tag, msgs))
+        if tag.startswith("propose:"):
+            return bad
+        return oracle_responder()(tag, msgs)
+
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "llm.max_retries=0"], lib=lib, llm=FakeLLM(responder))
+    run.step(); run.step()          # extract(load) -> rewards -> plan
+    run.step()                      # plan: gap -> proposal 1 fails
+    run.step()                      # plan: gap -> proposal 2 (with errors)
+    props = [m for t, m in calls if t.startswith("propose:coal")]
+    assert len(props) == 2
+    assert "failed because" not in props[0][1]["content"]
+    assert "failed because" in props[1][1]["content"] and "'zombie'" in props[1][1]["content"]
+
+
+def test_reward_targets_spell_out_constant_amounts():
+    """OSCAR run 3: tool gains are `lambda n: 1`; the prompt must not suggest `>= n` for them."""
+    from scalar.llm.stages import reward_targets
+    lib = oracle_library()
+    t = reward_targets(lib["make_wood_pickaxe"])
+    assert "do NOT compare against n" in t and ">= 1" in t
+    assert ">= n" in reward_targets(lib["collect_wood"])
+
+
+def test_dropped_proposal_makes_next_proposal_a_new_request(tmp_path):
+    """OSCAR run 3: the proposal was valid but its reward code always failed; the next
+    proposals were identical cached requests, so the run got stuck within a second."""
+    lib = oracle_library()
+    lib.remove("make_wood_pickaxe")
+    bad_code = ("def task_is_done(prev, curr, start, n):\n"
+                "    return (curr.inventory.wood_pickaxe - start.inventory.wood_pickaxe) >= n\n"
+                "def task_reward(prev, curr, start, n):\n"
+                "    return (curr.inventory.wood_pickaxe - prev.inventory.wood_pickaxe).astype(jnp.float32)\n")
+    calls, base = [], oracle_responder()
+
+    def responder(tag, msgs):
+        calls.append((tag, msgs))
+        if tag.startswith("reward_code:make_wood_pickaxe"):
+            return json.dumps({"code": bad_code})
+        return base(tag, msgs)
+
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe"], lib=lib,
+                      llm=FakeLLM(responder))
+    for _ in range(5):  # extract -> rewards -> plan (propose) -> rewards (fails, dropped) -> plan (propose again)
+        run.step()
+    props = [m for t, m in calls if t.startswith("propose:wood_pickaxe")]
+    assert len(props) >= 2
+    assert "was dropped" in props[-1][1]["content"] and "lambda n: 1" in props[-1][1]["content"]
+    rc = [m for t, m in calls if t.startswith("reward_code:make_wood_pickaxe")]
+    assert "do NOT compare against n" in rc[0][1]["content"]
+
+
+# OSCAR run 4: collect_wood's code required the COLLECT_WOOD achievement to be newly
+# unlocked, so the second collect_wood in the plan never finished; the target was never
+# reached and failure analysis of the target had nothing to look at.
+RUN4_COLLECT_WOOD = """
+def task_is_done(prev, curr, start, n):
+    wood_ok = (curr.inventory.wood - start.inventory.wood) >= n
+    ach = curr.achievements[A.COLLECT_WOOD] & (~start.achievements[A.COLLECT_WOOD])
+    return jnp.logical_and(wood_ok, ach)
+
+def task_reward(prev, curr, start, n):
+    return (curr.inventory.wood - prev.inventory.wood).astype(jnp.float32)
+"""
+
+
+def test_validation_rejects_skill_that_cannot_repeat():
+    from scalar.skills.validate import validate_skill
+    s = oracle_library()["collect_wood"]
+    s.gain = {**s.gain, "collect_wood": type(s.gain["wood"])("achievement", "lambda n: 1")}
+    s.reward_code = RUN4_COLLECT_WOOD
+    _, errs = validate_skill(s)
+    assert any("executed a second time" in e for e in errs), errs
+    for sk in oracle_library():  # the oracle's code is unaffected
+        assert validate_skill(sk)[1] == [], sk.name
+
+
+PLACE_NEAR_TABLE = '''
+def task_is_done(prev, curr, start, n):
+    return curr.near_block[B.CRAFTING_TABLE] & ~start.near_block[B.CRAFTING_TABLE] & (curr.inventory.wood <= start.inventory.wood - 2)
+
+def task_reward(prev, curr, start, n):
+    return task_is_done(prev, curr, start, n).astype(jnp.float32)
+'''
+PLACE_NEEDS_ACHIEVEMENT = '''
+def task_is_done(prev, curr, start, n):
+    return curr.near_block[B.CRAFTING_TABLE] & curr.achievements[A.PLACE_TABLE] & ~start.achievements[A.PLACE_TABLE]
+
+def task_reward(prev, curr, start, n):
+    return task_is_done(prev, curr, start, n).astype(jnp.float32)
+'''
+PLACE_PLANT_FACING = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.facing_block == B.PLANT) & (prev.facing_block != B.PLANT) & curr.achievements[A.PLACE_PLANT]
+
+def task_reward(prev, curr, start, n):
+    return task_is_done(prev, curr, start, n).astype(jnp.float32)
+'''
+
+
+def test_validation_synthesizes_placed_gains():
+    """OSCAR run 5 dropped place_table/place_furnace/place_stone/place_plant: 'placed' gains were
+    not put into the synthetic states, so correct code looked like it never finished."""
+    from scalar.skills.spec import Gain
+    from scalar.skills.validate import validate_skill
+    lib = oracle_library()
+    s = lib["place_table"]
+    s.gain = {"crafting_table": Gain("placed", "lambda n: 1"), "place_table": Gain("achievement", "lambda n: 1")}
+    s.reward_code = PLACE_NEAR_TABLE
+    assert validate_skill(s)[1] == []
+    s.reward_code = PLACE_NEEDS_ACHIEVEMENT
+    assert any("executed a second time" in e for e in validate_skill(s)[1])
+    p = lib["place_table"]
+    p.name, p.requirements, p.consumption = "place_plant", {"sapling": "lambda n: 1"}, {"sapling": "lambda n: 1"}
+    p.gain = {"plant": Gain("placed", "lambda n: 1"), "place_plant": Gain("achievement", "lambda n: 1")}
+    p.reward_code = PLACE_PLANT_FACING
+    errs = validate_skill(p)[1]
+    assert not any("declared gain was obtained" in e for e in errs), errs
+
+
+def test_reward_targets_say_not_to_use_achievements_for_repeatable_skills():
+    from scalar.llm.stages import reward_targets
+    s = oracle_library()["collect_wood"]
+    s.gain = {**s.gain, "collect_wood": type(s.gain["wood"])("achievement", "lambda n: 1")}
+    assert "do NOT use it in task_is_done" in reward_targets(s)
+    z = oracle_library()["collect_wood"]
+    z.gain = {"defeat_zombie": type(s.gain["wood"])("achievement", "lambda n: 1")}
+    assert "Ignore n" in reward_targets(z)
+
+
+def test_stall_before_target_regenerates_failing_prefix_code(tmp_path):
+    from types import SimpleNamespace
+    lib = oracle_library()
+    lib["collect_wood"].reward_code = RUN4_COLLECT_WOOD
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe"], lib=lib)
+    run.step(); run.step()  # extract(load) -> rewards -> plan
+    p = plan(run.lib, "wood_pickaxe")
+    res = SimpleNamespace(total_attempts=0, max_pos=2, frames=1000)
+    run._handle_stall("make_wood_pickaxe", p, res)
+    assert run.state["stage"] == "rewards" and run.state["pending"] == ["collect_wood"]
+    ev = [e for e in _events(run) if e["event"] in ("target_never_reached", "revalidation_failed")]
+    assert ev[0]["stalled_skill"] == "collect_wood" and ev[1]["skill"] == "collect_wood"
+
+
+def test_archive_run_copies_small_files_and_writes_provenance(tmp_path, monkeypatch):
+    import gzip
+    from scalar.tools import archive_run
+    run = tmp_path / "oracle-diamond_x"
+    (run / "logs").mkdir(parents=True)
+    (run / "library").mkdir()
+    (run / "ckpt").mkdir()
+    (run / "llm_cache").mkdir()
+    (run / "state.json").write_text('{"stage": "done"}')
+    (run / "config.json").write_text("{}")
+    (run / "library" / "latest.json").write_text("{}")
+    (run / "ckpt" / "params.msgpack").write_bytes(b"x" * 10)
+    (run / "llm_cache" / "a.json").write_text("{}")
+    (run / "logs" / "events.jsonl").write_text(
+        json.dumps({"event": "train_end", "skill": "collect_wood", "status": "graduated", "success_rate": 0.9, "frames": 100}) + "\n"
+        + json.dumps({"event": "done", "goal_skill": "collect_wood"}) + "\n")
+    (run / "logs" / "metrics.jsonl").write_text("x" * (archive_run.GZIP_OVER + 1))
+    (run / "eval_seed123.json").write_text(json.dumps({"episodes": 256, "goal_success": 0.703125, "deaths": 0.3046875,
+                                                        "completed": {"0:collect_wood(1)": 1.0}}))
+    (run / "slurm-rl-10018257.out").write_text("== repo abc1234 | run dir x\n")
+    monkeypatch.setattr(archive_run, "RESULTS", tmp_path / "results")
+    out = archive_run.archive(run, "m5_oracle")
+    prov = json.loads((out / "provenance.json").read_text())
+    assert prov["git_commits"] == ["abc1234"] and prov["slurm_jobs"] == ["rl:10018257"]
+    assert "logs/metrics.jsonl.gz" in prov["files"] and gzip.open(out / "logs/metrics.jsonl.gz").read(1) == b"x"
+    assert not (out / "ckpt").exists() and not (out / "llm_cache").exists()
+    md = (out / "summary.md").read_text()
+    assert "70.3%" in md and "64.4% – 75.6%" in md and "| collect_wood | graduated |" in md
+    with pytest.raises(SystemExit):
+        archive_run.archive(run, "m5_oracle")
+
+
+def test_trajectory_collection_starts_from_saved_frontier(tmp_path):
+    """OSCAR run 6: collect_diamond's failure analysis got 0 segments, because collection began
+    in fresh worlds and none finished the 13-step prefix in time. Training's frontier states
+    are now saved and collection starts there."""
+    import jax
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe", "ppo.num_envs=8",
+                                       "analysis.collect_envs=8", "analysis.collect_steps=40",
+                                       "training.skill_timeout=10"])
+    run.step(); run.step()  # extract(load) -> rewards -> plan
+    name = "make_wood_pickaxe"
+    stage, p = run._stage_for(name, 1000)
+    carry, _ = stage.executor.init(jax.random.PRNGKey(1), 8)
+    assert run._load_frontier(name, p, stage.executor) is None
+    run._save_frontier(name, p, carry)  # nothing reached the frontier: no file
+    assert not run._frontier_path().exists()
+    carry = carry.replace(fr_valid=carry.fr_valid.at[:3].set(True))
+    run._save_frontier(name, p, carry)
+    fr = run._load_frontier(name, p, stage.executor)
+    assert fr is not None and jax.tree_util.tree_leaves(fr[1])[0].shape[0] == 3
+    assert run._load_frontier("collect_wood", p, stage.executor) is None  # other skill: ignored
+    segs = run._collect(name)
+    assert segs and segs[0].from_frontier and all(s.outcome in ("success", "death", "timeout") for s in segs)
+
+
+def test_eval_reports_death_causes():
+    import jax
+    import jax.numpy as jnp
+    from craftax.craftax_classic.envs.craftax_symbolic_env import CraftaxClassicSymbolicEnvNoAutoReset
+    from scalar.env.abstract_state import M, abstract_state
+    from scalar.eval import DEATH_CAUSES, LAVA, death_cause, evaluate
+    from scalar.rl import networks
+    from scalar.rl.executor import NUM_ACTIONS
+    from scalar.rl.trainer import build_stage
+    env = CraftaxClassicSymbolicEnvNoAutoReset()
+    _, s = env.reset_env(jax.random.PRNGKey(0), env.default_params)
+    z = abstract_state(s)
+    far = z.replace(mob_dist=jnp.full_like(z.mob_dist, 99), food=jnp.int32(5), drink=jnp.int32(5), energy=jnp.int32(5))
+    cause = lambda pre, st: DEATH_CAUSES[int(death_cause(pre, st))]
+    assert cause(far, s) == "other"
+    assert cause(far.replace(drink=jnp.int32(0)), s) == "starvation"
+    assert cause(far.replace(mob_dist=far.mob_dist.at[M.ZOMBIE].set(1)), s) == "zombie"
+    assert cause(far.replace(mob_dist=far.mob_dist.at[M.SKELETON].set(3)), s) == "skeleton"
+    p = s.player_position
+    assert cause(far.replace(drink=jnp.int32(0)), s.replace(map=s.map.at[p[0], p[1]].set(LAVA))) == "lava"
+
+    cfg = load_config(None, ["survival.enabled=false", "run.goal_key=wood_pickaxe", "training.skill_timeout=50"])
+    lib = oracle_library()
+    obs_dim = build_stage(cfg, lib, plan(lib, "wood_pickaxe"), 1).executor.obs_dim
+    c = cfg.ppo
+    params = networks.init_params(jax.random.PRNGKey(0), obs_dim, NUM_ACTIONS, int(cfg.skills.max_skills),
+                                  int(c.trunk_width), int(c.head_width), int(c.head_layers))
+    res = evaluate(cfg, lib, params, episodes=16, max_steps=200)
+    d = res["death_causes"]
+    assert set(d["causes"]) == set(DEATH_CAUSES) and 0.0 <= d["during_survival_interrupt"] <= 1.0
+    if res["deaths"] > 0:
+        assert abs(sum(d["causes"].values()) - 1.0) < 1e-6 and abs(sum(d["at_step"].values()) - 1.0) < 1e-6
+
+
+# Reward code Claude wrote in OSCAR M6 run 1 (abridged to the shaping terms that mattered)
+M6_PLACE_FURNACE = '''
+def task_is_done(prev, curr, start, n):
+    consumed = start.inventory.stone - curr.inventory.stone
+    return (consumed >= n) & (curr.facing_block == B.FURNACE)
+
+def task_reward(prev, curr, start, n):
+    sparse = ((prev.inventory.stone > curr.inventory.stone) & (curr.facing_block == B.FURNACE) & (prev.facing_block != B.FURNACE)).astype(jnp.float32)
+    table_dist = curr.block_dist[B.CRAFTING_TABLE]
+    stone_dist = curr.block_dist[B.STONE]
+    table_vis = (table_dist < BIG).astype(jnp.float32)
+    stone_vis = (stone_dist < BIG).astype(jnp.float32)
+    near_table = curr.near_block[B.CRAFTING_TABLE].astype(jnp.float32)
+    table_term = table_vis * (1.0 / (1.0 + table_dist.astype(jnp.float32)) + 0.5 * near_table)
+    stone_term = stone_vis * (0.5 / (1.0 + stone_dist.astype(jnp.float32)))
+    dense = 0.01 * jnp.where(curr.inventory.stone >= n, table_term, stone_term)
+    return sparse + (sparse == 0.0).astype(jnp.float32) * dense
+'''
+M6_COLLECT_DRINK = '''
+def task_is_done(prev, curr, start, n):
+    gain = curr.drink - start.drink
+    target = jnp.maximum(jnp.minimum(n, 9 - start.drink), 1)
+    return (gain >= target) | ((curr.drink > prev.drink) & (curr.drink >= 9))
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.drink - prev.drink, 0).astype(jnp.float32)
+    d = curr.block_dist[B.WATER]
+    dist_term = jnp.where(d < BIG, 1.0 / (1.0 + d.astype(jnp.float32)), 0.0)
+    face_term = (curr.facing_block == B.WATER).astype(jnp.float32)
+    dense = 0.01 * (dist_term + face_term)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+M6_COLLECT_IRON = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.inventory.iron - start.inventory.iron) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.inventory.iron - prev.inventory.iron, 0).astype(jnp.float32)
+    both_visible = (prev.block_dist[B.IRON] < BIG) & (curr.block_dist[B.IRON] < BIG)
+    delta = jnp.clip(prev.block_dist[B.IRON] - curr.block_dist[B.IRON], -1, 1).astype(jnp.float32) * both_visible.astype(jnp.float32)
+    facing = (curr.facing_block == B.IRON).astype(jnp.float32)
+    has_pick = (curr.inventory.stone_pickaxe > 0).astype(jnp.float32)
+    dense = 0.01 * has_pick * (delta + 0.5 * facing)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+M6_COLLECT_DIAMOND = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.inventory.diamond - start.inventory.diamond) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = (curr.inventory.diamond - prev.inventory.diamond).astype(jnp.float32)
+    pd = prev.block_dist[B.DIAMOND]
+    cd = curr.block_dist[B.DIAMOND]
+    visible = (pd < BIG) & (cd < BIG)
+    progress = jnp.clip((pd - cd).astype(jnp.float32), -1.0, 1.0)
+    closeness = 0.1 * (99.0 - cd.astype(jnp.float32)) / 99.0
+    facing = 0.5 * (curr.facing_block == B.DIAMOND).astype(jnp.float32)
+    dense = 0.01 * (curr.inventory.iron_pickaxe > 0).astype(jnp.float32) * visible.astype(jnp.float32) * (progress + closeness + facing)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+M6_SLEEP = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.energy - start.energy) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.energy - prev.energy, 0).astype(jnp.float32)
+    dense = 0.01 * (curr.is_sleeping.astype(jnp.float32) + 0.25 * jnp.minimum(curr.inventory.stone, 4).astype(jnp.float32) / 4.0)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+M6_EAT_COW = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.food - start.food) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.food - prev.food, 0).astype(jnp.float32)
+    dense = 0.01 * jnp.where((prev.mob_dist[M.COW] < BIG) & (curr.mob_dist[M.COW] < BIG), jnp.clip(prev.mob_dist[M.COW] - curr.mob_dist[M.COW], -1, 1), 0).astype(jnp.float32)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+
+
+def test_validation_rejects_reward_for_standing_still():
+    """OSCAR M6 run 1: shaping that pays for being near/facing something made 'stay here'
+    as good as finishing (place_furnace 30% in eval, 92% of deaths during survival skills)."""
+    from scalar.skills.validate import validate_skill
+    lib = oracle_library()
+    cases = {"place_furnace": M6_PLACE_FURNACE, "collect_drink": M6_COLLECT_DRINK, "collect_iron": M6_COLLECT_IRON,
+             "collect_diamond": M6_COLLECT_DIAMOND, "sleep": M6_SLEEP}
+    for name, code in cases.items():
+        s = lib[name]
+        s.reward_code = code
+        assert any("nothing changed" in e for e in validate_skill(s)[1]), name
+    s = lib["eat_cow"]
+    s.reward_code = M6_EAT_COW  # pure differences: fine
+    assert validate_skill(s)[1] == []

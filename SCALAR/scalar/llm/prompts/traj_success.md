@@ -20,6 +20,7 @@ A skill specification is a hypothesis. We trained a policy on it, and it now suc
 - Tools (pickaxes, swords) are DURABLE. Keep tool requirements that the skill needs, and never consume tools.
 - Keep the skill's purpose and primary gain. Only fix quantities, missing or unnecessary requirements, and consumption.
 - Prefer requirement keys that existing skills provide: {{GAIN_KEYS}}
+- KEY FORMAT: every key in requirements / consumption / gain is a plain lowercase name such as "wood", "crafting_table" or "place_table". Never write code here (not A.PLACE_TABLE, not z.inventory.wood).
 
 # Output
 Return ONLY valid JSON:

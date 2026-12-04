@@ -1,4 +1,6 @@
-"""LLM client: OpenAI-compatible chat API (vLLM on OSCAR), with a disk cache.
+"""LLM client with a disk cache. Two backends (llm.provider):
+  openai     OpenAI-compatible chat API: the vLLM server on OSCAR (default)
+  anthropic  the Claude API through the official SDK (configs/anthropic.yaml)
 
 - temperature 0 and caching by (model, messages, params) make runs replayable;
   a cached run makes no network calls
@@ -56,7 +58,19 @@ class LLMClient:
         self.last_finish_reason = None
         self._client = None
 
+    @property
+    def provider(self) -> str:
+        return self.cfg.get("provider") or "openai"
+
     def request_params(self, messages: Messages) -> dict:
+        if self.provider == "anthropic":
+            # Claude 5.x models take no sampling parameters; thinking is adaptive and its
+            # depth is set by effort. These are also the cache key.
+            return {"provider": "anthropic", "max_tokens": int(self.cfg.max_tokens),
+                    "effort": self.cfg.get("effort") or "high"}
+        return self._openai_params(messages)
+
+    def _openai_params(self, messages: Messages) -> dict:
         """Sampling parameters for one request. max_tokens is capped so prompt + answer
         fit in llm.max_model_len (vLLM rejects requests that don't)."""
         max_tokens = int(self.cfg.max_tokens)
@@ -82,6 +96,46 @@ class LLMClient:
                                   timeout=float(self.cfg.timeout_s))
         return self._client
 
+    def _anthropic(self):
+        if self._client is None:
+            import anthropic
+            key = os.environ.get(self.cfg.api_key_env)
+            if not key:
+                raise LLMError(f"llm.provider=anthropic needs the API key in ${self.cfg.api_key_env}")
+            self._client = anthropic.Anthropic(api_key=key, timeout=float(self.cfg.timeout_s), max_retries=4)
+        return self._client
+
+    def _call_anthropic(self, messages: Messages, params: dict):
+        """-> (text, finish_reason, prompt_tokens, completion_tokens)"""
+        import anthropic
+        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        msgs = [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] != "system"]
+        try:
+            # streaming: long thinking + answers would hit HTTP timeouts otherwise.
+            # fallbacks="default": if a safety classifier declines, the API reruns the
+            # request on a fallback model instead of returning a refusal.
+            with self._anthropic().beta.messages.stream(
+                    model=self.model, max_tokens=params["max_tokens"], system=system, messages=msgs,
+                    thinking={"type": "adaptive"}, output_config={"effort": params["effort"]},
+                    cache_control={"type": "ephemeral"},
+                    betas=["server-side-fallback-2026-07-01"], fallbacks="default") as stream:
+                resp = stream.get_final_message()
+        except (anthropic.BadRequestError, anthropic.AuthenticationError, anthropic.PermissionDeniedError,
+                anthropic.NotFoundError) as e:
+            raise LLMError(f"Claude API rejected the request (not retried): {e}") from e
+        text = "".join(b.text for b in resp.content if b.type == "text")
+        finish = {"max_tokens": "length", "end_turn": "stop"}.get(resp.stop_reason, resp.stop_reason)
+        u = resp.usage
+        pt = (u.input_tokens or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0) + \
+             (getattr(u, "cache_creation_input_tokens", 0) or 0)
+        return text, finish, pt, u.output_tokens or 0
+
+    def _call_openai(self, messages: Messages, params: dict):
+        resp = self._openai().chat.completions.create(model=self.model, messages=messages, **params)
+        u = getattr(resp, "usage", None)
+        pt, ct = (u.prompt_tokens, u.completion_tokens) if u else (0, 0)
+        return resp.choices[0].message.content or "", getattr(resp.choices[0], "finish_reason", None), pt, ct
+
     def chat(self, messages: Messages, tag: str = "") -> str:
         params = self.request_params(messages)
         key = _key(self.model, messages, params)
@@ -95,21 +149,20 @@ class LLMClient:
             raise LLMCacheMiss(tag)
         t0 = time.time()
         last = None
+        call = self._call_anthropic if self.provider == "anthropic" else self._call_openai
         for attempt in range(3):
             try:
-                resp = self._openai().chat.completions.create(model=self.model, messages=messages, **params)
+                text, self.last_finish_reason, pt, ct = call(messages, params)
                 break
+            except LLMError:
+                raise
             except Exception as e:  # network / server errors
                 last = e
                 time.sleep(5 * (attempt + 1))
         else:
             raise LLMError(f"LLM call failed after retries: {last}")
-        text = resp.choices[0].message.content or ""
-        self.last_finish_reason = getattr(resp.choices[0], "finish_reason", None)
         if self.last_finish_reason == "length":
             self.usage["truncated"] += 1
-        u = getattr(resp, "usage", None)
-        pt, ct = (u.prompt_tokens, u.completion_tokens) if u else (0, 0)
         self.usage["calls"] += 1
         self.usage["prompt_tokens"] += pt
         self.usage["completion_tokens"] += ct
@@ -132,6 +185,46 @@ class FakeLLM:
         self.calls: list[tuple[str, Messages]] = []
         self.usage = {"calls": 0, "cached": 0, "prompt_tokens": 0, "completion_tokens": 0, "truncated": 0}
         self.last_finish_reason = None
+
+    def _anthropic(self):
+        if self._client is None:
+            import anthropic
+            key = os.environ.get(self.cfg.api_key_env)
+            if not key:
+                raise LLMError(f"llm.provider=anthropic needs the API key in ${self.cfg.api_key_env}")
+            self._client = anthropic.Anthropic(api_key=key, timeout=float(self.cfg.timeout_s), max_retries=4)
+        return self._client
+
+    def _call_anthropic(self, messages: Messages, params: dict):
+        """-> (text, finish_reason, prompt_tokens, completion_tokens)"""
+        import anthropic
+        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        msgs = [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] != "system"]
+        try:
+            # streaming: long thinking + answers would hit HTTP timeouts otherwise.
+            # fallbacks="default": if a safety classifier declines, the API reruns the
+            # request on a fallback model instead of returning a refusal.
+            with self._anthropic().beta.messages.stream(
+                    model=self.model, max_tokens=params["max_tokens"], system=system, messages=msgs,
+                    thinking={"type": "adaptive"}, output_config={"effort": params["effort"]},
+                    cache_control={"type": "ephemeral"},
+                    betas=["server-side-fallback-2026-07-01"], fallbacks="default") as stream:
+                resp = stream.get_final_message()
+        except (anthropic.BadRequestError, anthropic.AuthenticationError, anthropic.PermissionDeniedError,
+                anthropic.NotFoundError) as e:
+            raise LLMError(f"Claude API rejected the request (not retried): {e}") from e
+        text = "".join(b.text for b in resp.content if b.type == "text")
+        finish = {"max_tokens": "length", "end_turn": "stop"}.get(resp.stop_reason, resp.stop_reason)
+        u = resp.usage
+        pt = (u.input_tokens or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0) + \
+             (getattr(u, "cache_creation_input_tokens", 0) or 0)
+        return text, finish, pt, u.output_tokens or 0
+
+    def _call_openai(self, messages: Messages, params: dict):
+        resp = self._openai().chat.completions.create(model=self.model, messages=messages, **params)
+        u = getattr(resp, "usage", None)
+        pt, ct = (u.prompt_tokens, u.completion_tokens) if u else (0, 0)
+        return resp.choices[0].message.content or "", getattr(resp.choices[0], "finish_reason", None), pt, ct
 
     def chat(self, messages: Messages, tag: str = "") -> str:
         self.calls.append((tag, messages))

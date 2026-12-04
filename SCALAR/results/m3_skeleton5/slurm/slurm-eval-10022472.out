@@ -1,0 +1,37 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 10022472
+##  Job Name : scalar-eval-eval
+##  Nodelist : gpu3101
+##      CPUs : 1
+##  Mem/Node : 65536 MB
+## Directory : /oscar/home/rvossker/ReAIProject/SCALAR
+##   Job Started : Thu Dec  3 03:29:07 PM EST 2026
+###############################################################################
+== SCALAR eval | job 10022472 on gpu3101.oscar.ccv.brown.edu | gpus 0 | 2026-12-03T15:29:07-05:00
+== repo 1d8d196 | run dir /oscar/scratch/rvossker/reai/runs/scalar/skeleton5_20261203-151138 | overrides: run.goal_key=wood_pickaxe
+0, NVIDIA L40S, 46068 MiB
+{
+  "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1)",
+  "episodes": 256,
+  "greedy": false,
+  "goal_success": 0.84765625,
+  "deaths": 0.15234375,
+  "timeouts": 0.0,
+  "unfinished": 0.0,
+  "mean_length": 46.859375,
+  "survival_skills": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_until_wake_up"
+  },
+  "mean_interrupts": 0.1171875,
+  "completed": {
+    "0:collect_wood(2)": 1.0,
+    "1:place_table(1)": 0.99609375,
+    "2:collect_wood(1)": 0.98046875,
+    "3:make_wood_pickaxe(1)": 0.84765625
+  },
+  "crafter_score": 2.2827582278809673
+}
+saved /oscar/scratch/rvossker/reai/runs/scalar/skeleton5_20261203-151138/eval_seed123.json
+== SCALAR eval finished with exit code 0 at 2026-12-03T15:29:49-05:00

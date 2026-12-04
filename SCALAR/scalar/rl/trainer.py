@@ -96,6 +96,8 @@ class StageResult:
     frames: int
     total_successes: int
     history: list = field(default_factory=list)
+    total_attempts: int = 0  # attempts at the target skill over this call
+    max_pos: int = 0         # furthest plan step any env reached (target = last step)
 
 
 def train_stage(
@@ -120,12 +122,15 @@ def train_stage(
     t0 = time.time()
     hist = []
     status = "budget"
+    total_att, max_pos = 0, 0
     while frames < budget_frames:
         rs, m = stage.update(rs)
         m = jax.device_get(m)
         it += 1
         frames += stage.frames_per_update
         win.add(int(m["successes"]), int(m["attempts"]))
+        total_att += int(m["attempts"])
+        max_pos = max(max_pos, int(m.get("max_pos", 0)))
         rec = {k: float(v) for k, v in m.items()}
         rec.update(frames=frames, success_rate=win.rate, window_attempts=win.att,
                    fps=(frames - frames_done) / max(time.time() - t0, 1e-6))
@@ -146,4 +151,4 @@ def train_stage(
     if logger and hist:
         logger(hist[-1])
     return rs, StageResult(status=status, success_rate=win.rate, frames=frames,
-                           total_successes=win.total_succ, history=hist)
+                           total_successes=win.total_succ, history=hist, total_attempts=total_att, max_pos=max_pos)

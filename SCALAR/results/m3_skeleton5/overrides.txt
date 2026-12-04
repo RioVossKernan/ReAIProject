@@ -1,0 +1,1 @@
+run.goal_key=wood_pickaxe

@@ -5,6 +5,7 @@
 #
 # Modes (GPUs):
 #   run       (2) co-located: vLLM on GPU 0, SCALAR loop on GPU 1. Default way to run SCALAR.
+#   api       (1) SCALAR loop with the Claude API (configs/anthropic.yaml; needs ANTHROPIC_API_KEY)
 #   rl        (1) loop without an LLM; on an LLM cache miss it submits an `llm` job (staged mode).
 #               Also the mode for oracle runs:  submit.sh rl -- run.library=oracle
 #   llm       (1) vLLM + loop until the next training stage, then submits an `rl` job (staged mode)
@@ -13,7 +14,7 @@
 #   eval      (1) evaluate a finished run (needs --run-dir)
 #
 # Options:
-#   -n, --name NAME      run name [scalar]          --run-dir DIR   resume / reuse an existing run dir
+#   -n, --name NAME      run name, used in the run-dir and job name [the mode]          --run-dir DIR   resume / reuse an existing run dir
 #   -c, --config FILE    SCALAR config (relative to SCALAR/) [configs/default.yaml]
 #   -A, --account A      [$REAI_ACCOUNT]            -p, --partition P  [$REAI_GPU_PARTITION]
 #   --gpu-type TYPE      e.g. nvidia_rtx_a5000 (list: sinfo -p gpu -o %G)
@@ -33,11 +34,11 @@ usage() { sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'
 
 [[ $# -gt 0 ]] || { usage; exit 2; }
 mode=$1; shift
-case $mode in run) gpus=2; time=48:00:00 ;; rl) gpus=1; time=48:00:00 ;; llm) gpus=1; time=04:00:00 ;;
+case $mode in run) gpus=2; time=48:00:00 ;; api) gpus=1; time=48:00:00 ;; rl) gpus=1; time=48:00:00 ;; llm) gpus=1; time=04:00:00 ;;
   bench|llmbench|eval) gpus=1; time=01:00:00 ;; -h|--help) usage; exit 0 ;;
   *) echo "unknown mode $mode (see --help)" >&2; exit 2 ;; esac
 
-name=scalar run_dir="" config="" account=$REAI_ACCOUNT partition=$REAI_GPU_PARTITION gpu_type="" cpus=8 mem=64G dry=0
+name=$mode run_dir="" config="" account=$REAI_ACCOUNT partition=$REAI_GPU_PARTITION gpu_type="" cpus=8 mem=64G dry=0
 while [[ $# -gt 0 ]]; do
   case $1 in
     -n|--name) name=$2; shift 2 ;;
@@ -61,6 +62,7 @@ if [[ -n $run_dir && -f $run_dir/submit_opts.sh ]]; then
   source "$run_dir/submit_opts.sh"
   account=${opt_account:-$account}; partition=${opt_partition:-$partition}; gpu_type=${opt_gpu_type:-$gpu_type}
 fi
+[[ $mode == api && -z $config && ! -f ${run_dir:-/nonexistent}/config_file.txt ]] && config=configs/anthropic.yaml
 [[ $name =~ ^[A-Za-z0-9._-]+$ ]] || { echo "--name may only contain A-Z a-z 0-9 . _ -" >&2; exit 2; }
 [[ $mode == eval && -z $run_dir ]] && { echo "eval needs --run-dir" >&2; exit 2; }
 

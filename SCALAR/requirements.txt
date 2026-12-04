@@ -9,4 +9,5 @@ numpy==2.4.6
 pyyaml==6.0.3
 orjson==3.13.0
 openai==3.49.0      # OpenAI-compatible client used to talk to the vLLM server
+anthropic==2.16.0   # Claude API client (llm.provider=anthropic, configs/anthropic.yaml)
 pytest

@@ -1,0 +1,12 @@
+# SCALAR with the Claude API instead of a local vLLM server.
+#   SCALAR/slurm/submit.sh api -n <name> -- run.goal_key=diamond
+# The key is read from $ANTHROPIC_API_KEY (put `export ANTHROPIC_API_KEY=...` in
+# ~/.reai_oscar.env on OSCAR, chmod 600; never commit it).
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5     # $2 / $10 per 1M tokens (in / out); claude-opus-5-5 is $4 / $20
+  api_key_env: ANTHROPIC_API_KEY
+  effort: high                 # adaptive thinking depth: low | medium | high | xhigh | max
+  max_tokens: 32000            # thinking + answer; requests are streamed
+  max_model_len: null          # 1M-token context: no capping needed
+  timeout_s: 900
