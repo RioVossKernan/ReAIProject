@@ -451,3 +451,99 @@ def test_eval_reports_death_causes():
     assert set(d["causes"]) == set(DEATH_CAUSES) and 0.0 <= d["during_survival_interrupt"] <= 1.0
     if res["deaths"] > 0:
         assert abs(sum(d["causes"].values()) - 1.0) < 1e-6 and abs(sum(d["at_step"].values()) - 1.0) < 1e-6
+
+
+# Reward code Claude wrote in OSCAR M6 run 1 (abridged to the shaping terms that mattered)
+M6_PLACE_FURNACE = '''
+def task_is_done(prev, curr, start, n):
+    consumed = start.inventory.stone - curr.inventory.stone
+    return (consumed >= n) & (curr.facing_block == B.FURNACE)
+
+def task_reward(prev, curr, start, n):
+    sparse = ((prev.inventory.stone > curr.inventory.stone) & (curr.facing_block == B.FURNACE) & (prev.facing_block != B.FURNACE)).astype(jnp.float32)
+    table_dist = curr.block_dist[B.CRAFTING_TABLE]
+    stone_dist = curr.block_dist[B.STONE]
+    table_vis = (table_dist < BIG).astype(jnp.float32)
+    stone_vis = (stone_dist < BIG).astype(jnp.float32)
+    near_table = curr.near_block[B.CRAFTING_TABLE].astype(jnp.float32)
+    table_term = table_vis * (1.0 / (1.0 + table_dist.astype(jnp.float32)) + 0.5 * near_table)
+    stone_term = stone_vis * (0.5 / (1.0 + stone_dist.astype(jnp.float32)))
+    dense = 0.01 * jnp.where(curr.inventory.stone >= n, table_term, stone_term)
+    return sparse + (sparse == 0.0).astype(jnp.float32) * dense
+'''
+M6_COLLECT_DRINK = '''
+def task_is_done(prev, curr, start, n):
+    gain = curr.drink - start.drink
+    target = jnp.maximum(jnp.minimum(n, 9 - start.drink), 1)
+    return (gain >= target) | ((curr.drink > prev.drink) & (curr.drink >= 9))
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.drink - prev.drink, 0).astype(jnp.float32)
+    d = curr.block_dist[B.WATER]
+    dist_term = jnp.where(d < BIG, 1.0 / (1.0 + d.astype(jnp.float32)), 0.0)
+    face_term = (curr.facing_block == B.WATER).astype(jnp.float32)
+    dense = 0.01 * (dist_term + face_term)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+M6_COLLECT_IRON = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.inventory.iron - start.inventory.iron) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.inventory.iron - prev.inventory.iron, 0).astype(jnp.float32)
+    both_visible = (prev.block_dist[B.IRON] < BIG) & (curr.block_dist[B.IRON] < BIG)
+    delta = jnp.clip(prev.block_dist[B.IRON] - curr.block_dist[B.IRON], -1, 1).astype(jnp.float32) * both_visible.astype(jnp.float32)
+    facing = (curr.facing_block == B.IRON).astype(jnp.float32)
+    has_pick = (curr.inventory.stone_pickaxe > 0).astype(jnp.float32)
+    dense = 0.01 * has_pick * (delta + 0.5 * facing)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+M6_COLLECT_DIAMOND = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.inventory.diamond - start.inventory.diamond) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = (curr.inventory.diamond - prev.inventory.diamond).astype(jnp.float32)
+    pd = prev.block_dist[B.DIAMOND]
+    cd = curr.block_dist[B.DIAMOND]
+    visible = (pd < BIG) & (cd < BIG)
+    progress = jnp.clip((pd - cd).astype(jnp.float32), -1.0, 1.0)
+    closeness = 0.1 * (99.0 - cd.astype(jnp.float32)) / 99.0
+    facing = 0.5 * (curr.facing_block == B.DIAMOND).astype(jnp.float32)
+    dense = 0.01 * (curr.inventory.iron_pickaxe > 0).astype(jnp.float32) * visible.astype(jnp.float32) * (progress + closeness + facing)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+M6_SLEEP = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.energy - start.energy) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.energy - prev.energy, 0).astype(jnp.float32)
+    dense = 0.01 * (curr.is_sleeping.astype(jnp.float32) + 0.25 * jnp.minimum(curr.inventory.stone, 4).astype(jnp.float32) / 4.0)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+M6_EAT_COW = '''
+def task_is_done(prev, curr, start, n):
+    return (curr.food - start.food) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.food - prev.food, 0).astype(jnp.float32)
+    dense = 0.01 * jnp.where((prev.mob_dist[M.COW] < BIG) & (curr.mob_dist[M.COW] < BIG), jnp.clip(prev.mob_dist[M.COW] - curr.mob_dist[M.COW], -1, 1), 0).astype(jnp.float32)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+
+
+def test_validation_rejects_reward_for_standing_still():
+    """OSCAR M6 run 1: shaping that pays for being near/facing something made 'stay here'
+    as good as finishing (place_furnace 30% in eval, 92% of deaths during survival skills)."""
+    from scalar.skills.validate import validate_skill
+    lib = oracle_library()
+    cases = {"place_furnace": M6_PLACE_FURNACE, "collect_drink": M6_COLLECT_DRINK, "collect_iron": M6_COLLECT_IRON,
+             "collect_diamond": M6_COLLECT_DIAMOND, "sleep": M6_SLEEP}
+    for name, code in cases.items():
+        s = lib[name]
+        s.reward_code = code
+        assert any("nothing changed" in e for e in validate_skill(s)[1]), name
+    s = lib["eat_cow"]
+    s.reward_code = M6_EAT_COW  # pure differences: fine
+    assert validate_skill(s)[1] == []

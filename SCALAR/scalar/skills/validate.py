@@ -8,7 +8,9 @@ A skill's code must pass all checks before any RL time is spent on it:
   4. synthetic success: a state where the skill's declared gain has been
      obtained (and its consumption used up) must give done=True and a positive
      reward, and the unchanged state must give done=False.
-  5. repeat: a skill with a non-achievement gain must also be done when its
+  5. standstill: a step where nothing changed (prev == curr) gets no positive reward,
+     in random states and in states where the skill's requirements hold
+  6. repeat: a skill with a non-achievement gain must also be done when its
      achievements were already unlocked (the plan may run it again later).
 Error messages are written to be fed back to the LLM.
 """
@@ -138,6 +140,8 @@ def validate_compiled(skill: Skill, fns: CompiledSkillFns, n: int = 1) -> list[s
     if done.mean() > MAX_DONE_FRACTION:
         errs.append(f"task_is_done is True on {done.mean():.0%} of random transitions; it should only be True once the goal is achieved")
 
+    errs += _standstill_check(skill, fns, start, curr, n)
+
     # trivially done at start?
     s0 = _first(start)
     try:
@@ -168,6 +172,65 @@ def validate_compiled(skill: Skill, fns: CompiledSkillFns, n: int = 1) -> list[s
             errs.append(f"task_reward is not higher on the step the gain is obtained ({gains}) than on a step with no progress (got {r_succ:.3f} vs {r_none:.3f})")
         errs += _repeat_check(skill, fns, st, succ, n)
     return errs
+
+
+STANDSTILL_EPS = 1e-6
+
+
+def _ready_states(skill: Skill, z: AbstractState, n: int) -> AbstractState:
+    """z (batched) with the skill's requirements met: the states the skill actually runs in."""
+    from scalar.skills.spec import key_type
+    inv = {}
+    for key, amt in skill.required(n).items():
+        t = key_type(key)
+        if t == "inventory":
+            inv[key] = jnp.maximum(getattr(z.inventory, key), min(9, int(amt)))
+        elif t == "placed":
+            b = BLOCK_NAMES.index(key)
+            z = z.replace(near_block=z.near_block.at[:, b].set(True), block_dist=z.block_dist.at[:, b].set(1))
+        elif t == "intrinsic":
+            z = z.replace(**{key: jnp.maximum(getattr(z, key), min(9, int(amt)))})
+    if inv:
+        z = z.replace(inventory=z.inventory.replace(**inv))
+    return z
+
+
+def _standstill_check(skill: Skill, fns: CompiledSkillFns, start: AbstractState, curr: AbstractState, n: int) -> list[str]:
+    """A step where nothing changed (prev == curr) must not be rewarded. Otherwise the agent
+    is paid every step for staying near/facing something or holding an item, and learns to
+    stay instead of finishing the skill (OSCAR M6 run 1: place_furnace paid for being near the
+    table, collect_drink for being near water; 92% of deaths came during survival skills).
+    Awake states only: see below."""
+    N = curr.health.shape[0]
+    nn = jnp.full((N,), n, jnp.int32)
+    # A sleeping agent has no control (Craftax replaces its actions with NOOP), so a reward
+    # for staying asleep can't be farmed; only awake states are tested.
+    awake = lambda z: z.replace(is_sleeping=jnp.zeros_like(z.is_sleeping))
+    raw, ready = awake(curr), awake(_ready_states(skill, curr, n))
+    # everything visible close by (bonuses gated on seeing e.g. a diamond), and facing each block type
+    # (and holding some of every item: bonuses for carrying stone, a pickaxe, ...)
+    inv = ready.inventory
+    rich = ready.replace(block_dist=jnp.minimum(ready.block_dist, 3), mob_dist=jnp.minimum(ready.mob_dist, 3),
+                         inventory=inv.replace(**{f: jnp.maximum(getattr(inv, f), 2) for f in inv.__dataclass_fields__}))
+    k = min(64, N)
+    few = jax.tree_util.tree_map(lambda x: x[:k], rich)
+    facing = jax.tree_util.tree_map(lambda x: jnp.concatenate([x] * len(BLOCK_NAMES)), few)
+    facing = facing.replace(facing_block=jnp.repeat(jnp.arange(len(BLOCK_NAMES), dtype=jnp.int32), k))
+    rf = jax.jit(jax.vmap(fns.reward))
+    nf = jnp.full((k * len(BLOCK_NAMES),), n, jnp.int32)
+    try:
+        r = np.concatenate([np.asarray(rf(raw, raw, start, nn)), np.asarray(rf(ready, ready, ready, nn)),
+                            np.asarray(rf(rich, rich, rich, nn)), np.asarray(rf(facing, facing, facing, nf))])
+    except Exception as e:
+        return [f"code failed under jax.jit/vmap: {type(e).__name__}: {str(e).splitlines()[0][:300]}"]
+    bad = r > STANDSTILL_EPS
+    if not bad.any():
+        return []
+    return [(f"task_reward is positive (up to {r.max():.4f}) on steps where nothing changed (prev == curr), in "
+             f"{bad.mean():.0%} of tested states. The agent would be paid every step for standing still, and would "
+             "learn to stay instead of finishing the skill. Every dense term must be a difference between `prev` and "
+             "`curr` (e.g. prev.block_dist[B.X] - curr.block_dist[B.X]), never a bonus for being near/facing "
+             "something or holding an item.")]
 
 
 def _repeat_check(skill: Skill, fns: CompiledSkillFns, st: AbstractState, succ: AbstractState, n: int) -> list[str]:

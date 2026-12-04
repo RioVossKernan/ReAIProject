@@ -18,6 +18,7 @@ Write the JAX termination and reward functions for ONE skill.
 - task_reward = sparse + (sparse == 0.0) * dense, as a float32 scalar.
 - No `if`, `for`, `while`, `and`, `or`, `not`, comprehensions, imports or Python builtins (no max/min/abs/bool/float). Use jnp.where, jnp.maximum, jnp.abs, &, |, ~ and `.astype(jnp.float32)`.
 - A dense term based on distances must be 0 when either distance is BIG (not visible).
+- task_reward must be <= 0 when `prev` and `curr` are the same state (nothing happened): every dense term is a difference between `prev` and `curr`, never a function of `curr` alone. If the design above rewards being near/facing something or holding an item, rewrite that term as the change in it.
 
 # Output
 Return ONLY a JSON object: {"code": "<python source defining both functions>"}
