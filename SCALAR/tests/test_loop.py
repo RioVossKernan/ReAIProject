@@ -547,3 +547,50 @@ def test_validation_rejects_reward_for_standing_still():
     s = lib["eat_cow"]
     s.reward_code = M6_EAT_COW  # pure differences: fine
     assert validate_skill(s)[1] == []
+
+
+def test_budget_end_above_failure_floor_graduates_without_analysis(tmp_path, monkeypatch):
+    """OSCAR M6 run 2: collect_diamond ended its budget at 75% (goal threshold 90%) and was sent
+    to failure analysis; the revisions restarted it down to 1%. Paper E.5: analysis below 2% only."""
+    from types import SimpleNamespace
+    import scalar.loop as loop_mod
+    from scalar.rl.trainer import StageResult
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe"])
+    run.step(); run.step()  # extract(load) -> rewards -> plan
+    run.step()  # plan -> train collect_wood
+    assert run.state["stage"] == "train"
+    name = run.state["current"]
+    run.lib[name].verified = True
+
+    def fake_train(stage, rs, budget_frames, **kw):
+        return SimpleNamespace(params=rs.params, opt_state=rs.opt_state, carry=rs.carry), \
+            StageResult(status="budget", success_rate=0.75, frames=budget_frames, total_successes=10, total_attempts=100)
+    monkeypatch.setattr(loop_mod, "train_stage", fake_train)
+    run.step()
+    assert run.state["stage"] == "plan" and run.skill_state(name)["status"] == "graduated"
+    assert any(e["event"] == "graduated_below_threshold" for e in _events(run))
+
+    def fake_train_fail(stage, rs, budget_frames, **kw):
+        return SimpleNamespace(params=rs.params, opt_state=rs.opt_state, carry=rs.carry), \
+            StageResult(status="budget", success_rate=0.01, frames=budget_frames, total_successes=1, total_attempts=100)
+    monkeypatch.setattr(loop_mod, "train_stage", fake_train_fail)
+    run.step()  # plan -> train next skill
+    run.lib[run.state["current"]].verified = True
+    run.step()
+    assert run.state["stage"] == "analyze_failure"
+
+
+def test_requirement_only_revision_keeps_the_policy_head(tmp_path):
+    import copy
+    from scalar.skills.spec import Gain
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe"])
+    run.step(); run.step()
+    run._stage_for("make_wood_pickaxe", 1000)  # creates params
+    new = copy.deepcopy(run.lib["make_wood_pickaxe"])
+    new.requirements["wood"] = "lambda n: 3"
+    run._apply("make_wood_pickaxe", new, "test")
+    assert not any(e["event"] == "head_reset" for e in _events(run))
+    new = copy.deepcopy(run.lib["make_wood_pickaxe"])
+    new.gain["wood_sword"] = Gain("inventory", "lambda n: 1")
+    run._apply("make_wood_pickaxe", new, "test")
+    assert any(e["event"] == "head_reset" and e["skill"] == "make_wood_pickaxe" for e in _events(run))

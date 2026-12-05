@@ -393,6 +393,16 @@ class Run:
         # budget exhausted
         if res.total_attempts == 0 and len(prefix.steps) > 1 and not self.state.get("train_survival_key"):
             return self._handle_stall(name, prefix, res)
+        # Learned, but not to the threshold within the budget. Failure analysis is for skills that
+        # (almost) never succeed (paper E.5: below 2%); above that, the spec works and revising it
+        # only restarts training (OSCAR M6 run 2: collect_diamond at 75% was revised down to 1%).
+        floor = float(self.cfg.analysis.failure_success_threshold)
+        if res.success_rate >= floor:
+            st["status"] = "graduated"
+            st["below_threshold"] = True
+            self.event({"event": "graduated_below_threshold", "skill": name, "success_rate": round(res.success_rate, 4),
+                        "threshold": threshold, "failure_analysis_below": floor})
+            return self.go("plan", stage_frames=0, train_survival_key=None)
         if self.cfg.analysis.enabled and st["revisions"] < int(self.cfg.analysis.max_revisions_per_skill):
             return self.go("analyze_failure")
         return self._give_up(name, f"skill {name} did not reach {threshold:.0%} (got {res.success_rate:.1%}) and has no revisions left")
@@ -521,6 +531,9 @@ class Run:
         old = self.lib[name]
         r = apply_revision(self.lib, old, new)
         st = self.skill_state(name)
+        if r.ignored:
+            self.event({"event": "revision_ignored", "skill": name, "why": why, "diff": r.ignored,
+                        "reason": "intrinsic requirements are not planned for (survival interrupts handle them)"})
         if not r.changed:
             self.event({"event": "spec_confirmed", "skill": name, "why": why})
             self.save_library(f"verify {name}")
@@ -530,7 +543,8 @@ class Run:
         st["status"] = "untrained"
         self.event({"event": "spec_revised", "skill": name, "why": why, "diff": r.diff, "gain_changed": r.gain_changed})
         self.save_library(f"revise {name}")
-        self.reset_skill_head(name)
+        if r.gain_changed:  # new reward code; otherwise the learned policy still fits the skill
+            self.reset_skill_head(name)
         if r.gain_changed:
             self.go("rewards", pending=[name], stage_frames=0)
         else:

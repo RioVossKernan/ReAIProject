@@ -64,6 +64,22 @@ def test_apply_revision():
     assert r.gain_changed and r.skill.reward_code is None
 
 
+def test_apply_revision_ignores_intrinsic_requirements():
+    """OSCAR M6 run 2: failure analysis added food/drink/energy/health requirements to
+    collect_diamond three times; the planner ignores them, so each 'fix' only restarted training."""
+    lib = oracle_library()
+    old = lib["collect_diamond"]
+    new = copy.deepcopy(old)
+    new.requirements.update({"food": "lambda n: 6", "drink": "lambda n: 6", "health": "lambda n: 9"})
+    r = apply_revision(lib, old, new)
+    assert not r.changed and "food" not in lib["collect_diamond"].requirements
+    assert r.ignored == ["requirements.drink: - -> lambda n: 6", "requirements.food: - -> lambda n: 6",
+                         "requirements.health: - -> lambda n: 9"]
+    new.requirements["stone"] = "lambda n: 3"  # a real change still goes through, without the intrinsics
+    r = apply_revision(lib, lib["collect_diamond"], new)
+    assert r.changed and r.diff == ["requirements.stone: - -> lambda n: 3"]
+
+
 def _always(prev, curr, start, n):
     return jnp.array(True)
 
