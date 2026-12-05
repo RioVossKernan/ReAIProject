@@ -89,6 +89,10 @@ def summarize(name: str, run: pathlib.Path, evals: dict[str, dict], events: list
             L += ["", "Deaths by cause (share of deaths): " + ", ".join(f"{k} {v:.0%}" for k, v in dc["causes"].items()),
                   "", "Deaths by plan step: " + ", ".join(f"{k} {v:.0%}" for k, v in dc["at_step"].items()),
                   "", f"Died during a survival interrupt: {dc['during_survival_interrupt']:.0%}"]
+        sw = e.get("stalled_with_achievement")
+        if sw:
+            L += ["", "Ended on a step although its achievement was unlocked (share of episodes): "
+                  + ", ".join(f"{k} {v:.0%}" for k, v in sw.items())]
         L.append("")
     ends = [ev for ev in events if ev.get("event") == "train_end"]
     if ends:

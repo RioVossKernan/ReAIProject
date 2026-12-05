@@ -298,11 +298,13 @@ def test_validation_rejects_skill_that_cannot_repeat():
 
 PLACE_NEAR_TABLE = '''
 def task_is_done(prev, curr, start, n):
-    return curr.near_block[B.CRAFTING_TABLE] & ~start.near_block[B.CRAFTING_TABLE] & (curr.inventory.wood <= start.inventory.wood - 2)
+    return curr.near_block[B.CRAFTING_TABLE] & ~start.near_block[B.CRAFTING_TABLE] & (curr.inventory.wood < prev.inventory.wood)
 
 def task_reward(prev, curr, start, n):
     return task_is_done(prev, curr, start, n).astype(jnp.float32)
 '''
+PLACE_NEAR_TABLE_NET_WOOD = PLACE_NEAR_TABLE.replace("(curr.inventory.wood < prev.inventory.wood)",
+                                                     "(curr.inventory.wood <= start.inventory.wood - 2)")
 PLACE_NEEDS_ACHIEVEMENT = '''
 def task_is_done(prev, curr, start, n):
     return curr.near_block[B.CRAFTING_TABLE] & curr.achievements[A.PLACE_TABLE] & ~start.achievements[A.PLACE_TABLE]
@@ -329,6 +331,8 @@ def test_validation_synthesizes_placed_gains():
     s.gain = {"crafting_table": Gain("placed", "lambda n: 1"), "place_table": Gain("achievement", "lambda n: 1")}
     s.reward_code = PLACE_NEAR_TABLE
     assert validate_skill(s)[1] == []
+    s.reward_code = PLACE_NEAR_TABLE_NET_WOOD  # net wood since start: misses "collected more wood first"
+    assert [e for e in validate_skill(s)[1] if "collected one more wood" in e]
     s.reward_code = PLACE_NEEDS_ACHIEVEMENT
     assert any("executed a second time" in e for e in validate_skill(s)[1])
     p = lib["place_table"]
@@ -447,6 +451,7 @@ def test_eval_reports_death_causes():
     params = networks.init_params(jax.random.PRNGKey(0), obs_dim, NUM_ACTIONS, int(cfg.skills.max_skills),
                                   int(c.trunk_width), int(c.head_width), int(c.head_layers))
     res = evaluate(cfg, lib, params, episodes=16, max_steps=200)
+    assert isinstance(res["stalled_with_achievement"], dict)
     d = res["death_causes"]
     assert set(d["causes"]) == set(DEATH_CAUSES) and 0.0 <= d["during_survival_interrupt"] <= 1.0
     if res["deaths"] > 0:
@@ -549,6 +554,41 @@ def test_validation_rejects_reward_for_standing_still():
     assert validate_skill(s)[1] == []
 
 
+# place_furnace as Claude wrote it in OSCAR M6 run 3 (verbatim)
+M6_RUN3_PLACE_FURNACE = '''
+def task_is_done(prev, curr, start, n):
+    used = (start.inventory.stone - curr.inventory.stone) >= n
+    return used & curr.near_block[B.FURNACE]
+
+
+def task_reward(prev, curr, start, n):
+    placed = (curr.facing_block == B.FURNACE) & (prev.facing_block != B.FURNACE) & (curr.inventory.stone < prev.inventory.stone)
+    ach = curr.achievements[A.PLACE_FURNACE] & ~prev.achievements[A.PLACE_FURNACE]
+    sparse = jnp.where(placed | ach, 1.0, 0.0).astype(jnp.float32)
+    pd = prev.block_dist[B.CRAFTING_TABLE]
+    cd = curr.block_dist[B.CRAFTING_TABLE]
+    visible = (pd < BIG) & (cd < BIG)
+    dist_term = jnp.where(visible, jnp.clip((pd - cd).astype(jnp.float32), -1.0, 1.0), 0.0)
+    stone_term = jnp.clip((curr.inventory.stone - prev.inventory.stone).astype(jnp.float32), 0.0, 1.0)
+    dense = 0.01 * jnp.where(curr.inventory.stone >= n, dist_term, stone_term)
+    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)
+'''
+
+
+def test_validation_rejects_done_check_on_net_material_change():
+    """OSCAR M6 run 3: place_furnace was done only when stone had dropped since `start`. Agents
+    that mined one more stone before placing the furnace never finished the step: every eval
+    episode placed a furnace, but only 35% completed place_furnace, and none reached a diamond."""
+    from scalar.skills.validate import validate_skill
+    lib = oracle_library()
+    for s in lib:  # oracle place_furnace: a furnace appears and stone drops on that step
+        assert validate_skill(s)[1] == [], s.name
+    s = lib["place_furnace"]
+    s.reward_code = M6_RUN3_PLACE_FURNACE
+    errs = validate_skill(s, n_values=(1,))[1]
+    assert len(errs) == 1 and "collected one more stone" in errs[0], errs
+
+
 def test_budget_end_above_failure_floor_graduates_without_analysis(tmp_path, monkeypatch):
     """OSCAR M6 run 2: collect_diamond ended its budget at 75% (goal threshold 90%) and was sent
     to failure analysis; the revisions restarted it down to 1%. Paper E.5: analysis below 2% only."""
@@ -578,6 +618,56 @@ def test_budget_end_above_failure_floor_graduates_without_analysis(tmp_path, mon
     run.lib[run.state["current"]].verified = True
     run.step()
     assert run.state["stage"] == "analyze_failure"
+
+
+def test_warns_when_fresh_episodes_rarely_reach_the_target(tmp_path, monkeypatch):
+    """OSCAR M6 run 3: collect_diamond trained to 66% from frontier restores while ~0.1% of
+    fresh-world episodes reached it; nothing flagged it until the eval (0%)."""
+    from types import SimpleNamespace
+    import scalar.loop as loop_mod
+    from scalar.rl.trainer import StageResult
+    run = _oracle_run(tmp_path, extra=["survival.enabled=false", "run.goal_key=wood_pickaxe"])
+    run.step(); run.step(); run.step()  # extract(load) -> rewards -> plan -> train collect_wood
+    reach = {"att": 0}
+
+    def fake_train(stage, rs, budget_frames, **kw):
+        return SimpleNamespace(params=rs.params, opt_state=rs.opt_state, carry=rs.carry), \
+            StageResult(status="graduated", success_rate=0.9, frames=budget_frames, total_successes=90,
+                        total_attempts=100, fresh_episodes=1000, fresh_attempts=reach["att"], fresh_successes=0)
+    monkeypatch.setattr(loop_mod, "train_stage", fake_train)
+    run.lib[run.state["current"]].verified = True
+    run.step()  # collect_wood: single-step prefix, no warning
+    assert not any(e["event"] == "fresh_chain_weak" for e in _events(run))
+    run.step()  # plan -> place_table (prefix of 2)
+    run.lib[run.state["current"]].verified = True
+    reach["att"] = 50
+    run.step()
+    assert not any(e["event"] == "fresh_chain_weak" for e in _events(run))
+    end = [e for e in _events(run) if e["event"] == "train_end"][-1]
+    assert end["fresh_reach"] == 0.05 and end["fresh_episodes"] == 1000
+    run.step()  # plan -> make_wood_pickaxe
+    run.lib[run.state["current"]].verified = True
+    reach["att"] = 1
+    run.step()
+    w = [e for e in _events(run) if e["event"] == "fresh_chain_weak"]
+    assert len(w) == 1 and w[0]["fresh_reach"] == 0.001
+
+
+def test_eval_flags_steps_stalled_after_their_achievement():
+    import numpy as np
+    from scalar.env.abstract_state import ACHIEVEMENT_NAMES
+    from scalar.eval import stalled_with_achievement, step_achievements
+    lib = oracle_library()
+    p = plan(lib, "wood_pickaxe")
+    steps = [s.skill for s in p.steps]
+    m = step_achievements(lib, p)
+    i = steps.index("place_table")
+    assert ACHIEVEMENT_NAMES.index("place_table") in m[i]
+    assert steps.index("collect_wood", steps.index("collect_wood") + 1) not in m  # repeated step: skipped
+    ach = np.zeros((4, len(ACHIEVEMENT_NAMES)), bool)
+    ach[:3, ACHIEVEMENT_NAMES.index("place_table")] = True
+    max_pos = np.array([i, i, i + 1, i])  # 2 ended on place_table with the table placed; 1 without
+    assert stalled_with_achievement(lib, p, max_pos, ach) == {f"{i}:place_table": 0.5}
 
 
 def test_requirement_only_revision_keeps_the_policy_head(tmp_path):

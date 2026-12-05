@@ -64,6 +64,8 @@ training:
   goal_threshold: 0.9        # paper trains goal tasks to 99%
   success_window: 2048       # target attempts in the rolling success-rate window
   min_attempts: 256          # attempts required before graduation can be declared
+  fresh_reach_warn: 0.01     # warn (fresh_chain_weak event) when fewer fresh-world episodes reach the target skill
+  fresh_warn_min_episodes: 200  # ... once at least this many fresh-world episodes ran in the stage
   skill_timeout: 1000        # steps a single skill may run before the attempt is abandoned
   log_every_updates: 10
   ckpt_every_updates: 50

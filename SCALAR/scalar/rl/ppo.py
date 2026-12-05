@@ -166,6 +166,7 @@ class PPOStage:
             "successes": infos.success.sum(), "attempts": infos.attempt_end.sum(),
             "attempts_fresh": (infos.attempt_end & ~infos.from_frontier).sum(),
             "successes_fresh": (infos.success & ~infos.from_frontier).sum(),
+            "episodes_fresh": (infos.ep_end & ~infos.from_frontier).sum(),
             "episodes": infos.ep_end.sum(), "deaths": infos.game_over.sum(),
             "timeouts": infos.timeout.sum(), "advances": infos.advanced.sum(),
             "target_frame_frac": infos.on_target.mean(),

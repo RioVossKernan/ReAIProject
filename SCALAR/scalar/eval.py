@@ -5,6 +5,8 @@ Metrics (one episode per env):
   achievements      per-achievement unlock rate at episode end (Crafter-style), plus the Crafter score
   completed         fraction of episodes that completed each plan step
   deaths / timeouts / mean_length
+  stalled_with_achievement  per plan step: episodes that ended on that step although its achievement
+                    was unlocked (the agent did it, but the skill's task_is_done never fired)
   death_causes      share of deaths by cause (lava / zombie / skeleton / starvation = food, drink or
                     energy at 0 / other), the plan step at death, and how many died during a survival interrupt
 
@@ -45,6 +47,36 @@ def death_cause(pre, post_state):
     skeleton = pre.mob_dist[M.SKELETON] <= 4
     starving = (pre.food <= 0) | (pre.drink <= 0) | (pre.energy <= 0)
     return jnp.select([lava, zombie, skeleton, starving], [0, 1, 2, 3], 4).astype(jnp.int32)
+
+
+def step_achievements(lib: SkillLibrary, p) -> dict[int, list[int]]:
+    """Plan step -> indices of the Craftax achievements that step unlocks (its achievement gains,
+    or the achievement named like the skill). First occurrence of each skill only: achievements
+    unlock once per episode, so a repeated step's achievement is already set."""
+    out, seen = {}, set()
+    for i, s in enumerate(p.steps):
+        if s.skill in seen:
+            continue
+        seen.add(s.skill)
+        keys = {k for k, g in lib[s.skill].gain.items() if g.type == "achievement"}
+        if s.skill in ACHIEVEMENT_NAMES:
+            keys.add(s.skill)
+        idx = sorted(ACHIEVEMENT_NAMES.index(k) for k in keys if k in ACHIEVEMENT_NAMES)
+        if idx:
+            out[i] = idx
+    return out
+
+
+def stalled_with_achievement(lib: SkillLibrary, p, max_pos, ach) -> dict[str, float]:
+    """Per plan step: share of episodes that ended on that step although the step's achievement
+    was unlocked, i.e. the agent did the thing but task_is_done never fired (OSCAR M6 run 3:
+    place_furnace 0.65, every episode had placed a furnace). Steps with 0 are left out."""
+    out = {}
+    for i, idx in step_achievements(lib, p).items():
+        v = float(((max_pos == i) & ach[:, idx].any(-1)).mean())
+        if v > 0:
+            out[f"{i}:{p.steps[i].skill}"] = v
+    return out
 
 
 def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: int, seed: int = 123,
@@ -112,6 +144,7 @@ def evaluate(cfg: Config, lib: SkillLibrary, params, episodes: int, max_steps: i
     }
     return {
         "plan": str(p), "episodes": episodes, "greedy": greedy,
+        "stalled_with_achievement": stalled_with_achievement(lib, p, acc["max_pos"], acc["ach"]),
         "goal_success": float(acc["success"].mean()),
         "deaths": float(acc["death"].mean()), "timeouts": float(acc["timeout"].mean()),
         "unfinished": float((~acc["done"]).mean()), "mean_length": float(acc["length"].mean()),

@@ -103,8 +103,24 @@ class Run:
     def metric(self, rec: dict):
         with open(self.dir / "logs" / "metrics.jsonl", "a") as f:
             f.write(json.dumps(rec) + "\n")
-        keys = ("frames", "success_rate", "window_attempts", "deaths", "target_frame_frac", "fps")
+        keys = ("frames", "success_rate", "window_attempts", "fresh_reach", "deaths", "target_frame_frac", "fps")
         print("   ", self.state.get("current"), {k: round(rec[k], 3) for k in keys if k in rec}, flush=True)
+
+    def _warn_fresh_chain(self, name: str, prefix, res) -> None:
+        """Warn when episodes starting in a fresh world almost never get through the prefix to
+        the target skill. The success rate can't show this: it is dominated by attempts restored
+        from frontier checkpoints (OSCAR M6 run 3: collect_diamond at 66% while ~0.1% of fresh
+        episodes reached it, because place_furnace never registered as done; eval 0%)."""
+        tc = self.cfg.training
+        warn_below = float(tc.get("fresh_reach_warn", 0.0) or 0.0)
+        if len(prefix.steps) < 2 or res.fresh_episodes < int(tc.get("fresh_warn_min_episodes", 200)):
+            return
+        if res.fresh_reach >= warn_below:
+            return
+        self.event({"event": "fresh_chain_weak", "skill": name, "fresh_reach": round(res.fresh_reach, 4),
+                    "fresh_episodes": res.fresh_episodes, "warn_below": warn_below,
+                    "note": "fresh-world episodes rarely reach this skill; the plan may break at an earlier step "
+                            "(check the eval's `completed` and `stalled_with_achievement`)"})
 
     def skill_state(self, name: str) -> dict:
         return self.state["skills"].setdefault(name, {"status": "untrained", "frames": 0, "revisions": 0,
@@ -380,8 +396,13 @@ class Run:
         st["success_rate"] = res.success_rate
         self.state["total_frames"] += used
         self.state["stage_frames"] = res.frames
-        self.event({"event": "train_end", "skill": name, "status": res.status, "success_rate": round(res.success_rate, 4),
-                    "frames": res.frames})
+        ev = {"event": "train_end", "skill": name, "status": res.status, "success_rate": round(res.success_rate, 4),
+              "frames": res.frames}
+        if len(prefix.steps) > 1:
+            ev.update(fresh_episodes=res.fresh_episodes, fresh_reach=round(res.fresh_reach, 4),
+                      fresh_success=round(res.fresh_successes / max(res.fresh_attempts, 1), 4))
+        self.event(ev)
+        self._warn_fresh_chain(name, prefix, res)
         if res.status == "stopped":
             self.save_state()
             raise KeyboardInterrupt

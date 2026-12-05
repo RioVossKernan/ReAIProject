@@ -171,7 +171,35 @@ def validate_compiled(skill: Skill, fns: CompiledSkillFns, n: int = 1) -> list[s
         if not r_succ > r_none:
             errs.append(f"task_reward is not higher on the step the gain is obtained ({gains}) than on a step with no progress (got {r_succ:.3f} vs {r_none:.3f})")
         errs += _repeat_check(skill, fns, st, succ, n)
+        if d_succ:
+            errs += _detour_check(skill, fns, st, succ, n)
     return errs
+
+
+def _detour_check(skill: Skill, fns: CompiledSkillFns, st: AbstractState, succ: AbstractState, n: int) -> list[str]:
+    """The agent may pick up more of a consumed material during the skill before using it
+    (e.g. mine one more stone to clear a spot, then place the furnace). The gain is still
+    obtained, so task_is_done must be True. A check on the net change since `start` misses
+    it (OSCAR M6 run 3: every eval episode placed a furnace, but in 65% place_furnace never
+    finished, and the agent stayed on that step until it died)."""
+    keys = [k for k in skill.consumed(n)
+            if k not in skill.gain and hasattr(st.inventory, k) and int(getattr(st.inventory, k)) <= 8]
+    if not keys:
+        return []
+    plus1 = lambda z: z.replace(inventory=z.inventory.replace(**{k: getattr(z.inventory, k) + 1 for k in keys}))
+    prev, curr = plus1(st), plus1(succ)  # collected one more, then used the material on the gain step
+    try:
+        d = bool(fns.is_done(prev, curr, st, jnp.int32(n)))
+    except Exception as e:
+        return [f"code failed on synthetic states: {type(e).__name__}: {str(e)[:200]}"]
+    if d:
+        return []
+    mats = ", ".join(keys)
+    return [(f"task_is_done is False when the agent collected one more {mats} during the skill and then obtained "
+             f"the gain: {mats} at the end is not lower than at `start`, although it was used on the step the gain "
+             "was obtained. Detect the result itself (the placed block in front of / next to the player, the crafted "
+             f"item, the achievement) or the drop in {mats} from `prev` to `curr` on that step, not the net change "
+             f"in {mats} since `start`.")]
 
 
 STANDSTILL_EPS = 1e-6
