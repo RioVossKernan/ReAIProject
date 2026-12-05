@@ -1,0 +1,26 @@
+{
+  "name": "m6_run4_diamond",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261205-160342",
+  "git_commits": [
+    "1508de0"
+  ],
+  "slurm_jobs": [
+    "api:10142112",
+    "eval:10143697"
+  ],
+  "archived_at": "2026-12-05T18:55:02",
+  "archived_from_commit": "1508de0",
+  "note": "M6 run 4 (commit 1508de0), Claude Sonnet 5.5, goal diamond: eval 80.5% (206/256), 19.5% deaths (94% zombie). collect_diamond 88.5% training success, fresh_reach 0.83. First full success after the detour-check fix.",
+  "files": [
+    "config.json",
+    "overrides.txt",
+    "config_file.txt",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "eval_seed123.json",
+    "slurm/slurm-api-10142112.out",
+    "slurm/slurm-eval-10143697.out"
+  ]
+}
