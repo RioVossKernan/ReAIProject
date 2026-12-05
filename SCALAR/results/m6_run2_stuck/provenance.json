@@ -1,0 +1,23 @@
+{
+  "name": "m6_run2_stuck",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261204-120428",
+  "git_commits": [
+    "3770418"
+  ],
+  "slurm_jobs": [
+    "api:10087939"
+  ],
+  "archived_at": "2026-12-04T21:46:28",
+  "archived_from_commit": "fb805f1",
+  "note": "M6 run 2: collect_diamond reached 75% training success, then failure-analysis revisions restarted it down to 1%. Fixed in fb805f1.",
+  "files": [
+    "config.json",
+    "overrides.txt",
+    "config_file.txt",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "slurm/slurm-api-10087939.out"
+  ]
+}
