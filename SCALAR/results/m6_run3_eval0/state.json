@@ -1,0 +1,99 @@
+{
+  "stage": "done",
+  "goal_key": "diamond",
+  "rulebook_sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+  "skills": {
+    "collect_drink": {
+      "status": "graduated",
+      "frames": 458752,
+      "revisions": 0,
+      "success_rate": 0.31344653510784765
+    },
+    "eat_cow": {
+      "status": "graduated",
+      "frames": 4390912,
+      "revisions": 0,
+      "success_rate": 0.308766859344894
+    },
+    "sleep_until_wake_up": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.4561933534743202
+    },
+    "collect_wood": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.8309178743961353
+    },
+    "place_table": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.8194945848375451
+    },
+    "make_wood_pickaxe": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.44867549668874174
+    },
+    "collect_stone": {
+      "status": "graduated",
+      "frames": 458752,
+      "revisions": 0,
+      "success_rate": 0.42757335817419656
+    },
+    "place_furnace": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.7536534446764092
+    },
+    "make_stone_pickaxe": {
+      "status": "graduated",
+      "frames": 1048576,
+      "revisions": 1,
+      "success_rate": 0.3463414634146341
+    },
+    "collect_coal": {
+      "status": "graduated",
+      "frames": 1900544,
+      "revisions": 0,
+      "success_rate": 0.33570475767007557
+    },
+    "collect_iron": {
+      "status": "graduated",
+      "frames": 3342336,
+      "revisions": 0,
+      "success_rate": 0.3110850897736144
+    },
+    "make_iron_pickaxe": {
+      "status": "graduated",
+      "frames": 26673152,
+      "revisions": 1,
+      "success_rate": 0.30229536595928974
+    },
+    "collect_diamond": {
+      "status": "graduated",
+      "frames": 330039296,
+      "revisions": 0,
+      "success_rate": 0.657644824311491,
+      "below_threshold": true
+    }
+  },
+  "current": "collect_diamond",
+  "stage_frames": 0,
+  "total_frames": 369098752,
+  "pending": [],
+  "proposals": {},
+  "iterations": 62,
+  "goal_skill": "collect_diamond",
+  "train_survival_key": null,
+  "survival_ready": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_until_wake_up"
+  }
+}
