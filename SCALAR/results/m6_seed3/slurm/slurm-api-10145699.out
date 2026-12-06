@@ -1,0 +1,854 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 10145699
+##  Job Name : scalar-api-m6_diamond_s3
+##  Nodelist : gpu3005
+##      CPUs : 1
+##  Mem/Node : 65536 MB
+## Directory : /oscar/home/rvossker/ReAIProject
+##   Job Started : Sat Dec  5 09:08:43 PM EST 2026
+###############################################################################
+== SCALAR api | job 10145699 on gpu3005.oscar.ccv.brown.edu | gpus 0 | 2026-12-05T21:08:44-05:00
+== repo 0b7daf7 | run dir /oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_s3_20261205-190115_ddRP | overrides: run.goal_key=diamond training.goal_extra_frames=3e8 run.seed=3
+0, NVIDIA L40S, 46068 MiB
+[scalar] {"t": "2026-12-05T21:09:23", "event": "llm_call", "tag": "extract#0", "prompt_tokens": 3264, "completion_tokens": 2370, "finish_reason": "stop", "seconds": 14.2}
+[scalar] {"t": "2026-12-05T21:09:23", "event": "extracted", "skills": ["collect_wood", "collect_sapling", "collect_stone", "collect_coal", "collect_iron", "collect_diamond", "place_table", "place_furnace", "place_stone", "place_plant", "make_wood_pickaxe", "make_wood_sword", "make_stone_pickaxe", "make_stone_sword", "make_iron_pickaxe", "make_iron_sword", "drink_water", "eat_cow", "eat_plant", "sleep", "de
+[scalar] {"t": "2026-12-05T21:09:23", "event": "library_saved", "version": 1, "why": "extract", "path": "v001.json"}
+[scalar] {"t": "2026-12-05T21:09:25", "event": "llm_call", "tag": "prereqs:collect_wood#0", "prompt_tokens": 4539, "completion_tokens": 136, "finish_reason": "stop", "seconds": 1.8}
+[scalar] {"t": "2026-12-05T21:09:25", "event": "prereqs", "skill": "collect_wood", "requirements": {}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:09:25", "event": "library_saved", "version": 2, "why": "prereqs collect_wood", "path": "v002.json"}
+[scalar] {"t": "2026-12-05T21:09:27", "event": "llm_call", "tag": "prereqs:collect_sapling#0", "prompt_tokens": 4545, "completion_tokens": 146, "finish_reason": "stop", "seconds": 2.0}
+[scalar] {"t": "2026-12-05T21:09:27", "event": "prereqs", "skill": "collect_sapling", "requirements": {}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:09:27", "event": "library_saved", "version": 3, "why": "prereqs collect_sapling", "path": "v003.json"}
+[scalar] {"t": "2026-12-05T21:09:28", "event": "llm_call", "tag": "prereqs:collect_stone#0", "prompt_tokens": 4542, "completion_tokens": 158, "finish_reason": "stop", "seconds": 1.7}
+[scalar] {"t": "2026-12-05T21:09:28", "event": "prereqs", "skill": "collect_stone", "requirements": {"wood_pickaxe": "lambda n: 1"}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:09:28", "event": "library_saved", "version": 4, "why": "prereqs collect_stone", "path": "v004.json"}
+[scalar] {"t": "2026-12-05T21:09:30", "event": "llm_call", "tag": "prereqs:collect_coal#0", "prompt_tokens": 4534, "completion_tokens": 155, "finish_reason": "stop", "seconds": 2.0}
+[scalar] {"t": "2026-12-05T21:09:30", "event": "prereqs", "skill": "collect_coal", "requirements": {"wood_pickaxe": "lambda n: 1"}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:09:30", "event": "library_saved", "version": 5, "why": "prereqs collect_coal", "path": "v005.json"}
+[scalar] {"t": "2026-12-05T21:09:32", "event": "llm_call", "tag": "prereqs:collect_iron#0", "prompt_tokens": 4534, "completion_tokens": 151, "finish_reason": "stop", "seconds": 1.7}
+[scalar] {"t": "2026-12-05T21:09:32", "event": "prereqs", "skill": "collect_iron", "requirements": {"stone_pickaxe": "lambda n: 1"}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:09:32", "event": "library_saved", "version": 6, "why": "prereqs collect_iron", "path": "v006.json"}
+[scalar] {"t": "2026-12-05T21:09:34", "event": "llm_call", "tag": "prereqs:collect_diamond#0", "prompt_tokens": 4538, "completion_tokens": 169, "finish_reason": "stop", "seconds": 1.9}
+[scalar] {"t": "2026-12-05T21:09:34", "event": "prereqs", "skill": "collect_diamond", "requirements": {"iron_pickaxe": "lambda n: 1"}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:09:34", "event": "library_saved", "version": 7, "why": "prereqs collect_diamond", "path": "v007.json"}
+[scalar] {"t": "2026-12-05T21:09:38", "event": "llm_call", "tag": "prereqs:place_table#0", "prompt_tokens": 4535, "completion_tokens": 570, "finish_reason": "stop", "seconds": 4.2}
+[scalar] {"t": "2026-12-05T21:09:38", "event": "prereqs", "skill": "place_table", "requirements": {"wood": "lambda n: n"}, "consumption": {"wood": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:38", "event": "library_saved", "version": 8, "why": "prereqs place_table", "path": "v008.json"}
+[scalar] {"t": "2026-12-05T21:09:41", "event": "llm_call", "tag": "prereqs:place_furnace#0", "prompt_tokens": 4544, "completion_tokens": 362, "finish_reason": "stop", "seconds": 3.0}
+[scalar] {"t": "2026-12-05T21:09:41", "event": "prereqs", "skill": "place_furnace", "requirements": {"stone": "lambda n: n", "crafting_table": "lambda n: 1"}, "consumption": {"stone": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:41", "event": "library_saved", "version": 9, "why": "prereqs place_furnace", "path": "v009.json"}
+[scalar] {"t": "2026-12-05T21:09:44", "event": "llm_call", "tag": "prereqs:place_stone#0", "prompt_tokens": 4548, "completion_tokens": 297, "finish_reason": "stop", "seconds": 2.5}
+[scalar] {"t": "2026-12-05T21:09:44", "event": "prereqs", "skill": "place_stone", "requirements": {"stone": "lambda n: n"}, "consumption": {"stone": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:44", "event": "library_saved", "version": 10, "why": "prereqs place_stone", "path": "v010.json"}
+[scalar] {"t": "2026-12-05T21:09:47", "event": "llm_call", "tag": "prereqs:place_plant#0", "prompt_tokens": 4543, "completion_tokens": 308, "finish_reason": "stop", "seconds": 3.0}
+[scalar] {"t": "2026-12-05T21:09:47", "event": "prereqs", "skill": "place_plant", "requirements": {"sapling": "lambda n: n"}, "consumption": {"sapling": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:47", "event": "library_saved", "version": 11, "why": "prereqs place_plant", "path": "v011.json"}
+[scalar] {"t": "2026-12-05T21:09:49", "event": "llm_call", "tag": "prereqs:make_wood_pickaxe#0", "prompt_tokens": 4566, "completion_tokens": 202, "finish_reason": "stop", "seconds": 1.9}
+[scalar] {"t": "2026-12-05T21:09:49", "event": "prereqs", "skill": "make_wood_pickaxe", "requirements": {"wood": "lambda n: n", "crafting_table": "lambda n: 1"}, "consumption": {"wood": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:49", "event": "library_saved", "version": 12, "why": "prereqs make_wood_pickaxe", "path": "v012.json"}
+[scalar] {"t": "2026-12-05T21:09:50", "event": "llm_call", "tag": "prereqs:make_wood_sword#0", "prompt_tokens": 4551, "completion_tokens": 162, "finish_reason": "stop", "seconds": 1.5}
+[scalar] {"t": "2026-12-05T21:09:50", "event": "prereqs", "skill": "make_wood_sword", "requirements": {"crafting_table": "lambda n: 1", "wood": "lambda n: n"}, "consumption": {"wood": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:50", "event": "library_saved", "version": 13, "why": "prereqs make_wood_sword", "path": "v013.json"}
+[scalar] {"t": "2026-12-05T21:09:52", "event": "llm_call", "tag": "prereqs:make_stone_pickaxe#0", "prompt_tokens": 4566, "completion_tokens": 211, "finish_reason": "stop", "seconds": 1.9}
+[scalar] {"t": "2026-12-05T21:09:52", "event": "prereqs", "skill": "make_stone_pickaxe", "requirements": {"crafting_table": "lambda n: 1", "wood": "lambda n: n", "stone": "lambda n: n"}, "consumption": {"wood": "lambda n: n", "stone": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:52", "event": "library_saved", "version": 14, "why": "prereqs make_stone_pickaxe", "path": "v014.json"}
+[scalar] {"t": "2026-12-05T21:09:55", "event": "llm_call", "tag": "prereqs:make_stone_sword#0", "prompt_tokens": 4551, "completion_tokens": 325, "finish_reason": "stop", "seconds": 2.3}
+[scalar] {"t": "2026-12-05T21:09:55", "event": "prereqs", "skill": "make_stone_sword", "requirements": {"crafting_table": "lambda n: 1", "wood": "lambda n: n", "stone": "lambda n: n"}, "consumption": {"wood": "lambda n: n", "stone": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:55", "event": "library_saved", "version": 15, "why": "prereqs make_stone_sword", "path": "v015.json"}
+[scalar] {"t": "2026-12-05T21:09:57", "event": "llm_call", "tag": "prereqs:make_iron_pickaxe#0", "prompt_tokens": 4567, "completion_tokens": 256, "finish_reason": "stop", "seconds": 2.2}
+[scalar] {"t": "2026-12-05T21:09:57", "event": "prereqs", "skill": "make_iron_pickaxe", "requirements": {"crafting_table": "lambda n: 1", "furnace": "lambda n: 1", "wood": "lambda n: n", "coal": "lambda n: n", "iron": "lambda n: n"}, "consumption": {"wood": "lambda n: n", "coal": "lambda n: n", "iron": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:09:57", "event": "library_saved", "version": 16, "why": "prereqs make_iron_pickaxe", "path": "v016.json"}
+[scalar] {"t": "2026-12-05T21:10:00", "event": "llm_call", "tag": "prereqs:make_iron_sword#0", "prompt_tokens": 4552, "completion_tokens": 416, "finish_reason": "stop", "seconds": 3.0}
+[scalar] {"t": "2026-12-05T21:10:00", "event": "prereqs", "skill": "make_iron_sword", "requirements": {"crafting_table": "lambda n: 1", "furnace": "lambda n: 1", "wood": "lambda n: n", "coal": "lambda n: n", "iron": "lambda n: n"}, "consumption": {"wood": "lambda n: n", "coal": "lambda n: n", "iron": "lambda n: n"}}
+[scalar] {"t": "2026-12-05T21:10:00", "event": "library_saved", "version": 17, "why": "prereqs make_iron_sword", "path": "v017.json"}
+[scalar] {"t": "2026-12-05T21:10:02", "event": "llm_call", "tag": "prereqs:drink_water#0", "prompt_tokens": 4538, "completion_tokens": 131, "finish_reason": "stop", "seconds": 1.6}
+[scalar] {"t": "2026-12-05T21:10:02", "event": "prereqs", "skill": "drink_water", "requirements": {}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:10:02", "event": "library_saved", "version": 18, "why": "prereqs drink_water", "path": "v018.json"}
+[scalar] {"t": "2026-12-05T21:10:03", "event": "llm_call", "tag": "prereqs:eat_cow#0", "prompt_tokens": 4546, "completion_tokens": 129, "finish_reason": "stop", "seconds": 1.5}
+[scalar] {"t": "2026-12-05T21:10:03", "event": "prereqs", "skill": "eat_cow", "requirements": {}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:10:03", "event": "library_saved", "version": 19, "why": "prereqs eat_cow", "path": "v019.json"}
+[scalar] {"t": "2026-12-05T21:10:05", "event": "llm_call", "tag": "prereqs:eat_plant#0", "prompt_tokens": 4555, "completion_tokens": 187, "finish_reason": "stop", "seconds": 2.2}
+[scalar] {"t": "2026-12-05T21:10:07", "event": "llm_call", "tag": "prereqs:eat_plant#1", "prompt_tokens": 4850, "completion_tokens": 125, "finish_reason": "stop", "seconds": 1.6}
+[scalar] {"t": "2026-12-05T21:10:07", "event": "prereqs", "skill": "eat_plant", "requirements": {"plant": "lambda n: 1"}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:10:07", "event": "library_saved", "version": 20, "why": "prereqs eat_plant", "path": "v020.json"}
+[scalar] {"t": "2026-12-05T21:10:09", "event": "llm_call", "tag": "prereqs:sleep#0", "prompt_tokens": 4548, "completion_tokens": 136, "finish_reason": "stop", "seconds": 2.0}
+[scalar] {"t": "2026-12-05T21:10:09", "event": "prereqs", "skill": "sleep", "requirements": {}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:10:09", "event": "library_saved", "version": 21, "why": "prereqs sleep", "path": "v021.json"}
+[scalar] {"t": "2026-12-05T21:10:11", "event": "llm_call", "tag": "prereqs:defeat_zombie#0", "prompt_tokens": 4520, "completion_tokens": 153, "finish_reason": "stop", "seconds": 1.9}
+[scalar] {"t": "2026-12-05T21:10:11", "event": "prereqs", "skill": "defeat_zombie", "requirements": {}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:10:11", "event": "library_saved", "version": 22, "why": "prereqs defeat_zombie", "path": "v022.json"}
+[scalar] {"t": "2026-12-05T21:10:13", "event": "llm_call", "tag": "prereqs:defeat_skeleton#0", "prompt_tokens": 4522, "completion_tokens": 192, "finish_reason": "stop", "seconds": 2.0}
+[scalar] {"t": "2026-12-05T21:10:13", "event": "prereqs", "skill": "defeat_skeleton", "requirements": {"wood_pickaxe": "lambda n: 1"}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:10:13", "event": "library_saved", "version": 23, "why": "prereqs defeat_skeleton", "path": "v023.json"}
+[scalar] {"t": "2026-12-05T21:10:15", "event": "llm_call", "tag": "prereqs:recover_health#0", "prompt_tokens": 4540, "completion_tokens": 162, "finish_reason": "stop", "seconds": 2.1}
+[scalar] {"t": "2026-12-05T21:10:15", "event": "prereqs", "skill": "recover_health", "requirements": {"food": "lambda n: 1", "drink": "lambda n: 1", "energy": "lambda n: 1"}, "consumption": {}}
+[scalar] {"t": "2026-12-05T21:10:15", "event": "library_saved", "version": 24, "why": "prereqs recover_health", "path": "v024.json"}
+[scalar] {"t": "2026-12-05T21:10:17", "event": "llm_call", "tag": "reward_design:collect_wood#0", "prompt_tokens": 1951, "completion_tokens": 167, "finish_reason": "stop", "seconds": 1.5}
+[scalar] {"t": "2026-12-05T21:10:19", "event": "llm_call", "tag": "reward_code:collect_wood#0", "prompt_tokens": 2386, "completion_tokens": 293, "finish_reason": "stop", "seconds": 2.4}
+[scalar] {"t": "2026-12-05T21:10:31", "event": "reward_code", "skill": "collect_wood"}
+[scalar] {"t": "2026-12-05T21:10:31", "event": "library_saved", "version": 25, "why": "reward collect_wood", "path": "v025.json"}
+[scalar] {"t": "2026-12-05T21:10:35", "event": "llm_call", "tag": "reward_design:collect_sapling#0", "prompt_tokens": 1956, "completion_tokens": 525, "finish_reason": "stop", "seconds": 4.0}
+[scalar] {"t": "2026-12-05T21:10:38", "event": "llm_call", "tag": "reward_code:collect_sapling#0", "prompt_tokens": 2367, "completion_tokens": 557, "finish_reason": "stop", "seconds": 3.4}
+[scalar] {"t": "2026-12-05T21:10:38", "event": "reward_code", "skill": "collect_sapling"}
+[scalar] {"t": "2026-12-05T21:10:38", "event": "library_saved", "version": 26, "why": "reward collect_sapling", "path": "v026.json"}
+[scalar] {"t": "2026-12-05T21:10:43", "event": "llm_call", "tag": "reward_design:collect_stone#0", "prompt_tokens": 1977, "completion_tokens": 677, "finish_reason": "stop", "seconds": 4.7}
+[scalar] {"t": "2026-12-05T21:10:48", "event": "llm_call", "tag": "reward_code:collect_stone#0", "prompt_tokens": 2460, "completion_tokens": 769, "finish_reason": "stop", "seconds": 5.0}
+[scalar] {"t": "2026-12-05T21:10:49", "event": "reward_code", "skill": "collect_stone"}
+[scalar] {"t": "2026-12-05T21:10:49", "event": "library_saved", "version": 27, "why": "reward collect_stone", "path": "v027.json"}
+[scalar] {"t": "2026-12-05T21:10:53", "event": "llm_call", "tag": "reward_design:collect_coal#0", "prompt_tokens": 1969, "completion_tokens": 526, "finish_reason": "stop", "seconds": 4.0}
+[scalar] {"t": "2026-12-05T21:10:55", "event": "llm_call", "tag": "reward_code:collect_coal#0", "prompt_tokens": 2416, "completion_tokens": 291, "finish_reason": "stop", "seconds": 2.4}
+[scalar] {"t": "2026-12-05T21:10:55", "event": "reward_code", "skill": "collect_coal"}
+[scalar] {"t": "2026-12-05T21:10:56", "event": "library_saved", "version": 28, "why": "reward collect_coal", "path": "v028.json"}
+[scalar] {"t": "2026-12-05T21:11:00", "event": "llm_call", "tag": "reward_design:collect_iron#0", "prompt_tokens": 1969, "completion_tokens": 601, "finish_reason": "stop", "seconds": 4.4}
+[scalar] {"t": "2026-12-05T21:11:02", "event": "llm_call", "tag": "reward_code:collect_iron#0", "prompt_tokens": 2416, "completion_tokens": 286, "finish_reason": "stop", "seconds": 1.9}
+[scalar] {"t": "2026-12-05T21:11:02", "event": "reward_code", "skill": "collect_iron"}
+[scalar] {"t": "2026-12-05T21:11:02", "event": "library_saved", "version": 29, "why": "reward collect_iron", "path": "v029.json"}
+[scalar] {"t": "2026-12-05T21:11:07", "event": "llm_call", "tag": "reward_design:collect_diamond#0", "prompt_tokens": 1972, "completion_tokens": 723, "finish_reason": "stop", "seconds": 5.0}
+[scalar] {"t": "2026-12-05T21:11:12", "event": "llm_call", "tag": "reward_code:collect_diamond#0", "prompt_tokens": 2525, "completion_tokens": 668, "finish_reason": "stop", "seconds": 4.5}
+[scalar] {"t": "2026-12-05T21:11:12", "event": "reward_code", "skill": "collect_diamond"}
+[scalar] {"t": "2026-12-05T21:11:12", "event": "library_saved", "version": 30, "why": "reward collect_diamond", "path": "v030.json"}
+[scalar] {"t": "2026-12-05T21:11:21", "event": "llm_call", "tag": "reward_design:place_table#0", "prompt_tokens": 1981, "completion_tokens": 1103, "finish_reason": "stop", "seconds": 8.8}
+[scalar] {"t": "2026-12-05T21:11:31", "event": "llm_call", "tag": "reward_code:place_table#0", "prompt_tokens": 2483, "completion_tokens": 1333, "finish_reason": "stop", "seconds": 9.5}
+[scalar] {"t": "2026-12-05T21:11:31", "event": "reward_code", "skill": "place_table"}
+[scalar] {"t": "2026-12-05T21:11:31", "event": "library_saved", "version": 31, "why": "reward place_table", "path": "v031.json"}
+[scalar] {"t": "2026-12-05T21:11:40", "event": "llm_call", "tag": "reward_design:place_furnace#0", "prompt_tokens": 2006, "completion_tokens": 1145, "finish_reason": "stop", "seconds": 8.8}
+[scalar] {"t": "2026-12-05T21:11:48", "event": "llm_call", "tag": "reward_code:place_furnace#0", "prompt_tokens": 2543, "completion_tokens": 1136, "finish_reason": "stop", "seconds": 7.5}
+[scalar] {"t": "2026-12-05T21:11:48", "event": "reward_code", "skill": "place_furnace"}
+[scalar] {"t": "2026-12-05T21:11:48", "event": "library_saved", "version": 32, "why": "reward place_furnace", "path": "v032.json"}
+[scalar] {"t": "2026-12-05T21:11:55", "event": "llm_call", "tag": "reward_design:place_stone#0", "prompt_tokens": 1993, "completion_tokens": 897, "finish_reason": "stop", "seconds": 7.1}
+[scalar] {"t": "2026-12-05T21:12:05", "event": "llm_call", "tag": "reward_code:place_stone#0", "prompt_tokens": 2454, "completion_tokens": 1166, "finish_reason": "stop", "seconds": 9.0}
+[scalar] {"t": "2026-12-05T21:12:18", "event": "llm_call", "tag": "reward_code:place_stone#1", "prompt_tokens": 3438, "completion_tokens": 1737, "finish_reason": "stop", "seconds": 13.1}
+[scalar] {"t": "2026-12-05T21:12:19", "event": "reward_code", "skill": "place_stone"}
+[scalar] {"t": "2026-12-05T21:12:19", "event": "library_saved", "version": 33, "why": "reward place_stone", "path": "v033.json"}
+[scalar] {"t": "2026-12-05T21:12:25", "event": "llm_call", "tag": "reward_design:place_plant#0", "prompt_tokens": 1990, "completion_tokens": 801, "finish_reason": "stop", "seconds": 6.5}
+[scalar] {"t": "2026-12-05T21:12:33", "event": "llm_call", "tag": "reward_code:place_plant#0", "prompt_tokens": 2442, "completion_tokens": 1107, "finish_reason": "stop", "seconds": 8.2}
+[scalar] {"t": "2026-12-05T21:12:34", "event": "reward_code", "skill": "place_plant"}
+[scalar] {"t": "2026-12-05T21:12:34", "event": "library_saved", "version": 34, "why": "reward place_plant", "path": "v034.json"}
+[scalar] {"t": "2026-12-05T21:12:40", "event": "llm_call", "tag": "reward_design:make_wood_pickaxe#0", "prompt_tokens": 2023, "completion_tokens": 894, "finish_reason": "stop", "seconds": 6.3}
+[scalar] {"t": "2026-12-05T21:12:47", "event": "llm_call", "tag": "reward_code:make_wood_pickaxe#0", "prompt_tokens": 2566, "completion_tokens": 971, "finish_reason": "stop", "seconds": 6.6}
+[scalar] {"t": "2026-12-05T21:12:47", "event": "reward_code", "skill": "make_wood_pickaxe"}
+[scalar] {"t": "2026-12-05T21:12:47", "event": "library_saved", "version": 35, "why": "reward make_wood_pickaxe", "path": "v035.json"}
+[scalar] {"t": "2026-12-05T21:12:54", "event": "llm_call", "tag": "reward_design:make_wood_sword#0", "prompt_tokens": 2011, "completion_tokens": 933, "finish_reason": "stop", "seconds": 7.0}
+[scalar] {"t": "2026-12-05T21:13:02", "event": "llm_call", "tag": "reward_code:make_wood_sword#0", "prompt_tokens": 2539, "completion_tokens": 1342, "finish_reason": "stop", "seconds": 7.5}
+[scalar] {"t": "2026-12-05T21:13:02", "event": "reward_code", "skill": "make_wood_sword"}
+[scalar] {"t": "2026-12-05T21:13:02", "event": "library_saved", "version": 36, "why": "reward make_wood_sword", "path": "v036.json"}
+[scalar] {"t": "2026-12-05T21:13:09", "event": "llm_call", "tag": "reward_design:make_stone_pickaxe#0", "prompt_tokens": 2051, "completion_tokens": 961, "finish_reason": "stop", "seconds": 7.2}
+[scalar] {"t": "2026-12-05T21:13:16", "event": "llm_call", "tag": "reward_code:make_stone_pickaxe#0", "prompt_tokens": 2639, "completion_tokens": 1061, "finish_reason": "stop", "seconds": 6.6}
+[scalar] {"t": "2026-12-05T21:13:16", "event": "reward_code", "skill": "make_stone_pickaxe"}
+[scalar] {"t": "2026-12-05T21:13:16", "event": "library_saved", "version": 37, "why": "reward make_stone_pickaxe", "path": "v037.json"}
+[scalar] {"t": "2026-12-05T21:13:22", "event": "llm_call", "tag": "reward_design:make_stone_sword#0", "prompt_tokens": 2039, "completion_tokens": 702, "finish_reason": "stop", "seconds": 5.5}
+[scalar] {"t": "2026-12-05T21:13:25", "event": "llm_call", "tag": "reward_code:make_stone_sword#0", "prompt_tokens": 2583, "completion_tokens": 379, "finish_reason": "stop", "seconds": 2.7}
+[scalar] {"t": "2026-12-05T21:13:25", "event": "reward_code", "skill": "make_stone_sword"}
+[scalar] {"t": "2026-12-05T21:13:25", "event": "library_saved", "version": 38, "why": "reward make_stone_sword", "path": "v038.json"}
+[scalar] {"t": "2026-12-05T21:13:35", "event": "llm_call", "tag": "reward_design:make_iron_pickaxe#0", "prompt_tokens": 2096, "completion_tokens": 1592, "finish_reason": "stop", "seconds": 10.3}
+[scalar] {"t": "2026-12-05T21:13:41", "event": "llm_call", "tag": "reward_code:make_iron_pickaxe#0", "prompt_tokens": 2891, "completion_tokens": 983, "finish_reason": "stop", "seconds": 5.9}
+[scalar] {"t": "2026-12-05T21:13:42", "event": "reward_code", "skill": "make_iron_pickaxe"}
+[scalar] {"t": "2026-12-05T21:13:42", "event": "library_saved", "version": 39, "why": "reward make_iron_pickaxe", "path": "v039.json"}
+[scalar] {"t": "2026-12-05T21:13:48", "event": "llm_call", "tag": "reward_design:make_iron_sword#0", "prompt_tokens": 2084, "completion_tokens": 971, "finish_reason": "stop", "seconds": 6.6}
+[scalar] {"t": "2026-12-05T21:13:54", "event": "llm_call", "tag": "reward_code:make_iron_sword#0", "prompt_tokens": 2654, "completion_tokens": 926, "finish_reason": "stop", "seconds": 5.9}
+[scalar] {"t": "2026-12-05T21:13:55", "event": "reward_code", "skill": "make_iron_sword"}
+[scalar] {"t": "2026-12-05T21:13:55", "event": "library_saved", "version": 40, "why": "reward make_iron_sword", "path": "v040.json"}
+[scalar] {"t": "2026-12-05T21:14:00", "event": "llm_call", "tag": "reward_design:drink_water#0", "prompt_tokens": 1951, "completion_tokens": 646, "finish_reason": "stop", "seconds": 5.5}
+[scalar] {"t": "2026-12-05T21:14:05", "event": "llm_call", "tag": "reward_code:drink_water#0", "prompt_tokens": 2335, "completion_tokens": 743, "finish_reason": "stop", "seconds": 5.1}
+[scalar] {"t": "2026-12-05T21:14:11", "event": "llm_call", "tag": "reward_code:drink_water#1", "prompt_tokens": 3133, "completion_tokens": 757, "finish_reason": "stop", "seconds": 5.6}
+[scalar] {"t": "2026-12-05T21:14:12", "event": "reward_code", "skill": "drink_water"}
+[scalar] {"t": "2026-12-05T21:14:12", "event": "library_saved", "version": 41, "why": "reward drink_water", "path": "v041.json"}
+[scalar] {"t": "2026-12-05T21:14:19", "event": "llm_call", "tag": "reward_design:eat_cow#0", "prompt_tokens": 1958, "completion_tokens": 790, "finish_reason": "stop", "seconds": 6.7}
+[scalar] {"t": "2026-12-05T21:14:22", "event": "llm_call", "tag": "reward_code:eat_cow#0", "prompt_tokens": 2385, "completion_tokens": 546, "finish_reason": "stop", "seconds": 3.9}
+[scalar] {"t": "2026-12-05T21:14:23", "event": "reward_code", "skill": "eat_cow"}
+[scalar] {"t": "2026-12-05T21:14:23", "event": "library_saved", "version": 42, "why": "reward eat_cow", "path": "v042.json"}
+[scalar] {"t": "2026-12-05T21:14:29", "event": "llm_call", "tag": "reward_design:eat_plant#0", "prompt_tokens": 1984, "completion_tokens": 952, "finish_reason": "stop", "seconds": 6.5}
+[scalar] {"t": "2026-12-05T21:14:36", "event": "llm_call", "tag": "reward_code:eat_plant#0", "prompt_tokens": 2577, "completion_tokens": 911, "finish_reason": "stop", "seconds": 6.2}
+[scalar] {"t": "2026-12-05T21:14:36", "event": "reward_code", "skill": "eat_plant"}
+[scalar] {"t": "2026-12-05T21:14:36", "event": "library_saved", "version": 43, "why": "reward eat_plant", "path": "v043.json"}
+[scalar] {"t": "2026-12-05T21:14:42", "event": "llm_call", "tag": "reward_design:sleep#0", "prompt_tokens": 1962, "completion_tokens": 765, "finish_reason": "stop", "seconds": 5.9}
+[scalar] {"t": "2026-12-05T21:14:46", "event": "llm_call", "tag": "reward_code:sleep#0", "prompt_tokens": 2382, "completion_tokens": 538, "finish_reason": "stop", "seconds": 3.7}
+[scalar] {"t": "2026-12-05T21:14:46", "event": "reward_code", "skill": "sleep"}
+[scalar] {"t": "2026-12-05T21:14:46", "event": "library_saved", "version": 44, "why": "reward sleep", "path": "v044.json"}
+[scalar] {"t": "2026-12-05T21:14:52", "event": "llm_call", "tag": "reward_design:defeat_zombie#0", "prompt_tokens": 1930, "completion_tokens": 737, "finish_reason": "stop", "seconds": 5.7}
+[scalar] {"t": "2026-12-05T21:14:54", "event": "llm_call", "tag": "reward_code:defeat_zombie#0", "prompt_tokens": 2380, "completion_tokens": 409, "finish_reason": "stop", "seconds": 2.3}
+[scalar] {"t": "2026-12-05T21:14:54", "event": "reward_code", "skill": "defeat_zombie"}
+[scalar] {"t": "2026-12-05T21:14:54", "event": "library_saved", "version": 45, "why": "reward defeat_zombie", "path": "v045.json"}
+[scalar] {"t": "2026-12-05T21:14:56", "event": "llm_call", "tag": "reward_design:defeat_skeleton#0", "prompt_tokens": 1954, "completion_tokens": 216, "finish_reason": "stop", "seconds": 2.0}
+[scalar] {"t": "2026-12-05T21:14:59", "event": "llm_call", "tag": "reward_code:defeat_skeleton#0", "prompt_tokens": 2377, "completion_tokens": 360, "finish_reason": "stop", "seconds": 2.6}
+[scalar] {"t": "2026-12-05T21:14:59", "event": "reward_code", "skill": "defeat_skeleton"}
+[scalar] {"t": "2026-12-05T21:14:59", "event": "library_saved", "version": 46, "why": "reward defeat_skeleton", "path": "v046.json"}
+[scalar] {"t": "2026-12-05T21:15:05", "event": "llm_call", "tag": "reward_design:recover_health#0", "prompt_tokens": 1999, "completion_tokens": 748, "finish_reason": "stop", "seconds": 6.0}
+[scalar] {"t": "2026-12-05T21:15:10", "event": "llm_call", "tag": "reward_code:recover_health#0", "prompt_tokens": 2356, "completion_tokens": 786, "finish_reason": "stop", "seconds": 4.8}
+[scalar] {"t": "2026-12-05T21:15:11", "event": "reward_code", "skill": "recover_health"}
+[scalar] {"t": "2026-12-05T21:15:11", "event": "library_saved", "version": 47, "why": "reward recover_health", "path": "v047.json"}
+[scalar] {"t": "2026-12-05T21:15:11", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:15:14", "event": "train_start", "skill": "drink_water", "prefix": "drink_water(1)", "budget": 10000000, "survival_training": "drink", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": false}
+    drink_water {'frames': 196608, 'success_rate': 0.002, 'window_attempts': 969, 'fresh_reach': 1.0, 'deaths': 471.0, 'target_frame_frac': 1.0, 'fps': 5756.878}
+[scalar] {"t": "2026-12-05T21:15:58", "event": "train_end", "skill": "drink_water", "status": "first_success", "success_rate": 0.0021, "frames": 196608}
+[scalar] {"t": "2026-12-05T21:16:21", "event": "trajectories", "skill": "drink_water", "kind": "success", "segments": 3675, "successes": 79, "from_frontier": false}
+[scalar] {"t": "2026-12-05T21:16:24", "event": "llm_call", "tag": "traj_success:drink_water#0", "prompt_tokens": 7207, "completion_tokens": 204, "finish_reason": "stop", "seconds": 2.4}
+[scalar] {"t": "2026-12-05T21:16:24", "event": "spec_confirmed", "skill": "drink_water", "why": "success analysis"}
+[scalar] {"t": "2026-12-05T21:16:24", "event": "library_saved", "version": 48, "why": "verify drink_water", "path": "v048.json"}
+[scalar] {"t": "2026-12-05T21:16:24", "event": "train_start", "skill": "drink_water", "prefix": "drink_water(1)", "budget": 10000000, "survival_training": "drink", "interrupts": [], "threshold": 0.3, "resume_frames": 196608, "verified": true}
+    drink_water {'frames': 589824, 'success_rate': 0.327, 'window_attempts': 2407, 'fresh_reach': 1.0, 'deaths': 372.0, 'target_frame_frac': 1.0, 'fps': 15902.302}
+[scalar] {"t": "2026-12-05T21:16:49", "event": "train_end", "skill": "drink_water", "status": "graduated", "success_rate": 0.3265, "frames": 589824}
+[scalar] {"t": "2026-12-05T21:16:49", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:16:49", "event": "train_start", "skill": "eat_cow", "prefix": "eat_cow(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": false}
+    eat_cow {'frames': 655360, 'success_rate': 0.0, 'window_attempts': 2405, 'fresh_reach': 1.0, 'deaths': 473.0, 'target_frame_frac': 1.0, 'fps': 23330.724}
+    eat_cow {'frames': 655360, 'success_rate': 0.0, 'window_attempts': 2405, 'fresh_reach': 1.0, 'deaths': 473.0, 'target_frame_frac': 1.0, 'fps': 23330.724}
+[scalar] {"t": "2026-12-05T21:17:18", "event": "train_end", "skill": "eat_cow", "status": "first_success", "success_rate": 0.0004, "frames": 655360}
+[scalar] {"t": "2026-12-05T21:17:41", "event": "trajectories", "skill": "eat_cow", "kind": "success", "segments": 3627, "successes": 0, "from_frontier": false}
+[scalar] {"t": "2026-12-05T21:17:41", "event": "library_saved", "version": 49, "why": "verify eat_cow (no samples)", "path": "v049.json"}
+[scalar] {"t": "2026-12-05T21:17:41", "event": "train_start", "skill": "eat_cow", "prefix": "eat_cow(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 655360, "verified": true}
+    eat_cow {'frames': 1310720, 'success_rate': 0.001, 'window_attempts': 2370, 'fresh_reach': 1.0, 'deaths': 478.0, 'target_frame_frac': 1.0, 'fps': 25094.027}
+    eat_cow {'frames': 1966080, 'success_rate': 0.035, 'window_attempts': 2339, 'fresh_reach': 1.0, 'deaths': 453.0, 'target_frame_frac': 1.0, 'fps': 46696.313}
+    eat_cow {'frames': 2490368, 'success_rate': 0.365, 'window_attempts': 2415, 'fresh_reach': 1.0, 'deaths': 370.0, 'target_frame_frac': 1.0, 'fps': 61930.315}
+[scalar] {"t": "2026-12-05T21:18:11", "event": "train_end", "skill": "eat_cow", "status": "graduated", "success_rate": 0.3652, "frames": 2490368}
+[scalar] {"t": "2026-12-05T21:18:11", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:18:11", "event": "train_start", "skill": "sleep", "prefix": "sleep(1)", "budget": 10000000, "survival_training": "energy", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": false}
+    sleep {'frames': 65536, 'success_rate': 0.366, 'window_attempts': 273, 'fresh_reach': 1.0, 'deaths': 173.0, 'target_frame_frac': 1.0, 'fps': 4635.429}
+[scalar] {"t": "2026-12-05T21:18:26", "event": "train_end", "skill": "sleep", "status": "first_success", "success_rate": 0.3663, "frames": 65536}
+[scalar] {"t": "2026-12-05T21:18:49", "event": "trajectories", "skill": "sleep", "kind": "success", "segments": 6771, "successes": 4872, "from_frontier": false}
+[scalar] {"t": "2026-12-05T21:18:51", "event": "llm_call", "tag": "traj_success:sleep#0", "prompt_tokens": 5088, "completion_tokens": 220, "finish_reason": "stop", "seconds": 2.5}
+[scalar] {"t": "2026-12-05T21:18:51", "event": "spec_confirmed", "skill": "sleep", "why": "success analysis"}
+[scalar] {"t": "2026-12-05T21:18:51", "event": "library_saved", "version": 50, "why": "verify sleep", "path": "v050.json"}
+[scalar] {"t": "2026-12-05T21:18:51", "event": "train_start", "skill": "sleep", "prefix": "sleep(1)", "budget": 10000000, "survival_training": "energy", "interrupts": [], "threshold": 0.3, "resume_frames": 65536, "verified": true}
+    sleep {'frames': 131072, 'success_rate': 0.415, 'window_attempts': 306, 'fresh_reach': 1.0, 'deaths': 179.0, 'target_frame_frac': 1.0, 'fps': 5337.718}
+[scalar] {"t": "2026-12-05T21:19:05", "event": "train_end", "skill": "sleep", "status": "graduated", "success_rate": 0.415, "frames": 131072}
+[scalar] {"t": "2026-12-05T21:19:05", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:19:05", "event": "train_start", "skill": "collect_wood", "prefix": "collect_wood(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+    collect_wood {'frames': 65536, 'success_rate': 0.762, 'window_attempts': 517, 'fresh_reach': 1.0, 'deaths': 125.0, 'target_frame_frac': 1.0, 'fps': 3067.78}
+[scalar] {"t": "2026-12-05T21:19:27", "event": "train_end", "skill": "collect_wood", "status": "first_success", "success_rate": 0.7621, "frames": 65536}
+[scalar] {"t": "2026-12-05T21:19:49", "event": "trajectories", "skill": "collect_wood", "kind": "success", "segments": 5405, "successes": 2809, "from_frontier": false}
+[scalar] {"t": "2026-12-05T21:19:52", "event": "llm_call", "tag": "traj_success:collect_wood#0", "prompt_tokens": 5173, "completion_tokens": 219, "finish_reason": "stop", "seconds": 2.7}
+[scalar] {"t": "2026-12-05T21:19:52", "event": "spec_confirmed", "skill": "collect_wood", "why": "success analysis"}
+[scalar] {"t": "2026-12-05T21:19:52", "event": "library_saved", "version": 51, "why": "verify collect_wood", "path": "v051.json"}
+[scalar] {"t": "2026-12-05T21:19:52", "event": "train_start", "skill": "collect_wood", "prefix": "collect_wood(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 65536, "verified": true}
+    collect_wood {'frames': 131072, 'success_rate': 0.806, 'window_attempts': 557, 'fresh_reach': 1.0, 'deaths': 109.0, 'target_frame_frac': 1.0, 'fps': 5260.115}
+[scalar] {"t": "2026-12-05T21:20:05", "event": "train_end", "skill": "collect_wood", "status": "graduated", "success_rate": 0.8061, "frames": 131072}
+[scalar] {"t": "2026-12-05T21:20:05", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:20:05", "event": "train_start", "skill": "place_table", "prefix": "collect_wood(1) -> place_table(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+    place_table {'frames': 65536, 'success_rate': 0.321, 'window_attempts': 137, 'fresh_reach': 0.487, 'deaths': 193.0, 'target_frame_frac': 0.286, 'fps': 2899.363}
+[scalar] {"t": "2026-12-05T21:20:29", "event": "train_end", "skill": "place_table", "status": "first_success", "success_rate": 0.3212, "frames": 65536, "fresh_episodes": 195, "fresh_reach": 0.4872, "fresh_success": 0.4526}
+[scalar] {"t": "2026-12-05T21:20:54", "event": "trajectories", "skill": "place_table", "kind": "success", "segments": 4773, "successes": 1197, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:20:59", "event": "llm_call", "tag": "traj_success:place_table#0", "prompt_tokens": 6468, "completion_tokens": 270, "finish_reason": "stop", "seconds": 4.4}
+[scalar] {"t": "2026-12-05T21:20:59", "event": "spec_revised", "skill": "place_table", "why": "success analysis", "diff": ["requirements.wood: lambda n: n -> lambda n: 2*n", "consumption.wood: lambda n: n -> lambda n: 2*n"], "gain_changed": false}
+[scalar] {"t": "2026-12-05T21:20:59", "event": "library_saved", "version": 52, "why": "revise place_table", "path": "v052.json"}
+[scalar] {"t": "2026-12-05T21:20:59", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:20:59", "event": "train_start", "skill": "place_table", "prefix": "collect_wood(2) -> place_table(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 0, "verified": true}
+    place_table {'frames': 65536, 'success_rate': 0.887, 'window_attempts': 256, 'fresh_reach': 0.463, 'deaths': 181.0, 'target_frame_frac': 0.084, 'fps': 5271.56}
+[scalar] {"t": "2026-12-05T21:21:12", "event": "train_end", "skill": "place_table", "status": "graduated", "success_rate": 0.8867, "frames": 65536, "fresh_episodes": 283, "fresh_reach": 0.4629, "fresh_success": 0.8855}
+[scalar] {"t": "2026-12-05T21:21:12", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:21:13", "event": "train_start", "skill": "make_wood_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+    make_wood_pickaxe {'frames': 65536, 'success_rate': 0.893, 'window_attempts': 28, 'fresh_reach': 0.097, 'deaths': 152.0, 'target_frame_frac': 0.016, 'fps': 3182.606}
+[scalar] {"t": "2026-12-05T21:21:34", "event": "train_end", "skill": "make_wood_pickaxe", "status": "first_success", "success_rate": 0.8929, "frames": 65536, "fresh_episodes": 165, "fresh_reach": 0.097, "fresh_success": 0.9375}
+[scalar] {"t": "2026-12-05T21:21:51", "event": "trajectories", "skill": "make_wood_pickaxe", "kind": "success", "segments": 6194, "successes": 1944, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:21:55", "event": "llm_call", "tag": "traj_success:make_wood_pickaxe#0", "prompt_tokens": 5975, "completion_tokens": 266, "finish_reason": "stop", "seconds": 3.0}
+[scalar] {"t": "2026-12-05T21:21:55", "event": "spec_revised", "skill": "make_wood_pickaxe", "why": "success analysis", "diff": ["requirements.wood: lambda n: n -> lambda n: 1", "consumption.wood: lambda n: n -> lambda n: 1"], "gain_changed": false}
+[scalar] {"t": "2026-12-05T21:21:55", "event": "library_saved", "version": 53, "why": "revise make_wood_pickaxe", "path": "v053.json"}
+[scalar] {"t": "2026-12-05T21:21:55", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:21:55", "event": "train_start", "skill": "make_wood_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 0, "verified": true}
+    make_wood_pickaxe {'frames': 131072, 'success_rate': 0.501, 'window_attempts': 603, 'fresh_reach': 0.461, 'deaths': 457.0, 'target_frame_frac': 0.364, 'fps': 5321.513}
+[scalar] {"t": "2026-12-05T21:22:20", "event": "train_end", "skill": "make_wood_pickaxe", "status": "graduated", "success_rate": 0.5008, "frames": 131072, "fresh_episodes": 542, "fresh_reach": 0.4613, "fresh_success": 0.548}
+[scalar] {"t": "2026-12-05T21:22:20", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:22:20", "event": "train_start", "skill": "collect_stone", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+    collect_stone {'frames': 65536, 'success_rate': 0.105, 'window_attempts': 19, 'fresh_reach': 0.124, 'deaths': 144.0, 'target_frame_frac': 0.049, 'fps': 3112.444}
+[scalar] {"t": "2026-12-05T21:22:42", "event": "train_end", "skill": "collect_stone", "status": "first_success", "success_rate": 0.1053, "frames": 65536, "fresh_episodes": 145, "fresh_reach": 0.1241, "fresh_success": 0.1111}
+[scalar] {"t": "2026-12-05T21:23:00", "event": "trajectories", "skill": "collect_stone", "kind": "success", "segments": 5119, "successes": 422, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:23:03", "event": "llm_call", "tag": "traj_success:collect_stone#0", "prompt_tokens": 6018, "completion_tokens": 317, "finish_reason": "stop", "seconds": 3.1}
+[scalar] {"t": "2026-12-05T21:23:03", "event": "spec_confirmed", "skill": "collect_stone", "why": "success analysis"}
+[scalar] {"t": "2026-12-05T21:23:03", "event": "library_saved", "version": 54, "why": "verify collect_stone", "path": "v054.json"}
+[scalar] {"t": "2026-12-05T21:23:03", "event": "train_start", "skill": "collect_stone", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 65536, "verified": true}
+    collect_stone {'frames': 524288, 'success_rate': 0.431, 'window_attempts': 2327, 'fresh_reach': 0.466, 'deaths': 514.0, 'target_frame_frac': 0.633, 'fps': 16990.135}
+[scalar] {"t": "2026-12-05T21:23:31", "event": "train_end", "skill": "collect_stone", "status": "graduated", "success_rate": 0.4315, "frames": 524288, "fresh_episodes": 2043, "fresh_reach": 0.466, "fresh_success": 0.2332}
+[scalar] {"t": "2026-12-05T21:23:31", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:23:31", "event": "train_start", "skill": "place_furnace", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+    place_furnace {'frames': 65536, 'success_rate': 0.82, 'window_attempts': 161, 'fresh_reach': 0.507, 'deaths': 131.0, 'target_frame_frac': 0.074, 'fps': 3197.521}
+[scalar] {"t": "2026-12-05T21:23:53", "event": "train_end", "skill": "place_furnace", "status": "first_success", "success_rate": 0.8199, "frames": 65536, "fresh_episodes": 207, "fresh_reach": 0.5072, "fresh_success": 0.8667}
+[scalar] {"t": "2026-12-05T21:24:10", "event": "trajectories", "skill": "place_furnace", "kind": "success", "segments": 9101, "successes": 5663, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:24:14", "event": "llm_call", "tag": "traj_success:place_furnace#0", "prompt_tokens": 5617, "completion_tokens": 363, "finish_reason": "stop", "seconds": 3.7}
+[scalar] {"t": "2026-12-05T21:24:14", "event": "spec_revised", "skill": "place_furnace", "why": "success analysis", "diff": ["requirements.stone: lambda n: n -> lambda n: 1", "consumption.stone: lambda n: n -> lambda n: 1", "gain.furnace: ('placed', 'lambda n: n') -> ('placed', 'lambda n: 1')"], "gain_changed": true}
+[scalar] {"t": "2026-12-05T21:24:14", "event": "library_saved", "version": 55, "why": "revise place_furnace", "path": "v055.json"}
+[scalar] {"t": "2026-12-05T21:24:16", "event": "head_reset", "skill": "place_furnace", "id": 7}
+[scalar] {"t": "2026-12-05T21:24:23", "event": "llm_call", "tag": "reward_design:place_furnace#0", "prompt_tokens": 2009, "completion_tokens": 893, "finish_reason": "stop", "seconds": 6.6}
+[scalar] {"t": "2026-12-05T21:24:29", "event": "llm_call", "tag": "reward_code:place_furnace#0", "prompt_tokens": 2571, "completion_tokens": 935, "finish_reason": "stop", "seconds": 5.9}
+[scalar] {"t": "2026-12-05T21:24:29", "event": "reward_code", "skill": "place_furnace"}
+[scalar] {"t": "2026-12-05T21:24:29", "event": "library_saved", "version": 56, "why": "reward place_furnace", "path": "v056.json"}
+[scalar] {"t": "2026-12-05T21:24:29", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:24:29", "event": "train_start", "skill": "place_furnace", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resume_frames": 0, "verified": true}
+    place_furnace {'frames': 131072, 'success_rate': 0.666, 'window_attempts': 1059, 'fresh_reach': 0.606, 'deaths': 497.0, 'target_frame_frac': 0.426, 'fps': 5139.528}
+[scalar] {"t": "2026-12-05T21:24:56", "event": "train_end", "skill": "place_furnace", "status": "graduated", "success_rate": 0.6657, "frames": 131072, "fresh_episodes": 711, "fresh_reach": 0.6062, "fresh_success": 0.768}
+[scalar] {"t": "2026-12-05T21:24:56", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:24:56", "event": "train_start", "skill": "make_stone_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resum
+    make_stone_pickaxe {'frames': 65536, 'success_rate': 0.1, 'window_attempts': 10, 'fresh_reach': 0.06, 'deaths': 118.0, 'target_frame_frac': 0.017, 'fps': 3056.267}
+[scalar] {"t": "2026-12-05T21:25:19", "event": "train_end", "skill": "make_stone_pickaxe", "status": "first_success", "success_rate": 0.1, "frames": 65536, "fresh_episodes": 116, "fresh_reach": 0.0603, "fresh_success": 0.1429}
+[scalar] {"t": "2026-12-05T21:25:36", "event": "trajectories", "skill": "make_stone_pickaxe", "kind": "success", "segments": 4968, "successes": 87, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:25:39", "event": "llm_call", "tag": "traj_success:make_stone_pickaxe#0", "prompt_tokens": 6368, "completion_tokens": 403, "finish_reason": "stop", "seconds": 3.6}
+[scalar] {"t": "2026-12-05T21:25:39", "event": "spec_revised", "skill": "make_stone_pickaxe", "why": "success analysis", "diff": ["requirements.stone: lambda n: n -> lambda n: 1", "requirements.wood: lambda n: n -> lambda n: 1", "requirements.wood_pickaxe: - -> lambda n: 1", "consumption.stone: lambda n: n -> lambda n: 1", "consumption.wood: lambda n: n -> lambda n: 1"], "gain_changed": false}
+[scalar] {"t": "2026-12-05T21:25:39", "event": "library_saved", "version": 57, "why": "revise make_stone_pickaxe", "path": "v057.json"}
+[scalar] {"t": "2026-12-05T21:25:39", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:25:39", "event": "train_start", "skill": "make_stone_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "sleep"], "threshold": 0.3, "resum
+    make_stone_pickaxe {'frames': 655360, 'success_rate': 0.038, 'window_attempts': 2080, 'fresh_reach': 0.601, 'deaths': 653.0, 'target_frame_frac': 0.549, 'fps': 23049.502}
+    make_stone_pickaxe {'frames': 1310720, 'success_rate': 0.343, 'window_attempts': 2497, 'fresh_reach': 0.657, 'deaths': 540.0, 'target_frame_frac': 0.621, 'fps': 41010.192}
+    make_stone_pickaxe {'frames': 1310720, 'success_rate': 0.343, 'window_attempts': 2497, 'fresh_reach': 0.657, 'deaths': 540.0, 'target_frame_frac': 0.621, 'fps': 41010.192}
+[scalar] {"t": "2026-12-05T21:26:12", "event": "train_end", "skill": "make_stone_pickaxe", "status": "graduated", "success_rate": 0.3432, "frames": 1310720, "fresh_episodes": 2850, "fresh_reach": 0.6572, "fresh_success": 0.0699}
+[scalar] {"t": "2026-12-05T21:26:12", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:26:12", "event": "train_start", "skill": "collect_coal", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "s
+    collect_coal {'frames': 131072, 'success_rate': 0.004, 'window_attempts': 243, 'fresh_reach': 0.238, 'deaths': 475.0, 'target_frame_frac': 0.205, 'fps': 3830.775}
+[scalar] {"t": "2026-12-05T21:26:48", "event": "train_end", "skill": "collect_coal", "status": "first_success", "success_rate": 0.0041, "frames": 131072, "fresh_episodes": 425, "fresh_reach": 0.2376, "fresh_success": 0.0099}
+[scalar] {"t": "2026-12-05T21:27:04", "event": "trajectories", "skill": "collect_coal", "kind": "success", "segments": 5739, "successes": 17, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:27:08", "event": "llm_call", "tag": "traj_success:collect_coal#0", "prompt_tokens": 8462, "completion_tokens": 290, "finish_reason": "stop", "seconds": 3.3}
+[scalar] {"t": "2026-12-05T21:27:08", "event": "spec_confirmed", "skill": "collect_coal", "why": "success analysis"}
+[scalar] {"t": "2026-12-05T21:27:08", "event": "library_saved", "version": 58, "why": "verify collect_coal", "path": "v058.json"}
+[scalar] {"t": "2026-12-05T21:27:08", "event": "train_start", "skill": "collect_coal", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_water", "eat_cow", "s
+    collect_coal {'frames': 786432, 'success_rate': 0.023, 'window_attempts': 2096, 'fresh_reach': 0.56, 'deaths': 717.0, 'target_frame_frac': 0.626, 'fps': 22378.811}
+    collect_coal {'frames': 1441792, 'success_rate': 0.136, 'window_attempts': 2574, 'fresh_reach': 0.592, 'deaths': 559.0, 'target_frame_frac': 0.611, 'fps': 39670.011}
+    collect_coal {'frames': 1835008, 'success_rate': 0.316, 'window_attempts': 2231, 'fresh_reach': 0.61, 'deaths': 536.0, 'target_frame_frac': 0.604, 'fps': 48277.89}
+[scalar] {"t": "2026-12-05T21:27:44", "event": "train_end", "skill": "collect_coal", "status": "graduated", "success_rate": 0.3165, "frames": 1835008, "fresh_episodes": 3349, "fresh_reach": 0.61, "fresh_success": 0.047}
+[scalar] {"t": "2026-12-05T21:27:44", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:27:44", "event": "train_start", "skill": "collect_iron", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_wa
+    collect_iron {'frames': 131072, 'success_rate': 0.019, 'window_attempts': 105, 'fresh_reach': 0.133, 'deaths': 390.0, 'target_frame_frac': 0.11, 'fps': 3816.285}
+[scalar] {"t": "2026-12-05T21:28:19", "event": "train_end", "skill": "collect_iron", "status": "first_success", "success_rate": 0.019, "frames": 131072, "fresh_episodes": 422, "fresh_reach": 0.1327, "fresh_success": 0.0357}
+[scalar] {"t": "2026-12-05T21:28:37", "event": "trajectories", "skill": "collect_iron", "kind": "success", "segments": 5306, "successes": 116, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:28:40", "event": "llm_call", "tag": "traj_success:collect_iron#0", "prompt_tokens": 6802, "completion_tokens": 270, "finish_reason": "stop", "seconds": 3.0}
+[scalar] {"t": "2026-12-05T21:28:40", "event": "spec_confirmed", "skill": "collect_iron", "why": "success analysis"}
+[scalar] {"t": "2026-12-05T21:28:40", "event": "library_saved", "version": 59, "why": "verify collect_iron", "path": "v059.json"}
+[scalar] {"t": "2026-12-05T21:28:40", "event": "train_start", "skill": "collect_iron", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1)", "budget": 30000000, "survival_training": null, "interrupts": ["drink_wa
+    collect_iron {'frames': 786432, 'success_rate': 0.016, 'window_attempts': 2447, 'fresh_reach': 0.377, 'deaths': 758.0, 'target_frame_frac': 0.456, 'fps': 22374.926}
+    collect_iron {'frames': 1441792, 'success_rate': 0.061, 'window_attempts': 2513, 'fresh_reach': 0.434, 'deaths': 588.0, 'target_frame_frac': 0.517, 'fps': 39335.132}
+    collect_iron {'frames': 2097152, 'success_rate': 0.163, 'window_attempts': 2655, 'fresh_reach': 0.46, 'deaths': 566.0, 'target_frame_frac': 0.484, 'fps': 52637.463}
+    collect_iron {'frames': 2490368, 'success_rate': 0.31, 'window_attempts': 2351, 'fresh_reach': 0.47, 'deaths': 557.0, 'target_frame_frac': 0.478, 'fps': 59325.601}
+[scalar] {"t": "2026-12-05T21:29:21", "event": "train_end", "skill": "collect_iron", "status": "graduated", "success_rate": 0.3101, "frames": 2490368, "fresh_episodes": 4675, "fresh_reach": 0.4697, "fresh_success": 0.0569}
+[scalar] {"t": "2026-12-05T21:29:21", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:29:21", "event": "train_start", "skill": "make_iron_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1)", "budget": 30000000, "survival_training": n
+    make_iron_pickaxe {'frames': 524288, 'success_rate': 0.001, 'window_attempts': 1462, 'fresh_reach': 0.168, 'deaths': 566.0, 'target_frame_frac': 0.217, 'fps': 14269.057}
+[scalar] {"t": "2026-12-05T21:29:59", "event": "train_end", "skill": "make_iron_pickaxe", "status": "first_success", "success_rate": 0.0014, "frames": 524288, "fresh_episodes": 2299, "fresh_reach": 0.1683, "fresh_success": 0.0}
+[scalar] {"t": "2026-12-05T21:30:16", "event": "trajectories", "skill": "make_iron_pickaxe", "kind": "success", "segments": 5308, "successes": 6, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:30:22", "event": "llm_call", "tag": "traj_success:make_iron_pickaxe#0", "prompt_tokens": 6503, "completion_tokens": 600, "finish_reason": "stop", "seconds": 5.6}
+[scalar] {"t": "2026-12-05T21:30:22", "event": "spec_revised", "skill": "make_iron_pickaxe", "why": "success analysis", "diff": ["requirements.coal: lambda n: n -> lambda n: 1", "requirements.iron: lambda n: n -> lambda n: 1", "requirements.stone: - -> lambda n: 1", "requirements.wood: lambda n: n -> lambda n: 1", "consumption.coal: lambda n: n -> lambda n: 1", "consumption.iron: lambda n: n -> lambda n: 1
+[scalar] {"t": "2026-12-05T21:30:22", "event": "library_saved", "version": 60, "why": "revise make_iron_pickaxe", "path": "v060.json"}
+[scalar] {"t": "2026-12-05T21:30:22", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:30:22", "event": "train_start", "skill": "make_iron_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1)", "budget": 30000000, "s
+    make_iron_pickaxe {'frames': 655360, 'success_rate': 0.001, 'window_attempts': 2096, 'fresh_reach': 0.262, 'deaths': 622.0, 'target_frame_frac': 0.35, 'fps': 22281.897}
+    make_iron_pickaxe {'frames': 1310720, 'success_rate': 0.003, 'window_attempts': 2274, 'fresh_reach': 0.297, 'deaths': 600.0, 'target_frame_frac': 0.465, 'fps': 39040.838}
+    make_iron_pickaxe {'frames': 1966080, 'success_rate': 0.003, 'window_attempts': 2324, 'fresh_reach': 0.313, 'deaths': 625.0, 'target_frame_frac': 0.484, 'fps': 52109.193}
+    make_iron_pickaxe {'frames': 2621440, 'success_rate': 0.016, 'window_attempts': 2250, 'fresh_reach': 0.327, 'deaths': 584.0, 'target_frame_frac': 0.487, 'fps': 62579.874}
+    make_iron_pickaxe {'frames': 3276800, 'success_rate': 0.143, 'window_attempts': 2410, 'fresh_reach': 0.337, 'deaths': 510.0, 'target_frame_frac': 0.458, 'fps': 71159.891}
+    make_iron_pickaxe {'frames': 3473408, 'success_rate': 0.312, 'window_attempts': 2184, 'fresh_reach': 0.361, 'deaths': 527.0, 'target_frame_frac': 0.482, 'fps': 72810.945}
+[scalar] {"t": "2026-12-05T21:31:11", "event": "train_end", "skill": "make_iron_pickaxe", "status": "graduated", "success_rate": 0.3118, "frames": 3473408, "fresh_episodes": 6088, "fresh_reach": 0.339, "fresh_success": 0.0237}
+[scalar] {"t": "2026-12-05T21:31:11", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T21:31:11", "event": "train_start", "skill": "collect_diamond", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "b
+    collect_diamond {'frames': 655360, 'success_rate': 0.0, 'window_attempts': 2164, 'fresh_reach': 0.209, 'deaths': 646.0, 'target_frame_frac': 0.284, 'fps': 16962.737}
+    collect_diamond {'frames': 786432, 'success_rate': 0.0, 'window_attempts': 2419, 'fresh_reach': 0.221, 'deaths': 720.0, 'target_frame_frac': 0.319, 'fps': 19894.817}
+[scalar] {"t": "2026-12-05T21:31:52", "event": "train_end", "skill": "collect_diamond", "status": "first_success", "success_rate": 0.0004, "frames": 786432, "fresh_episodes": 3129, "fresh_reach": 0.2205, "fresh_success": 0.0}
+[scalar] {"t": "2026-12-05T21:32:09", "event": "trajectories", "skill": "collect_diamond", "kind": "success", "segments": 5429, "successes": 0, "from_frontier": true}
+[scalar] {"t": "2026-12-05T21:32:09", "event": "library_saved", "version": 61, "why": "verify collect_diamond (no samples)", "path": "v061.json"}
+[scalar] {"t": "2026-12-05T21:32:09", "event": "train_start", "skill": "collect_diamond", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "b
+    collect_diamond {'frames': 1441792, 'success_rate': 0.001, 'window_attempts': 2187, 'fresh_reach': 0.331, 'deaths': 681.0, 'target_frame_frac': 0.381, 'fps': 22013.192}
+    collect_diamond {'frames': 2097152, 'success_rate': 0.001, 'window_attempts': 2638, 'fresh_reach': 0.348, 'deaths': 745.0, 'target_frame_frac': 0.471, 'fps': 38308.108}
+    collect_diamond {'frames': 2752512, 'success_rate': 0.003, 'window_attempts': 2562, 'fresh_reach': 0.354, 'deaths': 670.0, 'target_frame_frac': 0.467, 'fps': 50862.063}
+    collect_diamond {'frames': 3407872, 'success_rate': 0.003, 'window_attempts': 2389, 'fresh_reach': 0.357, 'deaths': 654.0, 'target_frame_frac': 0.466, 'fps': 60827.868}
+    collect_diamond {'frames': 4063232, 'success_rate': 0.004, 'window_attempts': 2336, 'fresh_reach': 0.362, 'deaths': 633.0, 'target_frame_frac': 0.468, 'fps': 68931.136}
+    collect_diamond {'frames': 4718592, 'success_rate': 0.007, 'window_attempts': 2279, 'fresh_reach': 0.39, 'deaths': 611.0, 'target_frame_frac': 0.457, 'fps': 75126.033}
+    collect_diamond {'frames': 5373952, 'success_rate': 0.009, 'window_attempts': 2231, 'fresh_reach': 0.397, 'deaths': 568.0, 'target_frame_frac': 0.475, 'fps': 80790.168}
+    collect_diamond {'frames': 6029312, 'success_rate': 0.013, 'window_attempts': 2302, 'fresh_reach': 0.4, 'deaths': 622.0, 'target_frame_frac': 0.461, 'fps': 85628.811}
+    collect_diamond {'frames': 6684672, 'success_rate': 0.011, 'window_attempts': 2256, 'fresh_reach': 0.395, 'deaths': 577.0, 'target_frame_frac': 0.463, 'fps': 89808.005}
+    collect_diamond {'frames': 7340032, 'success_rate': 0.023, 'window_attempts': 2429, 'fresh_reach': 0.393, 'deaths': 636.0, 'target_frame_frac': 0.454, 'fps': 93461.09}
+    collect_diamond {'frames': 7995392, 'success_rate': 0.02, 'window_attempts': 2323, 'fresh_reach': 0.386, 'deaths': 608.0, 'target_frame_frac': 0.478, 'fps': 96189.769}
+    collect_diamond {'frames': 8650752, 'success_rate': 0.035, 'window_attempts': 2258, 'fresh_reach': 0.39, 'deaths': 555.0, 'target_frame_frac': 0.454, 'fps': 99059.803}
+    collect_diamond {'frames': 9306112, 'success_rate': 0.06, 'window_attempts': 2207, 'fresh_reach': 0.396, 'deaths': 570.0, 'target_frame_frac': 0.454, 'fps': 101624.677}
+    collect_diamond {'frames': 9961472, 'success_rate': 0.099, 'window_attempts': 2196, 'fresh_reach': 0.41, 'deaths': 515.0, 'target_frame_frac': 0.456, 'fps': 103928.149}
+    collect_diamond {'frames': 10616832, 'success_rate': 0.191, 'window_attempts': 2339, 'fresh_reach': 0.416, 'deaths': 506.0, 'target_frame_frac': 0.47, 'fps': 106010.74}
+    collect_diamond {'frames': 11272192, 'success_rate': 0.267, 'window_attempts': 2574, 'fresh_reach': 0.419, 'deaths': 502.0, 'target_frame_frac': 0.456, 'fps': 107482.014}
+    collect_diamond {'frames': 11927552, 'success_rate': 0.364, 'window_attempts': 2630, 'fresh_reach': 0.433, 'deaths': 443.0, 'target_frame_frac': 0.472, 'fps': 109217.737}
+    collect_diamond {'frames': 12582912, 'success_rate': 0.412, 'window_attempts': 2692, 'fresh_reach': 0.44, 'deaths': 408.0, 'target_frame_frac': 0.465, 'fps': 110814.195}
+    collect_diamond {'frames': 13238272, 'success_rate': 0.463, 'window_attempts': 2193, 'fresh_reach': 0.455, 'deaths': 429.0, 'target_frame_frac': 0.465, 'fps': 112282.133}
+    collect_diamond {'frames': 13893632, 'success_rate': 0.513, 'window_attempts': 2194, 'fresh_reach': 0.464, 'deaths': 382.0, 'target_frame_frac': 0.451, 'fps': 113634.372}
+    collect_diamond {'frames': 14548992, 'success_rate': 0.526, 'window_attempts': 2323, 'fresh_reach': 0.476, 'deaths': 414.0, 'target_frame_frac': 0.477, 'fps': 114432.286}
+    collect_diamond {'frames': 15204352, 'success_rate': 0.541, 'window_attempts': 2368, 'fresh_reach': 0.48, 'deaths': 388.0, 'target_frame_frac': 0.46, 'fps': 115606.659}
+    collect_diamond {'frames': 15859712, 'success_rate': 0.583, 'window_attempts': 2593, 'fresh_reach': 0.5, 'deaths': 392.0, 'target_frame_frac': 0.479, 'fps': 116698.145}
+    collect_diamond {'frames': 16515072, 'success_rate': 0.582, 'window_attempts': 2476, 'fresh_reach': 0.509, 'deaths': 387.0, 'target_frame_frac': 0.454, 'fps': 117719.419}
+    collect_diamond {'frames': 17170432, 'success_rate': 0.62, 'window_attempts': 2500, 'fresh_reach': 0.517, 'deaths': 373.0, 'target_frame_frac': 0.471, 'fps': 118674.701}
+    collect_diamond {'frames': 17825792, 'success_rate': 0.614, 'window_attempts': 2504, 'fresh_reach': 0.524, 'deaths': 353.0, 'target_frame_frac': 0.472, 'fps': 119209.81}
+    collect_diamond {'frames': 18481152, 'success_rate': 0.66, 'window_attempts': 2591, 'fresh_reach': 0.532, 'deaths': 342.0, 'target_frame_frac': 0.477, 'fps': 120057.827}
+    collect_diamond {'frames': 19136512, 'success_rate': 0.613, 'window_attempts': 2535, 'fresh_reach': 0.535, 'deaths': 345.0, 'target_frame_frac': 0.482, 'fps': 120855.175}
+    collect_diamond {'frames': 19791872, 'success_rate': 0.632, 'window_attempts': 2681, 'fresh_reach': 0.54, 'deaths': 391.0, 'target_frame_frac': 0.485, 'fps': 121608.1}
+    collect_diamond {'frames': 20447232, 'success_rate': 0.651, 'window_attempts': 2643, 'fresh_reach': 0.546, 'deaths': 340.0, 'target_frame_frac': 0.478, 'fps': 122315.245}
+    collect_diamond {'frames': 21102592, 'success_rate': 0.655, 'window_attempts': 2755, 'fresh_reach': 0.553, 'deaths': 368.0, 'target_frame_frac': 0.485, 'fps': 122701.998}
+    collect_diamond {'frames': 21757952, 'success_rate': 0.656, 'window_attempts': 2618, 'fresh_reach': 0.557, 'deaths': 360.0, 'target_frame_frac': 0.493, 'fps': 123345.097}
+    collect_diamond {'frames': 22413312, 'success_rate': 0.669, 'window_attempts': 2788, 'fresh_reach': 0.554, 'deaths': 337.0, 'target_frame_frac': 0.486, 'fps': 123956.664}
+    collect_diamond {'frames': 23068672, 'success_rate': 0.671, 'window_attempts': 2693, 'fresh_reach': 0.554, 'deaths': 324.0, 'target_frame_frac': 0.499, 'fps': 124537.63}
+    collect_diamond {'frames': 23724032, 'success_rate': 0.677, 'window_attempts': 2756, 'fresh_reach': 0.557, 'deaths': 332.0, 'target_frame_frac': 0.499, 'fps': 125089.658}
+    collect_diamond {'frames': 24379392, 'success_rate': 0.658, 'window_attempts': 2918, 'fresh_reach': 0.562, 'deaths': 362.0, 'target_frame_frac': 0.494, 'fps': 125378.402}
+    collect_diamond {'frames': 25034752, 'success_rate': 0.652, 'window_attempts': 2828, 'fresh_reach': 0.565, 'deaths': 377.0, 'target_frame_frac': 0.506, 'fps': 125883.877}
+    collect_diamond {'frames': 25690112, 'success_rate': 0.67, 'window_attempts': 2797, 'fresh_reach': 0.572, 'deaths': 361.0, 'target_frame_frac': 0.51, 'fps': 126367.837}
+    collect_diamond {'frames': 26345472, 'success_rate': 0.676, 'window_attempts': 2862, 'fresh_reach': 0.582, 'deaths': 358.0, 'target_frame_frac': 0.503, 'fps': 126830.164}
+    collect_diamond {'frames': 27000832, 'success_rate': 0.698, 'window_attempts': 2926, 'fresh_reach': 0.589, 'deaths': 313.0, 'target_frame_frac': 0.505, 'fps': 127272.396}
+    collect_diamond {'frames': 27656192, 'success_rate': 0.701, 'window_attempts': 2802, 'fresh_reach': 0.596, 'deaths': 304.0, 'target_frame_frac': 0.514, 'fps': 127467.153}
+    collect_diamond {'frames': 28311552, 'success_rate': 0.701, 'window_attempts': 2905, 'fresh_reach': 0.607, 'deaths': 351.0, 'target_frame_frac': 0.518, 'fps': 127875.78}
+    collect_diamond {'frames': 28966912, 'success_rate': 0.715, 'window_attempts': 2891, 'fresh_reach': 0.611, 'deaths': 300.0, 'target_frame_frac': 0.507, 'fps': 128267.707}
+    collect_diamond {'frames': 29622272, 'success_rate': 0.73, 'window_attempts': 2896, 'fresh_reach': 0.612, 'deaths': 308.0, 'target_frame_frac': 0.524, 'fps': 128641.318}
+    collect_diamond {'frames': 30277632, 'success_rate': 0.72, 'window_attempts': 2896, 'fresh_reach': 0.621, 'deaths': 318.0, 'target_frame_frac': 0.525, 'fps': 129002.225}
+    collect_diamond {'frames': 30932992, 'success_rate': 0.705, 'window_attempts': 2844, 'fresh_reach': 0.616, 'deaths': 331.0, 'target_frame_frac': 0.524, 'fps': 129151.281}
+    collect_diamond {'frames': 31588352, 'success_rate': 0.731, 'window_attempts': 2929, 'fresh_reach': 0.617, 'deaths': 296.0, 'target_frame_frac': 0.513, 'fps': 129489.228}
+    collect_diamond {'frames': 32243712, 'success_rate': 0.698, 'window_attempts': 2893, 'fresh_reach': 0.619, 'deaths': 329.0, 'target_frame_frac': 0.51, 'fps': 129813.726}
+    collect_diamond {'frames': 32899072, 'success_rate': 0.714, 'window_attempts': 2980, 'fresh_reach': 0.628, 'deaths': 313.0, 'target_frame_frac': 0.539, 'fps': 130125.946}
+    collect_diamond {'frames': 33554432, 'success_rate': 0.708, 'window_attempts': 2842, 'fresh_reach': 0.631, 'deaths': 328.0, 'target_frame_frac': 0.519, 'fps': 130427.51}
+    collect_diamond {'frames': 34209792, 'success_rate': 0.708, 'window_attempts': 3032, 'fresh_reach': 0.646, 'deaths': 351.0, 'target_frame_frac': 0.524, 'fps': 130522.101}
+    collect_diamond {'frames': 34865152, 'success_rate': 0.738, 'window_attempts': 3045, 'fresh_reach': 0.647, 'deaths': 321.0, 'target_frame_frac': 0.546, 'fps': 130806.124}
+    collect_diamond {'frames': 35520512, 'success_rate': 0.727, 'window_attempts': 2957, 'fresh_reach': 0.657, 'deaths': 299.0, 'target_frame_frac': 0.515, 'fps': 131080.755}
+    collect_diamond {'frames': 36175872, 'success_rate': 0.734, 'window_attempts': 2049, 'fresh_reach': 0.66, 'deaths': 304.0, 'target_frame_frac': 0.52, 'fps': 131346.803}
+    collect_diamond {'frames': 36831232, 'success_rate': 0.726, 'window_attempts': 2946, 'fresh_reach': 0.662, 'deaths': 300.0, 'target_frame_frac': 0.518, 'fps': 131604.342}
+    collect_diamond {'frames': 37486592, 'success_rate': 0.743, 'window_attempts': 3056, 'fresh_reach': 0.66, 'deaths': 295.0, 'target_frame_frac': 0.523, 'fps': 131683.944}
+    collect_diamond {'frames': 38141952, 'success_rate': 0.755, 'window_attempts': 2109, 'fresh_reach': 0.665, 'deaths': 275.0, 'target_frame_frac': 0.542, 'fps': 131928.285}
+    collect_diamond {'frames': 38797312, 'success_rate': 0.766, 'window_attempts': 2992, 'fresh_reach': 0.662, 'deaths': 228.0, 'target_frame_frac': 0.532, 'fps': 132163.629}
+    collect_diamond {'frames': 39452672, 'success_rate': 0.758, 'window_attempts': 2087, 'fresh_reach': 0.668, 'deaths': 284.0, 'target_frame_frac': 0.545, 'fps': 132390.124}
+    collect_diamond {'frames': 40108032, 'success_rate': 0.742, 'window_attempts': 2060, 'fresh_reach': 0.672, 'deaths': 302.0, 'target_frame_frac': 0.538, 'fps': 132611.901}
+    collect_diamond {'frames': 40763392, 'success_rate': 0.733, 'window_attempts': 2093, 'fresh_reach': 0.674, 'deaths': 303.0, 'target_frame_frac': 0.536, 'fps': 132659.806}
+    collect_diamond {'frames': 41418752, 'success_rate': 0.734, 'window_attempts': 2147, 'fresh_reach': 0.677, 'deaths': 322.0, 'target_frame_frac': 0.55, 'fps': 132870.308}
+    collect_diamond {'frames': 42074112, 'success_rate': 0.744, 'window_attempts': 2067, 'fresh_reach': 0.681, 'deaths': 288.0, 'target_frame_frac': 0.555, 'fps': 133075.841}
+    collect_diamond {'frames': 42729472, 'success_rate': 0.763, 'window_attempts': 2153, 'fresh_reach': 0.674, 'deaths': 278.0, 'target_frame_frac': 0.543, 'fps': 133275.871}
+    collect_diamond {'frames': 43384832, 'success_rate': 0.752, 'window_attempts': 2961, 'fresh_reach': 0.676, 'deaths': 279.0, 'target_frame_frac': 0.538, 'fps': 133468.984}
+    collect_diamond {'frames': 44040192, 'success_rate': 0.768, 'window_attempts': 2112, 'fresh_reach': 0.679, 'deaths': 286.0, 'target_frame_frac': 0.547, 'fps': 133498.126}
+    collect_diamond {'frames': 44695552, 'success_rate': 0.756, 'window_attempts': 3017, 'fresh_reach': 0.683, 'deaths': 266.0, 'target_frame_frac': 0.539, 'fps': 133682.823}
+    collect_diamond {'frames': 45350912, 'success_rate': 0.742, 'window_attempts': 2048, 'fresh_reach': 0.686, 'deaths': 306.0, 'target_frame_frac': 0.541, 'fps': 133862.98}
+    collect_diamond {'frames': 46006272, 'success_rate': 0.753, 'window_attempts': 2135, 'fresh_reach': 0.69, 'deaths': 303.0, 'target_frame_frac': 0.545, 'fps': 134038.389}
+    collect_diamond {'frames': 46661632, 'success_rate': 0.746, 'window_attempts': 2084, 'fresh_reach': 0.686, 'deaths': 295.0, 'target_frame_frac': 0.54, 'fps': 134209.687}
+    collect_diamond {'frames': 47316992, 'success_rate': 0.743, 'window_attempts': 2062, 'fresh_reach': 0.686, 'deaths': 284.0, 'target_frame_frac': 0.543, 'fps': 134198.117}
+    collect_diamond {'frames': 47972352, 'success_rate': 0.759, 'window_attempts': 2083, 'fresh_reach': 0.689, 'deaths': 280.0, 'target_frame_frac': 0.548, 'fps': 134361.866}
+    collect_diamond {'frames': 48627712, 'success_rate': 0.768, 'window_attempts': 2137, 'fresh_reach': 0.696, 'deaths': 276.0, 'target_frame_frac': 0.56, 'fps': 134522.241}
+    collect_diamond {'frames': 49283072, 'success_rate': 0.728, 'window_attempts': 3121, 'fresh_reach': 0.698, 'deaths': 350.0, 'target_frame_frac': 0.542, 'fps': 134679.13}
+    collect_diamond {'frames': 49938432, 'success_rate': 0.764, 'window_attempts': 2086, 'fresh_reach': 0.702, 'deaths': 286.0, 'target_frame_frac': 0.545, 'fps': 134831.926}
+    collect_diamond {'frames': 50593792, 'success_rate': 0.771, 'window_attempts': 2066, 'fresh_reach': 0.707, 'deaths': 272.0, 'target_frame_frac': 0.549, 'fps': 134853.194}
+    collect_diamond {'frames': 51249152, 'success_rate': 0.748, 'window_attempts': 2076, 'fresh_reach': 0.704, 'deaths': 311.0, 'target_frame_frac': 0.555, 'fps': 135000.625}
+    collect_diamond {'frames': 51904512, 'success_rate': 0.771, 'window_attempts': 2210, 'fresh_reach': 0.703, 'deaths': 279.0, 'target_frame_frac': 0.556, 'fps': 135144.007}
+    collect_diamond {'frames': 52559872, 'success_rate': 0.75, 'window_attempts': 2140, 'fresh_reach': 0.706, 'deaths': 309.0, 'target_frame_frac': 0.542, 'fps': 135284.27}
+    collect_diamond {'frames': 53215232, 'success_rate': 0.752, 'window_attempts': 2124, 'fresh_reach': 0.708, 'deaths': 292.0, 'target_frame_frac': 0.55, 'fps': 135421.27}
+    collect_diamond {'frames': 53870592, 'success_rate': 0.764, 'window_attempts': 2069, 'fresh_reach': 0.703, 'deaths': 287.0, 'target_frame_frac': 0.56, 'fps': 135395.814}
+    collect_diamond {'frames': 54525952, 'success_rate': 0.789, 'window_attempts': 2100, 'fresh_reach': 0.703, 'deaths': 255.0, 'target_frame_frac': 0.562, 'fps': 135528.841}
+    collect_diamond {'frames': 55181312, 'success_rate': 0.762, 'window_attempts': 2059, 'fresh_reach': 0.705, 'deaths': 275.0, 'target_frame_frac': 0.561, 'fps': 135658.726}
+    collect_diamond {'frames': 55836672, 'success_rate': 0.761, 'window_attempts': 2079, 'fresh_reach': 0.703, 'deaths': 281.0, 'target_frame_frac': 0.559, 'fps': 135785.339}
+    collect_diamond {'frames': 56492032, 'success_rate': 0.782, 'window_attempts': 2156, 'fresh_reach': 0.703, 'deaths': 276.0, 'target_frame_frac': 0.57, 'fps': 135909.565}
+    collect_diamond {'frames': 57147392, 'success_rate': 0.809, 'window_attempts': 2249, 'fresh_reach': 0.711, 'deaths': 228.0, 'target_frame_frac': 0.59, 'fps': 135897.368}
+    collect_diamond {'frames': 57802752, 'success_rate': 0.766, 'window_attempts': 2239, 'fresh_reach': 0.714, 'deaths': 336.0, 'target_frame_frac': 0.564, 'fps': 136017.282}
+    collect_diamond {'frames': 58458112, 'success_rate': 0.778, 'window_attempts': 2171, 'fresh_reach': 0.712, 'deaths': 262.0, 'target_frame_frac': 0.581, 'fps': 136135.28}
+    collect_diamond {'frames': 59113472, 'success_rate': 0.778, 'window_attempts': 2146, 'fresh_reach': 0.715, 'deaths': 273.0, 'target_frame_frac': 0.57, 'fps': 136250.781}
+    collect_diamond {'frames': 59768832, 'success_rate': 0.788, 'window_attempts': 2158, 'fresh_reach': 0.715, 'deaths': 260.0, 'target_frame_frac': 0.548, 'fps': 136357.128}
+    collect_diamond {'frames': 60424192, 'success_rate': 0.767, 'window_attempts': 2163, 'fresh_reach': 0.716, 'deaths': 274.0, 'target_frame_frac': 0.566, 'fps': 136347.353}
+    collect_diamond {'frames': 61079552, 'success_rate': 0.79, 'window_attempts': 2125, 'fresh_reach': 0.716, 'deaths': 266.0, 'target_frame_frac': 0.539, 'fps': 136457.519}
+    collect_diamond {'frames': 61734912, 'success_rate': 0.765, 'window_attempts': 2234, 'fresh_reach': 0.724, 'deaths': 284.0, 'target_frame_frac': 0.557, 'fps': 136563.955}
+    collect_diamond {'frames': 62390272, 'success_rate': 0.791, 'window_attempts': 2170, 'fresh_reach': 0.723, 'deaths': 259.0, 'target_frame_frac': 0.554, 'fps': 136669.202}
+    collect_diamond {'frames': 63045632, 'success_rate': 0.796, 'window_attempts': 2208, 'fresh_reach': 0.73, 'deaths': 243.0, 'target_frame_frac': 0.574, 'fps': 136773.127}
+    collect_diamond {'frames': 63700992, 'success_rate': 0.777, 'window_attempts': 2132, 'fresh_reach': 0.728, 'deaths': 277.0, 'target_frame_frac': 0.539, 'fps': 136766.376}
+    collect_diamond {'frames': 64356352, 'success_rate': 0.783, 'window_attempts': 2156, 'fresh_reach': 0.724, 'deaths': 257.0, 'target_frame_frac': 0.571, 'fps': 136867.086}
+    collect_diamond {'frames': 65011712, 'success_rate': 0.776, 'window_attempts': 2127, 'fresh_reach': 0.719, 'deaths': 264.0, 'target_frame_frac': 0.548, 'fps': 136966.254}
+    collect_diamond {'frames': 65667072, 'success_rate': 0.78, 'window_attempts': 2173, 'fresh_reach': 0.717, 'deaths': 295.0, 'target_frame_frac': 0.557, 'fps': 137063.148}
+    collect_diamond {'frames': 66322432, 'success_rate': 0.788, 'window_attempts': 2072, 'fresh_reach': 0.714, 'deaths': 255.0, 'target_frame_frac': 0.558, 'fps': 137157.75}
+    collect_diamond {'frames': 66977792, 'success_rate': 0.787, 'window_attempts': 2147, 'fresh_reach': 0.71, 'deaths': 262.0, 'target_frame_frac': 0.555, 'fps': 137144.711}
+    collect_diamond {'frames': 67633152, 'success_rate': 0.779, 'window_attempts': 2128, 'fresh_reach': 0.717, 'deaths': 268.0, 'target_frame_frac': 0.561, 'fps': 137236.648}
+    collect_diamond {'frames': 68288512, 'success_rate': 0.783, 'window_attempts': 2234, 'fresh_reach': 0.715, 'deaths': 286.0, 'target_frame_frac': 0.584, 'fps': 137327.018}
+    collect_diamond {'frames': 68943872, 'success_rate': 0.785, 'window_attempts': 2167, 'fresh_reach': 0.72, 'deaths': 275.0, 'target_frame_frac': 0.56, 'fps': 137415.758}
+    collect_diamond {'frames': 69599232, 'success_rate': 0.768, 'window_attempts': 2145, 'fresh_reach': 0.718, 'deaths': 264.0, 'target_frame_frac': 0.563, 'fps': 137503.129}
+    collect_diamond {'frames': 70254592, 'success_rate': 0.776, 'window_attempts': 2115, 'fresh_reach': 0.716, 'deaths': 291.0, 'target_frame_frac': 0.543, 'fps': 137490.943}
+    collect_diamond {'frames': 70909952, 'success_rate': 0.773, 'window_attempts': 2159, 'fresh_reach': 0.711, 'deaths': 290.0, 'target_frame_frac': 0.557, 'fps': 137575.323}
+    collect_diamond {'frames': 71565312, 'success_rate': 0.782, 'window_attempts': 2166, 'fresh_reach': 0.712, 'deaths': 255.0, 'target_frame_frac': 0.553, 'fps': 137658.902}
+    collect_diamond {'frames': 72220672, 'success_rate': 0.799, 'window_attempts': 2137, 'fresh_reach': 0.716, 'deaths': 235.0, 'target_frame_frac': 0.545, 'fps': 137741.304}
+    collect_diamond {'frames': 72876032, 'success_rate': 0.771, 'window_attempts': 3055, 'fresh_reach': 0.725, 'deaths': 277.0, 'target_frame_frac': 0.526, 'fps': 137821.763}
+    collect_diamond {'frames': 73531392, 'success_rate': 0.781, 'window_attempts': 2159, 'fresh_reach': 0.736, 'deaths': 263.0, 'target_frame_frac': 0.578, 'fps': 137800.343}
+    collect_diamond {'frames': 74186752, 'success_rate': 0.787, 'window_attempts': 2162, 'fresh_reach': 0.744, 'deaths': 252.0, 'target_frame_frac': 0.565, 'fps': 137878.594}
+    collect_diamond {'frames': 74842112, 'success_rate': 0.803, 'window_attempts': 2183, 'fresh_reach': 0.749, 'deaths': 259.0, 'target_frame_frac': 0.582, 'fps': 137954.105}
+    collect_diamond {'frames': 75497472, 'success_rate': 0.792, 'window_attempts': 2233, 'fresh_reach': 0.747, 'deaths': 254.0, 'target_frame_frac': 0.559, 'fps': 138029.555}
+    collect_diamond {'frames': 76152832, 'success_rate': 0.806, 'window_attempts': 2254, 'fresh_reach': 0.747, 'deaths': 245.0, 'target_frame_frac': 0.573, 'fps': 138103.722}
+    collect_diamond {'frames': 76808192, 'success_rate': 0.793, 'window_attempts': 2153, 'fresh_reach': 0.749, 'deaths': 271.0, 'target_frame_frac': 0.539, 'fps': 138073.505}
+    collect_diamond {'frames': 77463552, 'success_rate': 0.788, 'window_attempts': 2226, 'fresh_reach': 0.746, 'deaths': 284.0, 'target_frame_frac': 0.562, 'fps': 138147.251}
+    collect_diamond {'frames': 78118912, 'success_rate': 0.788, 'window_attempts': 2203, 'fresh_reach': 0.742, 'deaths': 256.0, 'target_frame_frac': 0.566, 'fps': 138219.529}
+    collect_diamond {'frames': 78774272, 'success_rate': 0.8, 'window_attempts': 2182, 'fresh_reach': 0.742, 'deaths': 241.0, 'target_frame_frac': 0.557, 'fps': 138290.773}
+    collect_diamond {'frames': 79429632, 'success_rate': 0.807, 'window_attempts': 2166, 'fresh_reach': 0.738, 'deaths': 264.0, 'target_frame_frac': 0.576, 'fps': 138360.602}
+    collect_diamond {'frames': 80084992, 'success_rate': 0.797, 'window_attempts': 2248, 'fresh_reach': 0.737, 'deaths': 249.0, 'target_frame_frac': 0.567, 'fps': 138329.07}
+    collect_diamond {'frames': 80740352, 'success_rate': 0.795, 'window_attempts': 2233, 'fresh_reach': 0.741, 'deaths': 245.0, 'target_frame_frac': 0.571, 'fps': 138397.526}
+    collect_diamond {'frames': 81395712, 'success_rate': 0.786, 'window_attempts': 2207, 'fresh_reach': 0.744, 'deaths': 287.0, 'target_frame_frac': 0.561, 'fps': 138465.53}
+    collect_diamond {'frames': 82051072, 'success_rate': 0.795, 'window_attempts': 2116, 'fresh_reach': 0.744, 'deaths': 247.0, 'target_frame_frac': 0.556, 'fps': 138532.578}
+    collect_diamond {'frames': 82706432, 'success_rate': 0.801, 'window_attempts': 2169, 'fresh_reach': 0.746, 'deaths': 259.0, 'target_frame_frac': 0.579, 'fps': 138598.206}
+    collect_diamond {'frames': 83361792, 'success_rate': 0.783, 'window_attempts': 2149, 'fresh_reach': 0.747, 'deaths': 259.0, 'target_frame_frac': 0.56, 'fps': 138573.211}
+    collect_diamond {'frames': 84017152, 'success_rate': 0.797, 'window_attempts': 2198, 'fresh_reach': 0.745, 'deaths': 262.0, 'target_frame_frac': 0.558, 'fps': 138636.89}
+    collect_diamond {'frames': 84672512, 'success_rate': 0.785, 'window_attempts': 2231, 'fresh_reach': 0.744, 'deaths': 277.0, 'target_frame_frac': 0.559, 'fps': 138699.407}
+    collect_diamond {'frames': 85327872, 'success_rate': 0.772, 'window_attempts': 2221, 'fresh_reach': 0.745, 'deaths': 274.0, 'target_frame_frac': 0.568, 'fps': 138761.381}
+    collect_diamond {'frames': 85983232, 'success_rate': 0.811, 'window_attempts': 2206, 'fresh_reach': 0.748, 'deaths': 261.0, 'target_frame_frac': 0.572, 'fps': 138822.282}
+    collect_diamond {'frames': 86638592, 'success_rate': 0.795, 'window_attempts': 2141, 'fresh_reach': 0.749, 'deaths': 252.0, 'target_frame_frac': 0.547, 'fps': 138785.89}
+    collect_diamond {'frames': 87293952, 'success_rate': 0.764, 'window_attempts': 2126, 'fresh_reach': 0.755, 'deaths': 263.0, 'target_frame_frac': 0.565, 'fps': 138846.061}
+    collect_diamond {'frames': 87949312, 'success_rate': 0.818, 'window_attempts': 2277, 'fresh_reach': 0.752, 'deaths': 245.0, 'target_frame_frac': 0.594, 'fps': 138905.227}
+    collect_diamond {'frames': 88604672, 'success_rate': 0.788, 'window_attempts': 2156, 'fresh_reach': 0.75, 'deaths': 266.0, 'target_frame_frac': 0.556, 'fps': 138962.971}
+    collect_diamond {'frames': 89260032, 'success_rate': 0.813, 'window_attempts': 2163, 'fresh_reach': 0.746, 'deaths': 221.0, 'target_frame_frac': 0.597, 'fps': 139020.051}
+    collect_diamond {'frames': 89915392, 'success_rate': 0.809, 'window_attempts': 2216, 'fresh_reach': 0.74, 'deaths': 236.0, 'target_frame_frac': 0.565, 'fps': 138992.064}
+    collect_diamond {'frames': 90570752, 'success_rate': 0.786, 'window_attempts': 2154, 'fresh_reach': 0.744, 'deaths': 243.0, 'target_frame_frac': 0.562, 'fps': 139048.539}
+    collect_diamond {'frames': 91226112, 'success_rate': 0.795, 'window_attempts': 2150, 'fresh_reach': 0.746, 'deaths': 257.0, 'target_frame_frac': 0.586, 'fps': 139104.076}
+    collect_diamond {'frames': 91881472, 'success_rate': 0.783, 'window_attempts': 2129, 'fresh_reach': 0.751, 'deaths': 271.0, 'target_frame_frac': 0.577, 'fps': 139159.294}
+    collect_diamond {'frames': 92536832, 'success_rate': 0.787, 'window_attempts': 2133, 'fresh_reach': 0.75, 'deaths': 254.0, 'target_frame_frac': 0.573, 'fps': 139213.438}
+    collect_diamond {'frames': 93192192, 'success_rate': 0.82, 'window_attempts': 2196, 'fresh_reach': 0.757, 'deaths': 245.0, 'target_frame_frac': 0.566, 'fps': 139186.432}
+    collect_diamond {'frames': 93847552, 'success_rate': 0.78, 'window_attempts': 2116, 'fresh_reach': 0.757, 'deaths': 270.0, 'target_frame_frac': 0.583, 'fps': 139237.772}
+    collect_diamond {'frames': 94502912, 'success_rate': 0.817, 'window_attempts': 2254, 'fresh_reach': 0.759, 'deaths': 247.0, 'target_frame_frac': 0.591, 'fps': 139290.129}
+    collect_diamond {'frames': 95158272, 'success_rate': 0.814, 'window_attempts': 2287, 'fresh_reach': 0.762, 'deaths': 239.0, 'target_frame_frac': 0.594, 'fps': 139341.954}
+    collect_diamond {'frames': 95813632, 'success_rate': 0.806, 'window_attempts': 2256, 'fresh_reach': 0.769, 'deaths': 257.0, 'target_frame_frac': 0.59, 'fps': 139393.011}
+    collect_diamond {'frames': 96468992, 'success_rate': 0.81, 'window_attempts': 2380, 'fresh_reach': 0.772, 'deaths': 244.0, 'target_frame_frac': 0.581, 'fps': 139364.261}
+    collect_diamond {'frames': 97124352, 'success_rate': 0.792, 'window_attempts': 2172, 'fresh_reach': 0.773, 'deaths': 250.0, 'target_frame_frac': 0.587, 'fps': 139414.397}
+    collect_diamond {'frames': 97779712, 'success_rate': 0.816, 'window_attempts': 2238, 'fresh_reach': 0.776, 'deaths': 258.0, 'target_frame_frac': 0.59, 'fps': 139464.4}
+    collect_diamond {'frames': 98435072, 'success_rate': 0.8, 'window_attempts': 2287, 'fresh_reach': 0.772, 'deaths': 259.0, 'target_frame_frac': 0.584, 'fps': 139513.244}
+    collect_diamond {'frames': 99090432, 'success_rate': 0.799, 'window_attempts': 2261, 'fresh_reach': 0.768, 'deaths': 229.0, 'target_frame_frac': 0.586, 'fps': 139561.501}
+    collect_diamond {'frames': 99745792, 'success_rate': 0.809, 'window_attempts': 2254, 'fresh_reach': 0.765, 'deaths': 238.0, 'target_frame_frac': 0.583, 'fps': 139528.805}
+    collect_diamond {'frames': 100401152, 'success_rate': 0.806, 'window_attempts': 2229, 'fresh_reach': 0.757, 'deaths': 256.0, 'target_frame_frac': 0.59, 'fps': 139575.953}
+    collect_diamond {'frames': 101056512, 'success_rate': 0.805, 'window_attempts': 2165, 'fresh_reach': 0.757, 'deaths': 245.0, 'target_frame_frac': 0.59, 'fps': 139622.267}
+    collect_diamond {'frames': 101711872, 'success_rate': 0.834, 'window_attempts': 2240, 'fresh_reach': 0.762, 'deaths': 210.0, 'target_frame_frac': 0.603, 'fps': 139669.167}
+    collect_diamond {'frames': 102367232, 'success_rate': 0.819, 'window_attempts': 2150, 'fresh_reach': 0.763, 'deaths': 208.0, 'target_frame_frac': 0.565, 'fps': 139715.099}
+    collect_diamond {'frames': 103022592, 'success_rate': 0.808, 'window_attempts': 2184, 'fresh_reach': 0.765, 'deaths': 237.0, 'target_frame_frac': 0.58, 'fps': 139666.808}
+    collect_diamond {'frames': 103677952, 'success_rate': 0.795, 'window_attempts': 2222, 'fresh_reach': 0.776, 'deaths': 242.0, 'target_frame_frac': 0.582, 'fps': 139712.497}
+    collect_diamond {'frames': 104333312, 'success_rate': 0.794, 'window_attempts': 2193, 'fresh_reach': 0.776, 'deaths': 258.0, 'target_frame_frac': 0.594, 'fps': 139757.57}
+    collect_diamond {'frames': 104988672, 'success_rate': 0.806, 'window_attempts': 2185, 'fresh_reach': 0.776, 'deaths': 244.0, 'target_frame_frac': 0.561, 'fps': 139801.711}
+    collect_diamond {'frames': 105644032, 'success_rate': 0.81, 'window_attempts': 2216, 'fresh_reach': 0.778, 'deaths': 252.0, 'target_frame_frac': 0.578, 'fps': 139845.814}
+    collect_diamond {'frames': 106299392, 'success_rate': 0.806, 'window_attempts': 2325, 'fresh_reach': 0.776, 'deaths': 258.0, 'target_frame_frac': 0.581, 'fps': 139823.907}
+    collect_diamond {'frames': 106954752, 'success_rate': 0.804, 'window_attempts': 2208, 'fresh_reach': 0.77, 'deaths': 250.0, 'target_frame_frac': 0.599, 'fps': 139867.069}
+    collect_diamond {'frames': 107610112, 'success_rate': 0.817, 'window_attempts': 2209, 'fresh_reach': 0.774, 'deaths': 226.0, 'target_frame_frac': 0.568, 'fps': 139909.447}
+    collect_diamond {'frames': 108265472, 'success_rate': 0.82, 'window_attempts': 2085, 'fresh_reach': 0.771, 'deaths': 218.0, 'target_frame_frac': 0.593, 'fps': 139951.114}
+    collect_diamond {'frames': 108920832, 'success_rate': 0.818, 'window_attempts': 2245, 'fresh_reach': 0.769, 'deaths': 251.0, 'target_frame_frac': 0.598, 'fps': 139992.59}
+    collect_diamond {'frames': 109576192, 'success_rate': 0.816, 'window_attempts': 2195, 'fresh_reach': 0.772, 'deaths': 228.0, 'target_frame_frac': 0.603, 'fps': 139963.856}
+    collect_diamond {'frames': 110231552, 'success_rate': 0.825, 'window_attempts': 2260, 'fresh_reach': 0.779, 'deaths': 219.0, 'target_frame_frac': 0.604, 'fps': 140004.719}
+    collect_diamond {'frames': 110886912, 'success_rate': 0.812, 'window_attempts': 2294, 'fresh_reach': 0.778, 'deaths': 257.0, 'target_frame_frac': 0.613, 'fps': 140045.202}
+    collect_diamond {'frames': 111542272, 'success_rate': 0.816, 'window_attempts': 2340, 'fresh_reach': 0.781, 'deaths': 238.0, 'target_frame_frac': 0.584, 'fps': 140085.404}
+    collect_diamond {'frames': 112197632, 'success_rate': 0.805, 'window_attempts': 2200, 'fresh_reach': 0.784, 'deaths': 245.0, 'target_frame_frac': 0.57, 'fps': 140125.271}
+    collect_diamond {'frames': 112852992, 'success_rate': 0.818, 'window_attempts': 2278, 'fresh_reach': 0.786, 'deaths': 240.0, 'target_frame_frac': 0.597, 'fps': 140095.686}
+    collect_diamond {'frames': 113508352, 'success_rate': 0.811, 'window_attempts': 2277, 'fresh_reach': 0.778, 'deaths': 249.0, 'target_frame_frac': 0.594, 'fps': 140134.981}
+    collect_diamond {'frames': 114163712, 'success_rate': 0.807, 'window_attempts': 2205, 'fresh_reach': 0.778, 'deaths': 233.0, 'target_frame_frac': 0.591, 'fps': 140173.708}
+    collect_diamond {'frames': 114819072, 'success_rate': 0.803, 'window_attempts': 2068, 'fresh_reach': 0.777, 'deaths': 232.0, 'target_frame_frac': 0.582, 'fps': 140211.5}
+    collect_diamond {'frames': 115474432, 'success_rate': 0.81, 'window_attempts': 2297, 'fresh_reach': 0.778, 'deaths': 233.0, 'target_frame_frac': 0.588, 'fps': 140249.364}
+    collect_diamond {'frames': 116129792, 'success_rate': 0.814, 'window_attempts': 2242, 'fresh_reach': 0.777, 'deaths': 228.0, 'target_frame_frac': 0.578, 'fps': 140217.766}
+    collect_diamond {'frames': 116785152, 'success_rate': 0.802, 'window_attempts': 2115, 'fresh_reach': 0.782, 'deaths': 223.0, 'target_frame_frac': 0.574, 'fps': 140254.785}
+    collect_diamond {'frames': 117440512, 'success_rate': 0.799, 'window_attempts': 2184, 'fresh_reach': 0.781, 'deaths': 237.0, 'target_frame_frac': 0.587, 'fps': 140292.117}
+    collect_diamond {'frames': 118095872, 'success_rate': 0.808, 'window_attempts': 2241, 'fresh_reach': 0.783, 'deaths': 231.0, 'target_frame_frac': 0.587, 'fps': 140329.189}
+    collect_diamond {'frames': 118751232, 'success_rate': 0.85, 'window_attempts': 2314, 'fresh_reach': 0.785, 'deaths': 184.0, 'target_frame_frac': 0.616, 'fps': 140365.639}
+    collect_diamond {'frames': 119406592, 'success_rate': 0.839, 'window_attempts': 2299, 'fresh_reach': 0.787, 'deaths': 214.0, 'target_frame_frac': 0.615, 'fps': 140339.454}
+    collect_diamond {'frames': 120061952, 'success_rate': 0.838, 'window_attempts': 2315, 'fresh_reach': 0.783, 'deaths': 227.0, 'target_frame_frac': 0.605, 'fps': 140375.237}
+    collect_diamond {'frames': 120717312, 'success_rate': 0.827, 'window_attempts': 2248, 'fresh_reach': 0.784, 'deaths': 213.0, 'target_frame_frac': 0.581, 'fps': 140410.601}
+    collect_diamond {'frames': 121372672, 'success_rate': 0.823, 'window_attempts': 2299, 'fresh_reach': 0.782, 'deaths': 220.0, 'target_frame_frac': 0.606, 'fps': 140444.748}
+    collect_diamond {'frames': 122028032, 'success_rate': 0.805, 'window_attempts': 2220, 'fresh_reach': 0.779, 'deaths': 237.0, 'target_frame_frac': 0.604, 'fps': 140479.199}
+    collect_diamond {'frames': 122683392, 'success_rate': 0.802, 'window_attempts': 2271, 'fresh_reach': 0.776, 'deaths': 236.0, 'target_frame_frac': 0.592, 'fps': 140437.761}
+    collect_diamond {'frames': 123338752, 'success_rate': 0.794, 'window_attempts': 2274, 'fresh_reach': 0.784, 'deaths': 246.0, 'target_frame_frac': 0.588, 'fps': 140471.983}
+    collect_diamond {'frames': 123994112, 'success_rate': 0.827, 'window_attempts': 2225, 'fresh_reach': 0.782, 'deaths': 220.0, 'target_frame_frac': 0.58, 'fps': 140505.822}
+    collect_diamond {'frames': 124649472, 'success_rate': 0.838, 'window_attempts': 2340, 'fresh_reach': 0.781, 'deaths': 211.0, 'target_frame_frac': 0.62, 'fps': 140539.151}
+    collect_diamond {'frames': 125304832, 'success_rate': 0.82, 'window_attempts': 2247, 'fresh_reach': 0.784, 'deaths': 227.0, 'target_frame_frac': 0.622, 'fps': 140572.089}
+    collect_diamond {'frames': 125960192, 'success_rate': 0.827, 'window_attempts': 2252, 'fresh_reach': 0.79, 'deaths': 213.0, 'target_frame_frac': 0.602, 'fps': 140542.931}
+    collect_diamond {'frames': 126615552, 'success_rate': 0.826, 'window_attempts': 2307, 'fresh_reach': 0.79, 'deaths': 254.0, 'target_frame_frac': 0.598, 'fps': 140575.038}
+    collect_diamond {'frames': 127270912, 'success_rate': 0.841, 'window_attempts': 2292, 'fresh_reach': 0.785, 'deaths': 207.0, 'target_frame_frac': 0.605, 'fps': 140607.544}
+    collect_diamond {'frames': 127926272, 'success_rate': 0.827, 'window_attempts': 2338, 'fresh_reach': 0.789, 'deaths': 199.0, 'target_frame_frac': 0.616, 'fps': 140639.647}
+    collect_diamond {'frames': 128581632, 'success_rate': 0.825, 'window_attempts': 2279, 'fresh_reach': 0.788, 'deaths': 221.0, 'target_frame_frac': 0.605, 'fps': 140671.572}
+    collect_diamond {'frames': 129236992, 'success_rate': 0.835, 'window_attempts': 2248, 'fresh_reach': 0.79, 'deaths': 235.0, 'target_frame_frac': 0.603, 'fps': 140634.495}
+    collect_diamond {'frames': 129892352, 'success_rate': 0.807, 'window_attempts': 2334, 'fresh_reach': 0.789, 'deaths': 255.0, 'target_frame_frac': 0.613, 'fps': 140666.27}
+    collect_diamond {'frames': 130547712, 'success_rate': 0.836, 'window_attempts': 2224, 'fresh_reach': 0.796, 'deaths': 199.0, 'target_frame_frac': 0.593, 'fps': 140697.118}
+    collect_diamond {'frames': 131203072, 'success_rate': 0.825, 'window_attempts': 2271, 'fresh_reach': 0.793, 'deaths': 232.0, 'target_frame_frac': 0.594, 'fps': 140728.448}
+    collect_diamond {'frames': 131858432, 'success_rate': 0.799, 'window_attempts': 2227, 'fresh_reach': 0.795, 'deaths': 263.0, 'target_frame_frac': 0.592, 'fps': 140759.385}
+    collect_diamond {'frames': 132513792, 'success_rate': 0.82, 'window_attempts': 2333, 'fresh_reach': 0.791, 'deaths': 227.0, 'target_frame_frac': 0.616, 'fps': 140721.189}
+    collect_diamond {'frames': 133169152, 'success_rate': 0.818, 'window_attempts': 2180, 'fresh_reach': 0.793, 'deaths': 217.0, 'target_frame_frac': 0.608, 'fps': 140751.794}
+    collect_diamond {'frames': 133824512, 'success_rate': 0.829, 'window_attempts': 2335, 'fresh_reach': 0.801, 'deaths': 216.0, 'target_frame_frac': 0.626, 'fps': 140782.157}
+    collect_diamond {'frames': 134479872, 'success_rate': 0.808, 'window_attempts': 2224, 'fresh_reach': 0.803, 'deaths': 238.0, 'target_frame_frac': 0.597, 'fps': 140811.678}
+    collect_diamond {'frames': 135135232, 'success_rate': 0.822, 'window_attempts': 2295, 'fresh_reach': 0.798, 'deaths': 239.0, 'target_frame_frac': 0.623, 'fps': 140840.779}
+    collect_diamond {'frames': 135790592, 'success_rate': 0.805, 'window_attempts': 2161, 'fresh_reach': 0.794, 'deaths': 240.0, 'target_frame_frac': 0.592, 'fps': 140817.428}
+    collect_diamond {'frames': 136445952, 'success_rate': 0.82, 'window_attempts': 2219, 'fresh_reach': 0.783, 'deaths': 231.0, 'target_frame_frac': 0.615, 'fps': 140846.793}
+    collect_diamond {'frames': 137101312, 'success_rate': 0.795, 'window_attempts': 2246, 'fresh_reach': 0.773, 'deaths': 264.0, 'target_frame_frac': 0.578, 'fps': 140875.875}
+    collect_diamond {'frames': 137756672, 'success_rate': 0.775, 'window_attempts': 2126, 'fresh_reach': 0.762, 'deaths': 269.0, 'target_frame_frac': 0.563, 'fps': 140904.591}
+    collect_diamond {'frames': 138412032, 'success_rate': 0.787, 'window_attempts': 2125, 'fresh_reach': 0.753, 'deaths': 248.0, 'target_frame_frac': 0.581, 'fps': 140933.113}
+    collect_diamond {'frames': 139067392, 'success_rate': 0.785, 'window_attempts': 2158, 'fresh_reach': 0.754, 'deaths': 258.0, 'target_frame_frac': 0.592, 'fps': 140903.79}
+    collect_diamond {'frames': 139722752, 'success_rate': 0.801, 'window_attempts': 2236, 'fresh_reach': 0.762, 'deaths': 262.0, 'target_frame_frac': 0.591, 'fps': 140931.02}
+    collect_diamond {'frames': 140378112, 'success_rate': 0.826, 'window_attempts': 2316, 'fresh_reach': 0.762, 'deaths': 248.0, 'target_frame_frac': 0.606, 'fps': 140958.841}
+    collect_diamond {'frames': 141033472, 'success_rate': 0.83, 'window_attempts': 2336, 'fresh_reach': 0.776, 'deaths': 227.0, 'target_frame_frac': 0.631, 'fps': 140986.717}
+    collect_diamond {'frames': 141688832, 'success_rate': 0.828, 'window_attempts': 2249, 'fresh_reach': 0.786, 'deaths': 213.0, 'target_frame_frac': 0.594, 'fps': 141013.995}
+    collect_diamond {'frames': 142344192, 'success_rate': 0.816, 'window_attempts': 2249, 'fresh_reach': 0.788, 'deaths': 230.0, 'target_frame_frac': 0.621, 'fps': 140984.17}
+    collect_diamond {'frames': 142999552, 'success_rate': 0.837, 'window_attempts': 2266, 'fresh_reach': 0.786, 'deaths': 218.0, 'target_frame_frac': 0.607, 'fps': 141010.787}
+    collect_diamond {'frames': 143654912, 'success_rate': 0.824, 'window_attempts': 2280, 'fresh_reach': 0.797, 'deaths': 226.0, 'target_frame_frac': 0.604, 'fps': 141037.679}
+    collect_diamond {'frames': 144310272, 'success_rate': 0.835, 'window_attempts': 2249, 'fresh_reach': 0.794, 'deaths': 219.0, 'target_frame_frac': 0.619, 'fps': 141064.35}
+    collect_diamond {'frames': 144965632, 'success_rate': 0.809, 'window_attempts': 2282, 'fresh_reach': 0.795, 'deaths': 235.0, 'target_frame_frac': 0.605, 'fps': 141090.965}
+    collect_diamond {'frames': 145620992, 'success_rate': 0.835, 'window_attempts': 2269, 'fresh_reach': 0.798, 'deaths': 217.0, 'target_frame_frac': 0.615, 'fps': 141066.306}
+    collect_diamond {'frames': 146276352, 'success_rate': 0.825, 'window_attempts': 2303, 'fresh_reach': 0.797, 'deaths': 230.0, 'target_frame_frac': 0.6, 'fps': 141092.483}
+    collect_diamond {'frames': 146931712, 'success_rate': 0.81, 'window_attempts': 2328, 'fresh_reach': 0.791, 'deaths': 236.0, 'target_frame_frac': 0.617, 'fps': 141117.901}
+    collect_diamond {'frames': 147587072, 'success_rate': 0.82, 'window_attempts': 2320, 'fresh_reach': 0.796, 'deaths': 237.0, 'target_frame_frac': 0.602, 'fps': 141143.738}
+    collect_diamond {'frames': 148242432, 'success_rate': 0.843, 'window_attempts': 2304, 'fresh_reach': 0.791, 'deaths': 205.0, 'target_frame_frac': 0.62, 'fps': 141169.404}
+    collect_diamond {'frames': 148897792, 'success_rate': 0.83, 'window_attempts': 2398, 'fresh_reach': 0.791, 'deaths': 236.0, 'target_frame_frac': 0.633, 'fps': 141140.302}
+    collect_diamond {'frames': 149553152, 'success_rate': 0.839, 'window_attempts': 2281, 'fresh_reach': 0.79, 'deaths': 215.0, 'target_frame_frac': 0.624, 'fps': 141165.99}
+    collect_diamond {'frames': 150208512, 'success_rate': 0.833, 'window_attempts': 2293, 'fresh_reach': 0.789, 'deaths': 198.0, 'target_frame_frac': 0.624, 'fps': 141191.186}
+    collect_diamond {'frames': 150863872, 'success_rate': 0.825, 'window_attempts': 2339, 'fresh_reach': 0.787, 'deaths': 239.0, 'target_frame_frac': 0.622, 'fps': 141216.325}
+    collect_diamond {'frames': 151519232, 'success_rate': 0.825, 'window_attempts': 2301, 'fresh_reach': 0.789, 'deaths': 243.0, 'target_frame_frac': 0.62, 'fps': 141240.562}
+    collect_diamond {'frames': 152174592, 'success_rate': 0.813, 'window_attempts': 2284, 'fresh_reach': 0.787, 'deaths': 227.0, 'target_frame_frac': 0.608, 'fps': 141215.252}
+    collect_diamond {'frames': 152829952, 'success_rate': 0.845, 'window_attempts': 2284, 'fresh_reach': 0.79, 'deaths': 206.0, 'target_frame_frac': 0.632, 'fps': 141239.744}
+    collect_diamond {'frames': 153485312, 'success_rate': 0.825, 'window_attempts': 2289, 'fresh_reach': 0.79, 'deaths': 218.0, 'target_frame_frac': 0.613, 'fps': 141263.807}
+    collect_diamond {'frames': 154140672, 'success_rate': 0.835, 'window_attempts': 2267, 'fresh_reach': 0.784, 'deaths': 221.0, 'target_frame_frac': 0.612, 'fps': 141287.935}
+    collect_diamond {'frames': 154796032, 'success_rate': 0.845, 'window_attempts': 2343, 'fresh_reach': 0.787, 'deaths': 196.0, 'target_frame_frac': 0.625, 'fps': 141311.957}
+    collect_diamond {'frames': 155451392, 'success_rate': 0.81, 'window_attempts': 2304, 'fresh_reach': 0.788, 'deaths': 228.0, 'target_frame_frac': 0.616, 'fps': 141286.923}
+    collect_diamond {'frames': 156106752, 'success_rate': 0.825, 'window_attempts': 2273, 'fresh_reach': 0.787, 'deaths': 236.0, 'target_frame_frac': 0.609, 'fps': 141309.749}
+    collect_diamond {'frames': 156762112, 'success_rate': 0.854, 'window_attempts': 2364, 'fresh_reach': 0.79, 'deaths': 200.0, 'target_frame_frac': 0.636, 'fps': 141333.143}
+    collect_diamond {'frames': 157417472, 'success_rate': 0.836, 'window_attempts': 2287, 'fresh_reach': 0.792, 'deaths': 209.0, 'target_frame_frac': 0.617, 'fps': 141356.398}
+    collect_diamond {'frames': 158072832, 'success_rate': 0.831, 'window_attempts': 2374, 'fresh_reach': 0.795, 'deaths': 218.0, 'target_frame_frac': 0.609, 'fps': 141379.009}
+    collect_diamond {'frames': 158728192, 'success_rate': 0.819, 'window_attempts': 2216, 'fresh_reach': 0.798, 'deaths': 213.0, 'target_frame_frac': 0.594, 'fps': 141352.316}
+    collect_diamond {'frames': 159383552, 'success_rate': 0.832, 'window_attempts': 2255, 'fresh_reach': 0.799, 'deaths': 221.0, 'target_frame_frac': 0.607, 'fps': 141375.772}
+    collect_diamond {'frames': 160038912, 'success_rate': 0.824, 'window_attempts': 2233, 'fresh_reach': 0.793, 'deaths': 223.0, 'target_frame_frac': 0.604, 'fps': 141397.167}
+    collect_diamond {'frames': 160694272, 'success_rate': 0.806, 'window_attempts': 2282, 'fresh_reach': 0.794, 'deaths': 238.0, 'target_frame_frac': 0.603, 'fps': 141419.884}
+    collect_diamond {'frames': 161349632, 'success_rate': 0.83, 'window_attempts': 2272, 'fresh_reach': 0.789, 'deaths': 221.0, 'target_frame_frac': 0.621, 'fps': 141442.564}
+    collect_diamond {'frames': 162004992, 'success_rate': 0.825, 'window_attempts': 2299, 'fresh_reach': 0.782, 'deaths': 247.0, 'target_frame_frac': 0.619, 'fps': 141419.073}
+    collect_diamond {'frames': 162660352, 'success_rate': 0.844, 'window_attempts': 2337, 'fresh_reach': 0.778, 'deaths': 209.0, 'target_frame_frac': 0.639, 'fps': 141441.336}
+    collect_diamond {'frames': 163315712, 'success_rate': 0.814, 'window_attempts': 2273, 'fresh_reach': 0.78, 'deaths': 241.0, 'target_frame_frac': 0.603, 'fps': 141463.564}
+    collect_diamond {'frames': 163971072, 'success_rate': 0.821, 'window_attempts': 2171, 'fresh_reach': 0.777, 'deaths': 222.0, 'target_frame_frac': 0.604, 'fps': 141485.892}
+    collect_diamond {'frames': 164626432, 'success_rate': 0.817, 'window_attempts': 2350, 'fresh_reach': 0.781, 'deaths': 251.0, 'target_frame_frac': 0.621, 'fps': 141507.835}
+    collect_diamond {'frames': 165281792, 'success_rate': 0.851, 'window_attempts': 2244, 'fresh_reach': 0.788, 'deaths': 182.0, 'target_frame_frac': 0.601, 'fps': 141481.227}
+    collect_diamond {'frames': 165937152, 'success_rate': 0.824, 'window_attempts': 2186, 'fresh_reach': 0.786, 'deaths': 233.0, 'target_frame_frac': 0.608, 'fps': 141503.231}
+    collect_diamond {'frames': 166592512, 'success_rate': 0.822, 'window_attempts': 2231, 'fresh_reach': 0.789, 'deaths': 231.0, 'target_frame_frac': 0.608, 'fps': 141524.906}
+    collect_diamond {'frames': 167247872, 'success_rate': 0.814, 'window_attempts': 2265, 'fresh_reach': 0.784, 'deaths': 245.0, 'target_frame_frac': 0.6, 'fps': 141545.65}
+    collect_diamond {'frames': 167903232, 'success_rate': 0.828, 'window_attempts': 2310, 'fresh_reach': 0.782, 'deaths': 223.0, 'target_frame_frac': 0.611, 'fps': 141567.027}
+    collect_diamond {'frames': 168558592, 'success_rate': 0.811, 'window_attempts': 2325, 'fresh_reach': 0.778, 'deaths': 252.0, 'target_frame_frac': 0.606, 'fps': 141536.747}
+    collect_diamond {'frames': 169213952, 'success_rate': 0.833, 'window_attempts': 2326, 'fresh_reach': 0.783, 'deaths': 224.0, 'target_frame_frac': 0.599, 'fps': 141557.896}
+    collect_diamond {'frames': 169869312, 'success_rate': 0.831, 'window_attempts': 2284, 'fresh_reach': 0.786, 'deaths': 216.0, 'target_frame_frac': 0.609, 'fps': 141578.711}
+    collect_diamond {'frames': 170524672, 'success_rate': 0.828, 'window_attempts': 2314, 'fresh_reach': 0.797, 'deaths': 213.0, 'target_frame_frac': 0.627, 'fps': 141599.516}
+    collect_diamond {'frames': 171180032, 'success_rate': 0.831, 'window_attempts': 2359, 'fresh_reach': 0.795, 'deaths': 242.0, 'target_frame_frac': 0.627, 'fps': 141619.722}
+    collect_diamond {'frames': 171835392, 'success_rate': 0.832, 'window_attempts': 2260, 'fresh_reach': 0.796, 'deaths': 213.0, 'target_frame_frac': 0.623, 'fps': 141593.32}
+    collect_diamond {'frames': 172490752, 'success_rate': 0.816, 'window_attempts': 2253, 'fresh_reach': 0.795, 'deaths': 236.0, 'target_frame_frac': 0.595, 'fps': 141613.954}
+    collect_diamond {'frames': 173146112, 'success_rate': 0.827, 'window_attempts': 2283, 'fresh_reach': 0.788, 'deaths': 238.0, 'target_frame_frac': 0.612, 'fps': 141634.542}
+    collect_diamond {'frames': 173801472, 'success_rate': 0.813, 'window_attempts': 2298, 'fresh_reach': 0.782, 'deaths': 247.0, 'target_frame_frac': 0.617, 'fps': 141654.909}
+    collect_diamond {'frames': 174456832, 'success_rate': 0.834, 'window_attempts': 2344, 'fresh_reach': 0.793, 'deaths': 219.0, 'target_frame_frac': 0.629, 'fps': 141674.922}
+    collect_diamond {'frames': 175112192, 'success_rate': 0.843, 'window_attempts': 2432, 'fresh_reach': 0.796, 'deaths': 206.0, 'target_frame_frac': 0.638, 'fps': 141652.035}
+    collect_diamond {'frames': 175767552, 'success_rate': 0.85, 'window_attempts': 2378, 'fresh_reach': 0.802, 'deaths': 194.0, 'target_frame_frac': 0.624, 'fps': 141671.899}
+    collect_diamond {'frames': 176422912, 'success_rate': 0.843, 'window_attempts': 2294, 'fresh_reach': 0.805, 'deaths': 197.0, 'target_frame_frac': 0.624, 'fps': 141691.619}
+    collect_diamond {'frames': 177078272, 'success_rate': 0.848, 'window_attempts': 2415, 'fresh_reach': 0.811, 'deaths': 210.0, 'target_frame_frac': 0.633, 'fps': 141711.495}
+    collect_diamond {'frames': 177733632, 'success_rate': 0.837, 'window_attempts': 2393, 'fresh_reach': 0.807, 'deaths': 216.0, 'target_frame_frac': 0.64, 'fps': 141730.849}
+    collect_diamond {'frames': 178388992, 'success_rate': 0.834, 'window_attempts': 2336, 'fresh_reach': 0.802, 'deaths': 234.0, 'target_frame_frac': 0.622, 'fps': 141703.45}
+    collect_diamond {'frames': 179044352, 'success_rate': 0.798, 'window_attempts': 2421, 'fresh_reach': 0.802, 'deaths': 268.0, 'target_frame_frac': 0.631, 'fps': 141722.949}
+    collect_diamond {'frames': 179699712, 'success_rate': 0.819, 'window_attempts': 2404, 'fresh_reach': 0.807, 'deaths': 227.0, 'target_frame_frac': 0.625, 'fps': 141742.213}
+    collect_diamond {'frames': 180355072, 'success_rate': 0.827, 'window_attempts': 2302, 'fresh_reach': 0.802, 'deaths': 199.0, 'target_frame_frac': 0.609, 'fps': 141761.425}
+    collect_diamond {'frames': 181010432, 'success_rate': 0.813, 'window_attempts': 2387, 'fresh_reach': 0.804, 'deaths': 240.0, 'target_frame_frac': 0.609, 'fps': 141780.364}
+    collect_diamond {'frames': 181665792, 'success_rate': 0.829, 'window_attempts': 2340, 'fresh_reach': 0.81, 'deaths': 224.0, 'target_frame_frac': 0.613, 'fps': 141752.874}
+    collect_diamond {'frames': 182321152, 'success_rate': 0.842, 'window_attempts': 2471, 'fresh_reach': 0.81, 'deaths': 203.0, 'target_frame_frac': 0.633, 'fps': 141771.972}
+    collect_diamond {'frames': 182976512, 'success_rate': 0.818, 'window_attempts': 2346, 'fresh_reach': 0.811, 'deaths': 235.0, 'target_frame_frac': 0.634, 'fps': 141790.742}
+    collect_diamond {'frames': 183631872, 'success_rate': 0.804, 'window_attempts': 2379, 'fresh_reach': 0.814, 'deaths': 252.0, 'target_frame_frac': 0.614, 'fps': 141809.153}
+    collect_diamond {'frames': 184287232, 'success_rate': 0.841, 'window_attempts': 2380, 'fresh_reach': 0.811, 'deaths': 212.0, 'target_frame_frac': 0.646, 'fps': 141827.538}
+    collect_diamond {'frames': 184942592, 'success_rate': 0.86, 'window_attempts': 2419, 'fresh_reach': 0.806, 'deaths': 200.0, 'target_frame_frac': 0.63, 'fps': 141796.724}
+    collect_diamond {'frames': 185597952, 'success_rate': 0.834, 'window_attempts': 2379, 'fresh_reach': 0.803, 'deaths': 248.0, 'target_frame_frac': 0.629, 'fps': 141814.851}
+    collect_diamond {'frames': 186253312, 'success_rate': 0.829, 'window_attempts': 2245, 'fresh_reach': 0.799, 'deaths': 217.0, 'target_frame_frac': 0.618, 'fps': 141833.065}
+    collect_diamond {'frames': 186908672, 'success_rate': 0.82, 'window_attempts': 2302, 'fresh_reach': 0.804, 'deaths': 244.0, 'target_frame_frac': 0.612, 'fps': 141850.816}
+    collect_diamond {'frames': 187564032, 'success_rate': 0.852, 'window_attempts': 2419, 'fresh_reach': 0.805, 'deaths': 194.0, 'target_frame_frac': 0.629, 'fps': 141868.724}
+    collect_diamond {'frames': 188219392, 'success_rate': 0.834, 'window_attempts': 2199, 'fresh_reach': 0.813, 'deaths': 225.0, 'target_frame_frac': 0.625, 'fps': 141846.85}
+    collect_diamond {'frames': 188874752, 'success_rate': 0.842, 'window_attempts': 2359, 'fresh_reach': 0.816, 'deaths': 210.0, 'target_frame_frac': 0.628, 'fps': 141864.817}
+    collect_diamond {'frames': 189530112, 'success_rate': 0.853, 'window_attempts': 2449, 'fresh_reach': 0.816, 'deaths': 206.0, 'target_frame_frac': 0.649, 'fps': 141882.766}
+    collect_diamond {'frames': 190185472, 'success_rate': 0.849, 'window_attempts': 2395, 'fresh_reach': 0.814, 'deaths': 214.0, 'target_frame_frac': 0.627, 'fps': 141900.256}
+    collect_diamond {'frames': 190840832, 'success_rate': 0.845, 'window_attempts': 2380, 'fresh_reach': 0.816, 'deaths': 206.0, 'target_frame_frac': 0.618, 'fps': 141917.933}
+    collect_diamond {'frames': 191496192, 'success_rate': 0.842, 'window_attempts': 2302, 'fresh_reach': 0.81, 'deaths': 218.0, 'target_frame_frac': 0.642, 'fps': 141886.422}
+    collect_diamond {'frames': 192151552, 'success_rate': 0.843, 'window_attempts': 2356, 'fresh_reach': 0.805, 'deaths': 218.0, 'target_frame_frac': 0.641, 'fps': 141903.829}
+    collect_diamond {'frames': 192806912, 'success_rate': 0.839, 'window_attempts': 2378, 'fresh_reach': 0.802, 'deaths': 200.0, 'target_frame_frac': 0.61, 'fps': 141921.359}
+    collect_diamond {'frames': 193462272, 'success_rate': 0.854, 'window_attempts': 2420, 'fresh_reach': 0.801, 'deaths': 207.0, 'target_frame_frac': 0.632, 'fps': 141938.95}
+    collect_diamond {'frames': 194117632, 'success_rate': 0.842, 'window_attempts': 2392, 'fresh_reach': 0.802, 'deaths': 223.0, 'target_frame_frac': 0.617, 'fps': 141956.256}
+    collect_diamond {'frames': 194772992, 'success_rate': 0.837, 'window_attempts': 2393, 'fresh_reach': 0.803, 'deaths': 216.0, 'target_frame_frac': 0.632, 'fps': 141924.571}
+    collect_diamond {'frames': 195428352, 'success_rate': 0.839, 'window_attempts': 2380, 'fresh_reach': 0.808, 'deaths': 224.0, 'target_frame_frac': 0.631, 'fps': 141941.658}
+    collect_diamond {'frames': 196083712, 'success_rate': 0.845, 'window_attempts': 2333, 'fresh_reach': 0.811, 'deaths': 223.0, 'target_frame_frac': 0.633, 'fps': 141958.81}
+    collect_diamond {'frames': 196739072, 'success_rate': 0.831, 'window_attempts': 2327, 'fresh_reach': 0.81, 'deaths': 195.0, 'target_frame_frac': 0.619, 'fps': 141975.854}
+    collect_diamond {'frames': 197394432, 'success_rate': 0.828, 'window_attempts': 2392, 'fresh_reach': 0.806, 'deaths': 236.0, 'target_frame_frac': 0.63, 'fps': 141992.692}
+    collect_diamond {'frames': 198049792, 'success_rate': 0.851, 'window_attempts': 2430, 'fresh_reach': 0.811, 'deaths': 191.0, 'target_frame_frac': 0.638, 'fps': 141969.525}
+    collect_diamond {'frames': 198705152, 'success_rate': 0.832, 'window_attempts': 2281, 'fresh_reach': 0.812, 'deaths': 211.0, 'target_frame_frac': 0.616, 'fps': 141985.736}
+    collect_diamond {'frames': 199360512, 'success_rate': 0.832, 'window_attempts': 2301, 'fresh_reach': 0.816, 'deaths': 209.0, 'target_frame_frac': 0.631, 'fps': 142002.405}
+    collect_diamond {'frames': 200015872, 'success_rate': 0.813, 'window_attempts': 2492, 'fresh_reach': 0.819, 'deaths': 249.0, 'target_frame_frac': 0.643, 'fps': 142019.103}
+    collect_diamond {'frames': 200671232, 'success_rate': 0.831, 'window_attempts': 2343, 'fresh_reach': 0.82, 'deaths': 231.0, 'target_frame_frac': 0.642, 'fps': 142035.572}
+    collect_diamond {'frames': 201326592, 'success_rate': 0.828, 'window_attempts': 2322, 'fresh_reach': 0.819, 'deaths': 221.0, 'target_frame_frac': 0.647, 'fps': 142013.934}
+    collect_diamond {'frames': 201981952, 'success_rate': 0.86, 'window_attempts': 2487, 'fresh_reach': 0.822, 'deaths': 205.0, 'target_frame_frac': 0.645, 'fps': 142030.465}
+    collect_diamond {'frames': 202637312, 'success_rate': 0.851, 'window_attempts': 2390, 'fresh_reach': 0.817, 'deaths': 213.0, 'target_frame_frac': 0.612, 'fps': 142046.731}
+    collect_diamond {'frames': 203292672, 'success_rate': 0.848, 'window_attempts': 2422, 'fresh_reach': 0.821, 'deaths': 195.0, 'target_frame_frac': 0.639, 'fps': 142062.796}
+    collect_diamond {'frames': 203948032, 'success_rate': 0.845, 'window_attempts': 2447, 'fresh_reach': 0.824, 'deaths': 203.0, 'target_frame_frac': 0.637, 'fps': 142078.583}
+    collect_diamond {'frames': 204603392, 'success_rate': 0.828, 'window_attempts': 2442, 'fresh_reach': 0.825, 'deaths': 232.0, 'target_frame_frac': 0.623, 'fps': 142052.262}
+    collect_diamond {'frames': 205258752, 'success_rate': 0.869, 'window_attempts': 2438, 'fresh_reach': 0.826, 'deaths': 175.0, 'target_frame_frac': 0.655, 'fps': 142068.043}
+    collect_diamond {'frames': 205914112, 'success_rate': 0.845, 'window_attempts': 2442, 'fresh_reach': 0.834, 'deaths': 201.0, 'target_frame_frac': 0.641, 'fps': 142083.735}
+    collect_diamond {'frames': 206569472, 'success_rate': 0.84, 'window_attempts': 2506, 'fresh_reach': 0.825, 'deaths': 214.0, 'target_frame_frac': 0.63, 'fps': 142099.278}
+    collect_diamond {'frames': 207224832, 'success_rate': 0.845, 'window_attempts': 2460, 'fresh_reach': 0.826, 'deaths': 191.0, 'target_frame_frac': 0.643, 'fps': 142114.776}
+    collect_diamond {'frames': 207880192, 'success_rate': 0.837, 'window_attempts': 2453, 'fresh_reach': 0.827, 'deaths': 233.0, 'target_frame_frac': 0.64, 'fps': 142090.362}
+    collect_diamond {'frames': 208535552, 'success_rate': 0.85, 'window_attempts': 2491, 'fresh_reach': 0.827, 'deaths': 211.0, 'target_frame_frac': 0.648, 'fps': 142105.747}
+    collect_diamond {'frames': 209190912, 'success_rate': 0.844, 'window_attempts': 2520, 'fresh_reach': 0.824, 'deaths': 207.0, 'target_frame_frac': 0.647, 'fps': 142121.175}
+    collect_diamond {'frames': 209846272, 'success_rate': 0.861, 'window_attempts': 2489, 'fresh_reach': 0.824, 'deaths': 210.0, 'target_frame_frac': 0.644, 'fps': 142136.363}
+    collect_diamond {'frames': 210501632, 'success_rate': 0.861, 'window_attempts': 2397, 'fresh_reach': 0.821, 'deaths': 183.0, 'target_frame_frac': 0.644, 'fps': 142151.543}
+    collect_diamond {'frames': 211156992, 'success_rate': 0.836, 'window_attempts': 2286, 'fresh_reach': 0.818, 'deaths': 192.0, 'target_frame_frac': 0.633, 'fps': 142128.153}
+    collect_diamond {'frames': 211812352, 'success_rate': 0.829, 'window_attempts': 2387, 'fresh_reach': 0.813, 'deaths': 234.0, 'target_frame_frac': 0.65, 'fps': 142143.075}
+    collect_diamond {'frames': 212467712, 'success_rate': 0.818, 'window_attempts': 2362, 'fresh_reach': 0.805, 'deaths': 238.0, 'target_frame_frac': 0.623, 'fps': 142158.043}
+    collect_diamond {'frames': 213123072, 'success_rate': 0.814, 'window_attempts': 2250, 'fresh_reach': 0.806, 'deaths': 245.0, 'target_frame_frac': 0.642, 'fps': 142172.609}
+    collect_diamond {'frames': 213778432, 'success_rate': 0.835, 'window_attempts': 2349, 'fresh_reach': 0.807, 'deaths': 219.0, 'target_frame_frac': 0.652, 'fps': 142187.211}
+    collect_diamond {'frames': 214433792, 'success_rate': 0.855, 'window_attempts': 2459, 'fresh_reach': 0.804, 'deaths': 193.0, 'target_frame_frac': 0.65, 'fps': 142162.857}
+    collect_diamond {'frames': 215089152, 'success_rate': 0.855, 'window_attempts': 2380, 'fresh_reach': 0.805, 'deaths': 193.0, 'target_frame_frac': 0.635, 'fps': 142177.453}
+    collect_diamond {'frames': 215744512, 'success_rate': 0.848, 'window_attempts': 2384, 'fresh_reach': 0.811, 'deaths': 205.0, 'target_frame_frac': 0.634, 'fps': 142191.827}
+    collect_diamond {'frames': 216399872, 'success_rate': 0.846, 'window_attempts': 2449, 'fresh_reach': 0.817, 'deaths': 218.0, 'target_frame_frac': 0.641, 'fps': 142206.146}
+    collect_diamond {'frames': 217055232, 'success_rate': 0.865, 'window_attempts': 2402, 'fresh_reach': 0.815, 'deaths': 171.0, 'target_frame_frac': 0.652, 'fps': 142220.448}
+    collect_diamond {'frames': 217710592, 'success_rate': 0.847, 'window_attempts': 2361, 'fresh_reach': 0.818, 'deaths': 224.0, 'target_frame_frac': 0.622, 'fps': 142198.236}
+    collect_diamond {'frames': 218365952, 'success_rate': 0.835, 'window_attempts': 2405, 'fresh_reach': 0.82, 'deaths': 235.0, 'target_frame_frac': 0.643, 'fps': 142212.619}
+    collect_diamond {'frames': 219021312, 'success_rate': 0.836, 'window_attempts': 2317, 'fresh_reach': 0.82, 'deaths': 201.0, 'target_frame_frac': 0.618, 'fps': 142227.077}
+    collect_diamond {'frames': 219676672, 'success_rate': 0.834, 'window_attempts': 2441, 'fresh_reach': 0.822, 'deaths': 221.0, 'target_frame_frac': 0.627, 'fps': 142241.303}
+    collect_diamond {'frames': 220332032, 'success_rate': 0.857, 'window_attempts': 2378, 'fresh_reach': 0.829, 'deaths': 204.0, 'target_frame_frac': 0.65, 'fps': 142255.333}
+    collect_diamond {'frames': 220987392, 'success_rate': 0.854, 'window_attempts': 2406, 'fresh_reach': 0.834, 'deaths': 199.0, 'target_frame_frac': 0.631, 'fps': 142231.784}
+    collect_diamond {'frames': 221642752, 'success_rate': 0.845, 'window_attempts': 2501, 'fresh_reach': 0.838, 'deaths': 224.0, 'target_frame_frac': 0.661, 'fps': 142245.726}
+    collect_diamond {'frames': 222298112, 'success_rate': 0.853, 'window_attempts': 2450, 'fresh_reach': 0.837, 'deaths': 188.0, 'target_frame_frac': 0.659, 'fps': 142259.63}
+    collect_diamond {'frames': 222953472, 'success_rate': 0.844, 'window_attempts': 2469, 'fresh_reach': 0.837, 'deaths': 201.0, 'target_frame_frac': 0.66, 'fps': 142273.421}
+    collect_diamond {'frames': 223608832, 'success_rate': 0.85, 'window_attempts': 2434, 'fresh_reach': 0.836, 'deaths': 210.0, 'target_frame_frac': 0.634, 'fps': 142287.254}
+    collect_diamond {'frames': 224264192, 'success_rate': 0.854, 'window_attempts': 2511, 'fresh_reach': 0.839, 'deaths': 198.0, 'target_frame_frac': 0.626, 'fps': 142259.813}
+    collect_diamond {'frames': 224919552, 'success_rate': 0.845, 'window_attempts': 2413, 'fresh_reach': 0.834, 'deaths': 215.0, 'target_frame_frac': 0.633, 'fps': 142273.66}
+    collect_diamond {'frames': 225574912, 'success_rate': 0.852, 'window_attempts': 2468, 'fresh_reach': 0.832, 'deaths': 182.0, 'target_frame_frac': 0.648, 'fps': 142287.495}
+    collect_diamond {'frames': 226230272, 'success_rate': 0.843, 'window_attempts': 2449, 'fresh_reach': 0.831, 'deaths': 207.0, 'target_frame_frac': 0.629, 'fps': 142301.209}
+    collect_diamond {'frames': 226885632, 'success_rate': 0.851, 'window_attempts': 2540, 'fresh_reach': 0.836, 'deaths': 203.0, 'target_frame_frac': 0.655, 'fps': 142314.648}
+    collect_diamond {'frames': 227540992, 'success_rate': 0.854, 'window_attempts': 2348, 'fresh_reach': 0.831, 'deaths': 198.0, 'target_frame_frac': 0.655, 'fps': 142289.296}
+    collect_diamond {'frames': 228196352, 'success_rate': 0.845, 'window_attempts': 2423, 'fresh_reach': 0.832, 'deaths': 199.0, 'target_frame_frac': 0.648, 'fps': 142302.979}
+    collect_diamond {'frames': 228851712, 'success_rate': 0.836, 'window_attempts': 2418, 'fresh_reach': 0.828, 'deaths': 209.0, 'target_frame_frac': 0.644, 'fps': 142316.414}
+    collect_diamond {'frames': 229507072, 'success_rate': 0.844, 'window_attempts': 2327, 'fresh_reach': 0.82, 'deaths': 211.0, 'target_frame_frac': 0.629, 'fps': 142329.723}
+    collect_diamond {'frames': 230162432, 'success_rate': 0.854, 'window_attempts': 2362, 'fresh_reach': 0.815, 'deaths': 184.0, 'target_frame_frac': 0.635, 'fps': 142343.109}
+    collect_diamond {'frames': 230817792, 'success_rate': 0.84, 'window_attempts': 2465, 'fresh_reach': 0.82, 'deaths': 210.0, 'target_frame_frac': 0.643, 'fps': 142318.211}
+    collect_diamond {'frames': 231473152, 'success_rate': 0.845, 'window_attempts': 2373, 'fresh_reach': 0.823, 'deaths': 206.0, 'target_frame_frac': 0.646, 'fps': 142331.386}
+    collect_diamond {'frames': 232128512, 'success_rate': 0.855, 'window_attempts': 2406, 'fresh_reach': 0.833, 'deaths': 181.0, 'target_frame_frac': 0.634, 'fps': 142344.357}
+    collect_diamond {'frames': 232783872, 'success_rate': 0.834, 'window_attempts': 2421, 'fresh_reach': 0.841, 'deaths': 231.0, 'target_frame_frac': 0.626, 'fps': 142357.4}
+    collect_diamond {'frames': 233439232, 'success_rate': 0.851, 'window_attempts': 2345, 'fresh_reach': 0.835, 'deaths': 216.0, 'target_frame_frac': 0.63, 'fps': 142370.361}
+    collect_diamond {'frames': 234094592, 'success_rate': 0.853, 'window_attempts': 2385, 'fresh_reach': 0.835, 'deaths': 183.0, 'target_frame_frac': 0.655, 'fps': 142348.786}
+    collect_diamond {'frames': 234749952, 'success_rate': 0.849, 'window_attempts': 2440, 'fresh_reach': 0.833, 'deaths': 203.0, 'target_frame_frac': 0.637, 'fps': 142361.936}
+    collect_diamond {'frames': 235405312, 'success_rate': 0.868, 'window_attempts': 2576, 'fresh_reach': 0.836, 'deaths': 193.0, 'target_frame_frac': 0.636, 'fps': 142374.623}
+    collect_diamond {'frames': 236060672, 'success_rate': 0.868, 'window_attempts': 2442, 'fresh_reach': 0.838, 'deaths': 187.0, 'target_frame_frac': 0.65, 'fps': 142387.356}
+    collect_diamond {'frames': 236716032, 'success_rate': 0.865, 'window_attempts': 2480, 'fresh_reach': 0.844, 'deaths': 189.0, 'target_frame_frac': 0.659, 'fps': 142400.025}
+    collect_diamond {'frames': 237371392, 'success_rate': 0.853, 'window_attempts': 2424, 'fresh_reach': 0.846, 'deaths': 194.0, 'target_frame_frac': 0.65, 'fps': 142374.479}
+    collect_diamond {'frames': 238026752, 'success_rate': 0.851, 'window_attempts': 2341, 'fresh_reach': 0.852, 'deaths': 192.0, 'target_frame_frac': 0.649, 'fps': 142387.035}
+    collect_diamond {'frames': 238682112, 'success_rate': 0.854, 'window_attempts': 2389, 'fresh_reach': 0.852, 'deaths': 202.0, 'target_frame_frac': 0.644, 'fps': 142399.627}
+    collect_diamond {'frames': 239337472, 'success_rate': 0.833, 'window_attempts': 2395, 'fresh_reach': 0.851, 'deaths': 217.0, 'target_frame_frac': 0.658, 'fps': 142412.186}
+    collect_diamond {'frames': 239992832, 'success_rate': 0.867, 'window_attempts': 2448, 'fresh_reach': 0.853, 'deaths': 179.0, 'target_frame_frac': 0.658, 'fps': 142424.675}
+    collect_diamond {'frames': 240648192, 'success_rate': 0.847, 'window_attempts': 2484, 'fresh_reach': 0.855, 'deaths': 203.0, 'target_frame_frac': 0.672, 'fps': 142399.148}
+    collect_diamond {'frames': 241303552, 'success_rate': 0.856, 'window_attempts': 2521, 'fresh_reach': 0.851, 'deaths': 197.0, 'target_frame_frac': 0.664, 'fps': 142411.685}
+    collect_diamond {'frames': 241958912, 'success_rate': 0.862, 'window_attempts': 2360, 'fresh_reach': 0.851, 'deaths': 192.0, 'target_frame_frac': 0.643, 'fps': 142424.114}
+    collect_diamond {'frames': 242614272, 'success_rate': 0.86, 'window_attempts': 2488, 'fresh_reach': 0.85, 'deaths': 195.0, 'target_frame_frac': 0.65, 'fps': 142436.538}
+    collect_diamond {'frames': 243269632, 'success_rate': 0.861, 'window_attempts': 2439, 'fresh_reach': 0.845, 'deaths': 200.0, 'target_frame_frac': 0.659, 'fps': 142448.856}
+    collect_diamond {'frames': 243924992, 'success_rate': 0.859, 'window_attempts': 2427, 'fresh_reach': 0.84, 'deaths': 184.0, 'target_frame_frac': 0.645, 'fps': 142422.915}
+    collect_diamond {'frames': 244580352, 'success_rate': 0.844, 'window_attempts': 2404, 'fresh_reach': 0.842, 'deaths': 209.0, 'target_frame_frac': 0.639, 'fps': 142434.857}
+    collect_diamond {'frames': 245235712, 'success_rate': 0.872, 'window_attempts': 2434, 'fresh_reach': 0.839, 'deaths': 145.0, 'target_frame_frac': 0.671, 'fps': 142446.844}
+    collect_diamond {'frames': 245891072, 'success_rate': 0.869, 'window_attempts': 2442, 'fresh_reach': 0.841, 'deaths': 168.0, 'target_frame_frac': 0.651, 'fps': 142458.996}
+    collect_diamond {'frames': 246546432, 'success_rate': 0.855, 'window_attempts': 2378, 'fresh_reach': 0.849, 'deaths': 178.0, 'target_frame_frac': 0.645, 'fps': 142470.749}
+    collect_diamond {'frames': 247201792, 'success_rate': 0.866, 'window_attempts': 2380, 'fresh_reach': 0.848, 'deaths': 192.0, 'target_frame_frac': 0.649, 'fps': 142439.658}
+    collect_diamond {'frames': 247857152, 'success_rate': 0.857, 'window_attempts': 2349, 'fresh_reach': 0.842, 'deaths': 195.0, 'target_frame_frac': 0.649, 'fps': 142451.495}
+    collect_diamond {'frames': 248512512, 'success_rate': 0.844, 'window_attempts': 2428, 'fresh_reach': 0.842, 'deaths': 206.0, 'target_frame_frac': 0.634, 'fps': 142463.11}
+    collect_diamond {'frames': 249167872, 'success_rate': 0.829, 'window_attempts': 2411, 'fresh_reach': 0.838, 'deaths': 222.0, 'target_frame_frac': 0.626, 'fps': 142475.076}
+    collect_diamond {'frames': 249823232, 'success_rate': 0.862, 'window_attempts': 2416, 'fresh_reach': 0.825, 'deaths': 190.0, 'target_frame_frac': 0.635, 'fps': 142486.966}
+    collect_diamond {'frames': 250478592, 'success_rate': 0.839, 'window_attempts': 2427, 'fresh_reach': 0.828, 'deaths': 218.0, 'target_frame_frac': 0.62, 'fps': 142464.408}
+    collect_diamond {'frames': 251133952, 'success_rate': 0.855, 'window_attempts': 2489, 'fresh_reach': 0.828, 'deaths': 202.0, 'target_frame_frac': 0.66, 'fps': 142476.366}
+    collect_diamond {'frames': 251789312, 'success_rate': 0.859, 'window_attempts': 2486, 'fresh_reach': 0.825, 'deaths': 200.0, 'target_frame_frac': 0.653, 'fps': 142488.372}
+    collect_diamond {'frames': 252444672, 'success_rate': 0.849, 'window_attempts': 2472, 'fresh_reach': 0.824, 'deaths': 215.0, 'target_frame_frac': 0.621, 'fps': 142500.173}
+    collect_diamond {'frames': 253100032, 'success_rate': 0.861, 'window_attempts': 2407, 'fresh_reach': 0.827, 'deaths': 195.0, 'target_frame_frac': 0.656, 'fps': 142512.021}
+    collect_diamond {'frames': 253755392, 'success_rate': 0.833, 'window_attempts': 2397, 'fresh_reach': 0.823, 'deaths': 245.0, 'target_frame_frac': 0.638, 'fps': 142483.986}
+    collect_diamond {'frames': 254410752, 'success_rate': 0.84, 'window_attempts': 2444, 'fresh_reach': 0.823, 'deaths': 217.0, 'target_frame_frac': 0.648, 'fps': 142495.394}
+    collect_diamond {'frames': 255066112, 'success_rate': 0.843, 'window_attempts': 2389, 'fresh_reach': 0.826, 'deaths': 197.0, 'target_frame_frac': 0.64, 'fps': 142507.274}
+    collect_diamond {'frames': 255721472, 'success_rate': 0.865, 'window_attempts': 2487, 'fresh_reach': 0.83, 'deaths': 195.0, 'target_frame_frac': 0.656, 'fps': 142518.825}
+    collect_diamond {'frames': 256376832, 'success_rate': 0.842, 'window_attempts': 2393, 'fresh_reach': 0.837, 'deaths': 209.0, 'target_frame_frac': 0.64, 'fps': 142530.076}
+    collect_diamond {'frames': 257032192, 'success_rate': 0.857, 'window_attempts': 2385, 'fresh_reach': 0.843, 'deaths': 203.0, 'target_frame_frac': 0.64, 'fps': 142507.451}
+    collect_diamond {'frames': 257687552, 'success_rate': 0.843, 'window_attempts': 2353, 'fresh_reach': 0.849, 'deaths': 200.0, 'target_frame_frac': 0.645, 'fps': 142518.883}
+    collect_diamond {'frames': 258342912, 'success_rate': 0.859, 'window_attempts': 2389, 'fresh_reach': 0.847, 'deaths': 193.0, 'target_frame_frac': 0.624, 'fps': 142529.804}
+    collect_diamond {'frames': 258998272, 'success_rate': 0.858, 'window_attempts': 2451, 'fresh_reach': 0.848, 'deaths': 196.0, 'target_frame_frac': 0.649, 'fps': 142540.979}
+    collect_diamond {'frames': 259653632, 'success_rate': 0.846, 'window_attempts': 2462, 'fresh_reach': 0.847, 'deaths': 223.0, 'target_frame_frac': 0.65, 'fps': 142552.345}
+    collect_diamond {'frames': 260308992, 'success_rate': 0.851, 'window_attempts': 2423, 'fresh_reach': 0.844, 'deaths': 180.0, 'target_frame_frac': 0.659, 'fps': 142527.614}
+    collect_diamond {'frames': 260964352, 'success_rate': 0.857, 'window_attempts': 2499, 'fresh_reach': 0.844, 'deaths': 180.0, 'target_frame_frac': 0.635, 'fps': 142538.794}
+    collect_diamond {'frames': 261619712, 'success_rate': 0.856, 'window_attempts': 2524, 'fresh_reach': 0.845, 'deaths': 199.0, 'target_frame_frac': 0.66, 'fps': 142549.731}
+    collect_diamond {'frames': 262275072, 'success_rate': 0.857, 'window_attempts': 2457, 'fresh_reach': 0.847, 'deaths': 203.0, 'target_frame_frac': 0.663, 'fps': 142560.568}
+    collect_diamond {'frames': 262930432, 'success_rate': 0.823, 'window_attempts': 2480, 'fresh_reach': 0.845, 'deaths': 247.0, 'target_frame_frac': 0.645, 'fps': 142571.469}
+    collect_diamond {'frames': 263585792, 'success_rate': 0.844, 'window_attempts': 2493, 'fresh_reach': 0.845, 'deaths': 232.0, 'target_frame_frac': 0.648, 'fps': 142549.423}
+    collect_diamond {'frames': 264241152, 'success_rate': 0.849, 'window_attempts': 2409, 'fresh_reach': 0.842, 'deaths': 207.0, 'target_frame_frac': 0.628, 'fps': 142560.409}
+    collect_diamond {'frames': 264896512, 'success_rate': 0.837, 'window_attempts': 2386, 'fresh_reach': 0.834, 'deaths': 219.0, 'target_frame_frac': 0.626, 'fps': 142571.174}
+    collect_diamond {'frames': 265551872, 'success_rate': 0.846, 'window_attempts': 2379, 'fresh_reach': 0.832, 'deaths': 181.0, 'target_frame_frac': 0.649, 'fps': 142581.825}
+    collect_diamond {'frames': 266207232, 'success_rate': 0.853, 'window_attempts': 2414, 'fresh_reach': 0.829, 'deaths': 187.0, 'target_frame_frac': 0.649, 'fps': 142592.56}
+    collect_diamond {'frames': 266862592, 'success_rate': 0.846, 'window_attempts': 2354, 'fresh_reach': 0.829, 'deaths': 203.0, 'target_frame_frac': 0.653, 'fps': 142564.016}
+    collect_diamond {'frames': 267517952, 'success_rate': 0.854, 'window_attempts': 2375, 'fresh_reach': 0.831, 'deaths': 176.0, 'target_frame_frac': 0.641, 'fps': 142574.682}
+    collect_diamond {'frames': 268173312, 'success_rate': 0.862, 'window_attempts': 2463, 'fresh_reach': 0.839, 'deaths': 200.0, 'target_frame_frac': 0.65, 'fps': 142584.754}
+    collect_diamond {'frames': 268828672, 'success_rate': 0.841, 'window_attempts': 2496, 'fresh_reach': 0.841, 'deaths': 224.0, 'target_frame_frac': 0.65, 'fps': 142594.783}
+    collect_diamond {'frames': 269484032, 'success_rate': 0.852, 'window_attempts': 2509, 'fresh_reach': 0.848, 'deaths': 195.0, 'target_frame_frac': 0.651, 'fps': 142605.062}
+    collect_diamond {'frames': 270139392, 'success_rate': 0.852, 'window_attempts': 2527, 'fresh_reach': 0.847, 'deaths': 198.0, 'target_frame_frac': 0.644, 'fps': 142580.533}
+    collect_diamond {'frames': 270794752, 'success_rate': 0.857, 'window_attempts': 2487, 'fresh_reach': 0.84, 'deaths': 205.0, 'target_frame_frac': 0.644, 'fps': 142590.768}
+    collect_diamond {'frames': 271450112, 'success_rate': 0.838, 'window_attempts': 2440, 'fresh_reach': 0.838, 'deaths': 225.0, 'target_frame_frac': 0.649, 'fps': 142601.263}
+    collect_diamond {'frames': 272105472, 'success_rate': 0.861, 'window_attempts': 2479, 'fresh_reach': 0.834, 'deaths': 212.0, 'target_frame_frac': 0.641, 'fps': 142611.96}
+    collect_diamond {'frames': 272760832, 'success_rate': 0.86, 'window_attempts': 2426, 'fresh_reach': 0.832, 'deaths': 177.0, 'target_frame_frac': 0.637, 'fps': 142621.95}
+    collect_diamond {'frames': 273416192, 'success_rate': 0.841, 'window_attempts': 2292, 'fresh_reach': 0.833, 'deaths': 202.0, 'target_frame_frac': 0.617, 'fps': 142595.712}
+    collect_diamond {'frames': 274071552, 'success_rate': 0.856, 'window_attempts': 2507, 'fresh_reach': 0.836, 'deaths': 184.0, 'target_frame_frac': 0.655, 'fps': 142606.04}
+    collect_diamond {'frames': 274726912, 'success_rate': 0.856, 'window_attempts': 2420, 'fresh_reach': 0.837, 'deaths': 193.0, 'target_frame_frac': 0.648, 'fps': 142616.396}
+    collect_diamond {'frames': 275382272, 'success_rate': 0.848, 'window_attempts': 2421, 'fresh_reach': 0.839, 'deaths': 232.0, 'target_frame_frac': 0.649, 'fps': 142626.749}
+    collect_diamond {'frames': 276037632, 'success_rate': 0.868, 'window_attempts': 2398, 'fresh_reach': 0.839, 'deaths': 187.0, 'target_frame_frac': 0.645, 'fps': 142636.946}
+    collect_diamond {'frames': 276692992, 'success_rate': 0.857, 'window_attempts': 2492, 'fresh_reach': 0.834, 'deaths': 198.0, 'target_frame_frac': 0.675, 'fps': 142614.712}
+    collect_diamond {'frames': 277348352, 'success_rate': 0.875, 'window_attempts': 2377, 'fresh_reach': 0.837, 'deaths': 162.0, 'target_frame_frac': 0.641, 'fps': 142624.951}
+    collect_diamond {'frames': 278003712, 'success_rate': 0.836, 'window_attempts': 2459, 'fresh_reach': 0.833, 'deaths': 235.0, 'target_frame_frac': 0.639, 'fps': 142635.274}
+    collect_diamond {'frames': 278659072, 'success_rate': 0.855, 'window_attempts': 2337, 'fresh_reach': 0.833, 'deaths': 191.0, 'target_frame_frac': 0.625, 'fps': 142645.492}
+    collect_diamond {'frames': 279314432, 'success_rate': 0.828, 'window_attempts': 2335, 'fresh_reach': 0.829, 'deaths': 216.0, 'target_frame_frac': 0.615, 'fps': 142655.684}
+    collect_diamond {'frames': 279969792, 'success_rate': 0.854, 'window_attempts': 2500, 'fresh_reach': 0.834, 'deaths': 209.0, 'target_frame_frac': 0.645, 'fps': 142627.452}
+    collect_diamond {'frames': 280625152, 'success_rate': 0.838, 'window_attempts': 2362, 'fresh_reach': 0.832, 'deaths': 207.0, 'target_frame_frac': 0.625, 'fps': 142637.793}
+    collect_diamond {'frames': 281280512, 'success_rate': 0.844, 'window_attempts': 2418, 'fresh_reach': 0.837, 'deaths': 206.0, 'target_frame_frac': 0.639, 'fps': 142648.032}
+    collect_diamond {'frames': 281935872, 'success_rate': 0.865, 'window_attempts': 2422, 'fresh_reach': 0.839, 'deaths': 192.0, 'target_frame_frac': 0.648, 'fps': 142658.098}
+    collect_diamond {'frames': 282591232, 'success_rate': 0.878, 'window_attempts': 2458, 'fresh_reach': 0.843, 'deaths': 158.0, 'target_frame_frac': 0.659, 'fps': 142667.564}
+    collect_diamond {'frames': 283246592, 'success_rate': 0.863, 'window_attempts': 2500, 'fresh_reach': 0.847, 'deaths': 201.0, 'target_frame_frac': 0.645, 'fps': 142633.019}
+    collect_diamond {'frames': 283901952, 'success_rate': 0.866, 'window_attempts': 2513, 'fresh_reach': 0.853, 'deaths': 185.0, 'target_frame_frac': 0.641, 'fps': 142643.309}
+    collect_diamond {'frames': 284557312, 'success_rate': 0.868, 'window_attempts': 2495, 'fresh_reach': 0.85, 'deaths': 172.0, 'target_frame_frac': 0.626, 'fps': 142653.411}
+    collect_diamond {'frames': 285212672, 'success_rate': 0.865, 'window_attempts': 2506, 'fresh_reach': 0.846, 'deaths': 201.0, 'target_frame_frac': 0.638, 'fps': 142663.567}
+    collect_diamond {'frames': 285868032, 'success_rate': 0.849, 'window_attempts': 2294, 'fresh_reach': 0.844, 'deaths': 205.0, 'target_frame_frac': 0.648, 'fps': 142673.717}
+    collect_diamond {'frames': 286523392, 'success_rate': 0.843, 'window_attempts': 2480, 'fresh_reach': 0.844, 'deaths': 191.0, 'target_frame_frac': 0.656, 'fps': 142654.091}
+    collect_diamond {'frames': 287178752, 'success_rate': 0.851, 'window_attempts': 2317, 'fresh_reach': 0.842, 'deaths': 189.0, 'target_frame_frac': 0.634, 'fps': 142662.447}
+    collect_diamond {'frames': 287834112, 'success_rate': 0.835, 'window_attempts': 2342, 'fresh_reach': 0.845, 'deaths': 206.0, 'target_frame_frac': 0.643, 'fps': 142672.471}
+    collect_diamond {'frames': 288489472, 'success_rate': 0.859, 'window_attempts': 2349, 'fresh_reach': 0.851, 'deaths': 193.0, 'target_frame_frac': 0.644, 'fps': 142682.469}
+    collect_diamond {'frames': 289144832, 'success_rate': 0.854, 'window_attempts': 2511, 'fresh_reach': 0.855, 'deaths': 193.0, 'target_frame_frac': 0.636, 'fps': 142692.317}
+    collect_diamond {'frames': 289800192, 'success_rate': 0.831, 'window_attempts': 2313, 'fresh_reach': 0.849, 'deaths': 226.0, 'target_frame_frac': 0.628, 'fps': 142667.291}
+    collect_diamond {'frames': 290455552, 'success_rate': 0.843, 'window_attempts': 2414, 'fresh_reach': 0.844, 'deaths': 214.0, 'target_frame_frac': 0.627, 'fps': 142676.934}
+    collect_diamond {'frames': 291110912, 'success_rate': 0.857, 'window_attempts': 2379, 'fresh_reach': 0.845, 'deaths': 187.0, 'target_frame_frac': 0.659, 'fps': 142686.287}
+    collect_diamond {'frames': 291766272, 'success_rate': 0.853, 'window_attempts': 2444, 'fresh_reach': 0.844, 'deaths': 197.0, 'target_frame_frac': 0.643, 'fps': 142695.747}
+    collect_diamond {'frames': 292421632, 'success_rate': 0.857, 'window_attempts': 2497, 'fresh_reach': 0.844, 'deaths': 178.0, 'target_frame_frac': 0.652, 'fps': 142705.254}
+    collect_diamond {'frames': 293076992, 'success_rate': 0.869, 'window_attempts': 2470, 'fresh_reach': 0.852, 'deaths': 163.0, 'target_frame_frac': 0.654, 'fps': 142684.068}
+    collect_diamond {'frames': 293732352, 'success_rate': 0.878, 'window_attempts': 2447, 'fresh_reach': 0.862, 'deaths': 161.0, 'target_frame_frac': 0.654, 'fps': 142693.467}
+    collect_diamond {'frames': 294387712, 'success_rate': 0.865, 'window_attempts': 2473, 'fresh_reach': 0.864, 'deaths': 203.0, 'target_frame_frac': 0.64, 'fps': 142703.05}
+    collect_diamond {'frames': 295043072, 'success_rate': 0.892, 'window_attempts': 2544, 'fresh_reach': 0.864, 'deaths': 178.0, 'target_frame_frac': 0.67, 'fps': 142712.642}
+    collect_diamond {'frames': 295698432, 'success_rate': 0.861, 'window_attempts': 2520, 'fresh_reach': 0.863, 'deaths': 184.0, 'target_frame_frac': 0.648, 'fps': 142722.015}
+    collect_diamond {'frames': 296353792, 'success_rate': 0.845, 'window_attempts': 2438, 'fresh_reach': 0.864, 'deaths': 220.0, 'target_frame_frac': 0.662, 'fps': 142699.745}
+    collect_diamond {'frames': 297009152, 'success_rate': 0.848, 'window_attempts': 2359, 'fresh_reach': 0.858, 'deaths': 203.0, 'target_frame_frac': 0.653, 'fps': 142709.265}
+    collect_diamond {'frames': 297664512, 'success_rate': 0.86, 'window_attempts': 2451, 'fresh_reach': 0.857, 'deaths': 203.0, 'target_frame_frac': 0.636, 'fps': 142718.803}
+    collect_diamond {'frames': 298319872, 'success_rate': 0.848, 'window_attempts': 2428, 'fresh_reach': 0.857, 'deaths': 212.0, 'target_frame_frac': 0.646, 'fps': 142727.489}
+    collect_diamond {'frames': 298975232, 'success_rate': 0.848, 'window_attempts': 2435, 'fresh_reach': 0.861, 'deaths': 215.0, 'target_frame_frac': 0.639, 'fps': 142737.007}
+    collect_diamond {'frames': 299630592, 'success_rate': 0.861, 'window_attempts': 2283, 'fresh_reach': 0.857, 'deaths': 183.0, 'target_frame_frac': 0.643, 'fps': 142718.252}
+    collect_diamond {'frames': 300285952, 'success_rate': 0.862, 'window_attempts': 2504, 'fresh_reach': 0.854, 'deaths': 202.0, 'target_frame_frac': 0.672, 'fps': 142727.538}
+    collect_diamond {'frames': 300941312, 'success_rate': 0.844, 'window_attempts': 2383, 'fresh_reach': 0.856, 'deaths': 218.0, 'target_frame_frac': 0.664, 'fps': 142736.949}
+    collect_diamond {'frames': 301596672, 'success_rate': 0.863, 'window_attempts': 2517, 'fresh_reach': 0.86, 'deaths': 202.0, 'target_frame_frac': 0.671, 'fps': 142746.249}
+    collect_diamond {'frames': 302252032, 'success_rate': 0.87, 'window_attempts': 2513, 'fresh_reach': 0.856, 'deaths': 179.0, 'target_frame_frac': 0.653, 'fps': 142755.512}
+    collect_diamond {'frames': 302907392, 'success_rate': 0.845, 'window_attempts': 2487, 'fresh_reach': 0.858, 'deaths': 214.0, 'target_frame_frac': 0.659, 'fps': 142720.739}
+    collect_diamond {'frames': 303562752, 'success_rate': 0.855, 'window_attempts': 2523, 'fresh_reach': 0.864, 'deaths': 197.0, 'target_frame_frac': 0.67, 'fps': 142730.19}
+    collect_diamond {'frames': 304218112, 'success_rate': 0.864, 'window_attempts': 2389, 'fresh_reach': 0.86, 'deaths': 183.0, 'target_frame_frac': 0.656, 'fps': 142739.489}
+    collect_diamond {'frames': 304873472, 'success_rate': 0.875, 'window_attempts': 2419, 'fresh_reach': 0.859, 'deaths': 163.0, 'target_frame_frac': 0.668, 'fps': 142748.618}
+    collect_diamond {'frames': 305528832, 'success_rate': 0.86, 'window_attempts': 2475, 'fresh_reach': 0.859, 'deaths': 183.0, 'target_frame_frac': 0.634, 'fps': 142757.94}
+    collect_diamond {'frames': 306184192, 'success_rate': 0.857, 'window_attempts': 2577, 'fresh_reach': 0.86, 'deaths': 232.0, 'target_frame_frac': 0.649, 'fps': 142733.636}
+    collect_diamond {'frames': 306839552, 'success_rate': 0.865, 'window_attempts': 2432, 'fresh_reach': 0.859, 'deaths': 175.0, 'target_frame_frac': 0.658, 'fps': 142742.916}
+    collect_diamond {'frames': 307494912, 'success_rate': 0.844, 'window_attempts': 2410, 'fresh_reach': 0.859, 'deaths': 198.0, 'target_frame_frac': 0.64, 'fps': 142752.109}
+    collect_diamond {'frames': 308150272, 'success_rate': 0.835, 'window_attempts': 2457, 'fresh_reach': 0.855, 'deaths': 242.0, 'target_frame_frac': 0.644, 'fps': 142761.349}
+    collect_diamond {'frames': 308805632, 'success_rate': 0.831, 'window_attempts': 2471, 'fresh_reach': 0.857, 'deaths': 215.0, 'target_frame_frac': 0.612, 'fps': 142770.539}
+    collect_diamond {'frames': 309460992, 'success_rate': 0.848, 'window_attempts': 2376, 'fresh_reach': 0.854, 'deaths': 200.0, 'target_frame_frac': 0.638, 'fps': 142748.774}
+    collect_diamond {'frames': 310116352, 'success_rate': 0.865, 'window_attempts': 2613, 'fresh_reach': 0.854, 'deaths': 194.0, 'target_frame_frac': 0.657, 'fps': 142757.636}
+    collect_diamond {'frames': 310771712, 'success_rate': 0.856, 'window_attempts': 2556, 'fresh_reach': 0.851, 'deaths': 200.0, 'target_frame_frac': 0.664, 'fps': 142766.55}
+    collect_diamond {'frames': 311427072, 'success_rate': 0.837, 'window_attempts': 2461, 'fresh_reach': 0.854, 'deaths': 236.0, 'target_frame_frac': 0.639, 'fps': 142775.515}
+    collect_diamond {'frames': 312082432, 'success_rate': 0.821, 'window_attempts': 2301, 'fresh_reach': 0.85, 'deaths': 251.0, 'target_frame_frac': 0.616, 'fps': 142784.385}
+    collect_diamond {'frames': 312737792, 'success_rate': 0.851, 'window_attempts': 2387, 'fresh_reach': 0.85, 'deaths': 204.0, 'target_frame_frac': 0.64, 'fps': 142765.28}
+    collect_diamond {'frames': 313393152, 'success_rate': 0.837, 'window_attempts': 2519, 'fresh_reach': 0.847, 'deaths': 224.0, 'target_frame_frac': 0.651, 'fps': 142774.255}
+    collect_diamond {'frames': 314048512, 'success_rate': 0.842, 'window_attempts': 2283, 'fresh_reach': 0.85, 'deaths': 192.0, 'target_frame_frac': 0.623, 'fps': 142782.943}
+    collect_diamond {'frames': 314703872, 'success_rate': 0.848, 'window_attempts': 2455, 'fresh_reach': 0.852, 'deaths': 210.0, 'target_frame_frac': 0.649, 'fps': 142791.736}
+    collect_diamond {'frames': 315359232, 'success_rate': 0.867, 'window_attempts': 2484, 'fresh_reach': 0.857, 'deaths': 167.0, 'target_frame_frac': 0.639, 'fps': 142800.696}
+    collect_diamond {'frames': 316014592, 'success_rate': 0.853, 'window_attempts': 2451, 'fresh_reach': 0.859, 'deaths': 192.0, 'target_frame_frac': 0.659, 'fps': 142781.28}
+    collect_diamond {'frames': 316669952, 'success_rate': 0.87, 'window_attempts': 2384, 'fresh_reach': 0.86, 'deaths': 179.0, 'target_frame_frac': 0.651, 'fps': 142789.944}
+    collect_diamond {'frames': 317325312, 'success_rate': 0.863, 'window_attempts': 2498, 'fresh_reach': 0.859, 'deaths': 199.0, 'target_frame_frac': 0.652, 'fps': 142798.709}
+    collect_diamond {'frames': 317980672, 'success_rate': 0.87, 'window_attempts': 2440, 'fresh_reach': 0.855, 'deaths': 181.0, 'target_frame_frac': 0.649, 'fps': 142807.377}
+    collect_diamond {'frames': 318636032, 'success_rate': 0.862, 'window_attempts': 2488, 'fresh_reach': 0.85, 'deaths': 188.0, 'target_frame_frac': 0.669, 'fps': 142815.915}
+    collect_diamond {'frames': 319291392, 'success_rate': 0.852, 'window_attempts': 2519, 'fresh_reach': 0.847, 'deaths': 198.0, 'target_frame_frac': 0.671, 'fps': 142793.599}
+    collect_diamond {'frames': 319946752, 'success_rate': 0.861, 'window_attempts': 2488, 'fresh_reach': 0.849, 'deaths': 199.0, 'target_frame_frac': 0.665, 'fps': 142802.35}
+    collect_diamond {'frames': 320602112, 'success_rate': 0.872, 'window_attempts': 2445, 'fresh_reach': 0.853, 'deaths': 174.0, 'target_frame_frac': 0.666, 'fps': 142811.1}
+    collect_diamond {'frames': 321257472, 'success_rate': 0.854, 'window_attempts': 2385, 'fresh_reach': 0.856, 'deaths': 179.0, 'target_frame_frac': 0.657, 'fps': 142819.741}
+    collect_diamond {'frames': 321912832, 'success_rate': 0.841, 'window_attempts': 2383, 'fresh_reach': 0.858, 'deaths': 200.0, 'target_frame_frac': 0.635, 'fps': 142828.359}
+    collect_diamond {'frames': 322568192, 'success_rate': 0.848, 'window_attempts': 2419, 'fresh_reach': 0.86, 'deaths': 203.0, 'target_frame_frac': 0.653, 'fps': 142809.783}
+    collect_diamond {'frames': 323223552, 'success_rate': 0.854, 'window_attempts': 2346, 'fresh_reach': 0.86, 'deaths': 191.0, 'target_frame_frac': 0.654, 'fps': 142818.366}
+    collect_diamond {'frames': 323878912, 'success_rate': 0.854, 'window_attempts': 2493, 'fresh_reach': 0.856, 'deaths': 207.0, 'target_frame_frac': 0.666, 'fps': 142826.947}
+    collect_diamond {'frames': 324534272, 'success_rate': 0.852, 'window_attempts': 2446, 'fresh_reach': 0.858, 'deaths': 212.0, 'target_frame_frac': 0.639, 'fps': 142835.535}
+    collect_diamond {'frames': 325189632, 'success_rate': 0.848, 'window_attempts': 2431, 'fresh_reach': 0.856, 'deaths': 201.0, 'target_frame_frac': 0.633, 'fps': 142843.879}
+    collect_diamond {'frames': 325844992, 'success_rate': 0.857, 'window_attempts': 2402, 'fresh_reach': 0.86, 'deaths': 189.0, 'target_frame_frac': 0.656, 'fps': 142821.753}
+    collect_diamond {'frames': 326500352, 'success_rate': 0.855, 'window_attempts': 2496, 'fresh_reach': 0.858, 'deaths': 188.0, 'target_frame_frac': 0.659, 'fps': 142830.164}
+    collect_diamond {'frames': 327155712, 'success_rate': 0.868, 'window_attempts': 2549, 'fresh_reach': 0.861, 'deaths': 193.0, 'target_frame_frac': 0.652, 'fps': 142838.581}
+    collect_diamond {'frames': 327811072, 'success_rate': 0.862, 'window_attempts': 2427, 'fresh_reach': 0.862, 'deaths': 193.0, 'target_frame_frac': 0.646, 'fps': 142846.876}
+    collect_diamond {'frames': 328466432, 'success_rate': 0.871, 'window_attempts': 2493, 'fresh_reach': 0.863, 'deaths': 175.0, 'target_frame_frac': 0.654, 'fps': 142855.317}
+    collect_diamond {'frames': 329121792, 'success_rate': 0.861, 'window_attempts': 2418, 'fresh_reach': 0.86, 'deaths': 178.0, 'target_frame_frac': 0.638, 'fps': 142829.149}
+    collect_diamond {'frames': 329777152, 'success_rate': 0.862, 'window_attempts': 2427, 'fresh_reach': 0.861, 'deaths': 191.0, 'target_frame_frac': 0.646, 'fps': 142837.526}
+    collect_diamond {'frames': 330039296, 'success_rate': 0.844, 'window_attempts': 2446, 'fresh_reach': 0.861, 'deaths': 215.0, 'target_frame_frac': 0.664, 'fps': 142840.727}
+[scalar] {"t": "2026-12-05T22:10:35", "event": "train_end", "skill": "collect_diamond", "status": "budget", "success_rate": 0.8438, "frames": 330039296, "fresh_episodes": 578785, "fresh_reach": 0.7784, "fresh_success": 0.8056}
+[scalar] {"t": "2026-12-05T22:10:35", "event": "graduated_below_threshold", "skill": "collect_diamond", "success_rate": 0.8438, "threshold": 0.9, "failure_analysis_below": 0.02}
+[scalar] {"t": "2026-12-05T22:10:36", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+[scalar] {"t": "2026-12-05T22:10:36", "event": "done", "goal_skill": "collect_diamond", "total_frames": 344129536}
+[scalar] {"t": "2026-12-05T22:10:36", "event": "exit", "code": 0, "stage": "done", "llm_usage": {"calls": 86, "cached": 0, "prompt_tokens": 296432, "completion_tokens": 50986, "truncated": 0}}
+Submitted batch job 10150941
+run dir: /oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_s3_20261205-190115_ddRP
+== submitted follow-up 'eval' job
+== SCALAR api finished with exit code 0 at 2026-12-05T22:10:41-05:00

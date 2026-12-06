@@ -1,0 +1,26 @@
+{
+  "name": "m6_seed2",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_s2_20261205-190114_ToLj",
+  "git_commits": [
+    "0b7daf7"
+  ],
+  "slurm_jobs": [
+    "api:10145698",
+    "eval:10149079"
+  ],
+  "archived_at": "2026-12-06T13:24:52",
+  "archived_from_commit": "0b7daf7",
+  "note": "M6 control run, seed 2 (Sonnet 5.5, fresh LLM cache)",
+  "files": [
+    "config.json",
+    "overrides.txt",
+    "config_file.txt",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "eval_seed123.json",
+    "slurm/slurm-api-10145698.out",
+    "slurm/slurm-eval-10149079.out"
+  ]
+}

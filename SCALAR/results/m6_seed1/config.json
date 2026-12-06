@@ -1,0 +1,107 @@
+{
+  "run": {
+    "dir": "/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_s1_20261205-190114_VZYt",
+    "seed": 1,
+    "goal_key": "diamond",
+    "rulebook": "rulebooks/crafter_paper.md",
+    "library": null,
+    "stop_on_llm_cache_miss": false
+  },
+  "env": {
+    "sense_radius": null,
+    "max_timesteps": 10000
+  },
+  "llm": {
+    "base_url": "http://localhost:8000/v1",
+    "api_key_env": "ANTHROPIC_API_KEY",
+    "model": "claude-sonnet-5-5",
+    "temperature": 0.6,
+    "sampling": {
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5
+    },
+    "seed": 0,
+    "max_tokens": 32000,
+    "max_model_len": null,
+    "timeout_s": 900,
+    "max_retries": 3,
+    "cache": true,
+    "provider": "anthropic",
+    "effort": "high"
+  },
+  "skills": {
+    "max_skills": 32,
+    "codegen_attempts": 4,
+    "validate_n": [
+      1,
+      2
+    ]
+  },
+  "planner": {
+    "max_plan_skills": 16
+  },
+  "ppo": {
+    "num_envs": 1024,
+    "num_steps": 64,
+    "lr": 0.0002,
+    "anneal_lr": true,
+    "gamma": 0.99,
+    "gae_lambda": 0.8,
+    "clip_eps": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 1.0,
+    "update_epochs": 4,
+    "num_minibatches": 8,
+    "trunk_width": 512,
+    "head_width": 256,
+    "head_layers": 3
+  },
+  "training": {
+    "frames_per_skill": 30000000,
+    "goal_extra_frames": 300000000,
+    "grad_threshold": 0.3,
+    "goal_threshold": 0.9,
+    "success_window": 2048,
+    "min_attempts": 256,
+    "fresh_reach_warn": 0.01,
+    "fresh_warn_min_episodes": 200,
+    "skill_timeout": 1000,
+    "log_every_updates": 10,
+    "ckpt_every_updates": 50
+  },
+  "survival": {
+    "enabled": true,
+    "keys": [
+      "drink",
+      "food",
+      "energy"
+    ],
+    "low": 3,
+    "refill_to": 8,
+    "timeout": 300,
+    "cooldown": 50,
+    "train_first": true,
+    "propose_missing": true,
+    "frames_per_skill": 10000000
+  },
+  "frontier": {
+    "enabled": true,
+    "restore_prob": 0.9
+  },
+  "analysis": {
+    "enabled": true,
+    "num_trajectories": 10,
+    "max_failure_trajectories": 10,
+    "collect_envs": 256,
+    "collect_steps": 2000,
+    "failure_success_threshold": 0.02,
+    "max_revisions_per_skill": 3
+  },
+  "eval": {
+    "episodes": 256,
+    "max_steps": 10000
+  }
+}
