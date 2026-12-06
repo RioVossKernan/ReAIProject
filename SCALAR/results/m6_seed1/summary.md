@@ -3,6 +3,7 @@
 Source run: `/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_s1_20261205-190114_VZYt`  
 Git commit(s): 0b7daf7  
 Slurm jobs: api:10145697, eval:10147851  
+Rulebook: `rulebooks/crafter_paper.md` (SHA-256 `566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413`), copied to `rulebook/crafter_paper.md`  
 Archived: 2026-12-06T13:24:52
 
 M6 control run, seed 1 (Sonnet 5.5, fresh LLM cache)

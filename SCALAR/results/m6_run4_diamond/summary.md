@@ -3,6 +3,7 @@
 Source run: `/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261205-160342`  
 Git commit(s): 1508de0  
 Slurm jobs: api:10142112, eval:10143697  
+Rulebook: `rulebooks/crafter_paper.md` (SHA-256 `566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413`), copied to `rulebook/crafter_paper.md`  
 Archived: 2026-12-05T18:55:02
 
 M6 run 4 (commit 1508de0), Claude Sonnet 5.5, goal diamond: eval 80.5% (206/256), 19.5% deaths (94% zombie). collect_diamond 88.5% training success, fresh_reach 0.83. First full success after the detour-check fix.

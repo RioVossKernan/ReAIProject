@@ -397,6 +397,44 @@ def test_archive_run_copies_small_files_and_writes_provenance(tmp_path, monkeypa
     assert "70.3%" in md and "64.4% – 75.6%" in md and "| collect_wood | graduated |" in md
     with pytest.raises(SystemExit):
         archive_run.archive(run, "m5_oracle")
+    assert prov["rulebook"]["status"] == "not_recorded" and "Rulebook: not recorded" in md
+
+
+def test_archive_run_copies_the_rulebook_only_when_its_hash_matches(tmp_path, monkeypatch):
+    """Comparing rulebooks needs the exact text each run used. The archive copies the rulebook
+    from the checkout only if it still has the hash the run recorded; --add-rulebook backfills."""
+    import hashlib
+    from scalar.tools import archive_run
+    root = tmp_path / "scalar"
+    (root / "rulebooks").mkdir(parents=True)
+    rb = root / "rulebooks" / "vlm_a.md"
+    rb.write_text("# Rulebook A\n- trees give wood\n")
+    sha = hashlib.sha256(rb.read_text().encode()).hexdigest()
+    monkeypatch.setattr(archive_run, "SCALAR_ROOT", root)
+    monkeypatch.setattr(archive_run, "RESULTS", root / "results")
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "config.json").write_text(json.dumps({"run": {"rulebook": "rulebooks/vlm_a.md"}}))
+    (run / "state.json").write_text(json.dumps({"stage": "done", "rulebook_sha256": sha}))
+
+    out = archive_run.archive(run, "a")
+    prov = json.loads((out / "provenance.json").read_text())
+    assert prov["rulebook"] == {"path": "rulebooks/vlm_a.md", "sha256": sha, "file": "rulebook/vlm_a.md", "status": "copied"}
+    assert (out / "rulebook" / "vlm_a.md").read_text() == rb.read_text() and "rulebook/vlm_a.md" in prov["files"]
+    assert f"Rulebook: `rulebooks/vlm_a.md` (SHA-256 `{sha}`)" in (out / "summary.md").read_text()
+
+    rb.write_text("# Rulebook A, regenerated\n")  # same name, different text
+    out = archive_run.archive(run, "a", force=True)
+    prov = json.loads((out / "provenance.json").read_text())
+    assert prov["rulebook"]["status"] == "hash_mismatch" and not (out / "rulebook").exists()
+    assert "**Not copied:**" in (out / "summary.md").read_text()
+
+    rb.write_text("# Rulebook A\n- trees give wood\n")  # restored: backfill the old archive
+    (out / "summary.md").write_text("old summary")
+    assert archive_run.add_rulebook(out)["status"] == "copied"
+    prov = json.loads((out / "provenance.json").read_text())
+    assert prov["files"].count("rulebook/vlm_a.md") == 1 and (out / "rulebook" / "vlm_a.md").exists()
+    assert "Rulebook: `rulebooks/vlm_a.md`" in (out / "summary.md").read_text()
 
 
 def test_trajectory_collection_starts_from_saved_frontier(tmp_path):

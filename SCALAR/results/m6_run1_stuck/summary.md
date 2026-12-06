@@ -3,6 +3,7 @@
 Source run: `/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261203-164341`  
 Git commit(s): 353757c, c316dc7, 0df0d78  
 Slurm jobs: api:10025689, eval:10085084, eval:10086359  
+Rulebook: `rulebooks/crafter_paper.md` (SHA-256 `566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413`), copied to `rulebook/crafter_paper.md`  
 Archived: 2026-12-04T12:04:03
 
 M6 run 1: Claude Sonnet 5.5, goal diamond. Stuck at collect_diamond. Shaping rewards paid for standing still; fixed in 19a2350.

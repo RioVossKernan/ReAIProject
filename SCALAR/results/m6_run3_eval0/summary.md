@@ -3,6 +3,7 @@
 Source run: `/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261204-214702`  
 Git commit(s): acead32  
 Slurm jobs: api:10114032, eval:10117111  
+Rulebook: `rulebooks/crafter_paper.md` (SHA-256 `566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413`), copied to `rulebook/crafter_paper.md`  
 Archived: 2026-12-05T15:37:33
 
 M6 run 3 (commit fb805f1): all skills graduated; collect_diamond 65.8% training success from saved states; eval 0/256 diamonds, every episode died (62% zombie, 31% starvation, 89% during survival interrupts, 65% while place_furnace was the current step).

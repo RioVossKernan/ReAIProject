@@ -21,6 +21,14 @@
     "library/latest.json",
     "eval_seed123.json",
     "slurm/slurm-api-10145700.out",
-    "slurm/slurm-eval-10152365.out"
-  ]
+    "slurm/slurm-eval-10152365.out",
+    "rulebook/crafter_paper.md"
+  ],
+  "rulebook": {
+    "path": "rulebooks/crafter_paper.md",
+    "sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+    "file": "rulebook/crafter_paper.md",
+    "status": "copied"
+  },
+  "rulebook_added_at": "2026-12-06T13:37:03"
 }

@@ -3,6 +3,7 @@
 Source run: `/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261204-120428`  
 Git commit(s): 3770418  
 Slurm jobs: api:10087939  
+Rulebook: `rulebooks/crafter_paper.md` (SHA-256 `566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413`), copied to `rulebook/crafter_paper.md`  
 Archived: 2026-12-04T21:46:28
 
 M6 run 2: collect_diamond reached 75% training success, then failure-analysis revisions restarted it down to 1%. Fixed in fb805f1.

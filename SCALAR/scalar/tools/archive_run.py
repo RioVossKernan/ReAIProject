@@ -1,18 +1,30 @@
 """Copy a finished run's small, citable files into SCALAR/results/<name>/ for the paper.
 
     python -m scalar.tools.archive_run <run_dir> <name> [--note "..."]
+    python -m scalar.tools.archive_run --add-rulebook results/<name> [...]
 
 Copied: config.json, overrides.txt, state.json, logs/events.jsonl, logs/metrics.jsonl
-(gzipped when over 2 MB), library/latest.json, eval_*.json, and the Slurm logs.
+(gzipped when over 2 MB), library/latest.json, eval_*.json, the Slurm logs, and the
+rulebook the run used (rulebook/<file>; see below).
 Never copied: checkpoints, llm_cache (can hold large prompts), anything else.
 Writes provenance.json (source run, git commits and Slurm jobs found in the logs,
-archive time) and summary.md (eval results with 95% Wilson intervals, per-skill training).
+rulebook, archive time) and summary.md (rulebook, eval results with 95% Wilson
+intervals, per-skill training).
 Refuses to overwrite an existing results/<name>/ unless --force.
+
+Rulebook: the run's config.json names it (run.rulebook, relative to SCALAR/) and its
+state.json records the SHA-256 of its text. The rulebook is read from this checkout and
+copied only if its hash matches the recorded one, so an edited or regenerated file is
+never archived as the text a run used. A mismatch or a missing file is reported in
+summary.md and provenance.json, and the copy is skipped.
+--add-rulebook adds the rulebook to archives made before this existed, and rewrites
+their provenance.json and summary.md.
 """
 from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import math
 import pathlib
@@ -21,7 +33,8 @@ import shutil
 import subprocess
 import time
 
-RESULTS = pathlib.Path(__file__).resolve().parents[2] / "results"
+SCALAR_ROOT = pathlib.Path(__file__).resolve().parents[2]
+RESULTS = SCALAR_ROOT / "results"
 GZIP_OVER = 2 * 1024 * 1024
 FILES = ["config.json", "overrides.txt", "config_file.txt", "state.json",
          "logs/events.jsonl", "logs/metrics.jsonl", "library/latest.json"]
@@ -47,12 +60,67 @@ def _copy(src: pathlib.Path, dst: pathlib.Path, base: pathlib.Path) -> str:
     return str(dst.relative_to(base))
 
 
+def _read_json(p: pathlib.Path) -> dict:
+    try:
+        return json.loads(p.read_text())
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _rulebook(src: pathlib.Path, out: pathlib.Path) -> dict:
+    """Copy the rulebook named in src/config.json into out/rulebook/ if its text still has
+    the SHA-256 recorded in src/state.json. Returns the provenance record."""
+    rel = (_read_json(src / "config.json").get("run") or {}).get("rulebook")
+    recorded = _read_json(src / "state.json").get("rulebook_sha256")
+    rec = {"path": rel, "sha256": recorded, "file": None, "status": "not_recorded"}
+    if not rel:
+        return rec
+    p = pathlib.Path(rel)
+    p = p if p.is_absolute() else SCALAR_ROOT / p
+    if not p.is_file():
+        rec["status"] = "missing"
+        return rec
+    text = p.read_text()
+    found = hashlib.sha256(text.encode()).hexdigest()  # the same hash loop.py records
+    if recorded and found != recorded:
+        rec.update(status="hash_mismatch", checkout_sha256=found)
+        return rec
+    dst = out / "rulebook" / p.name
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(text)
+    rec.update(file=str(dst.relative_to(out)), sha256=found,
+               status="copied" if recorded else "copied_unverified")
+    return rec
+
+
+def _rulebook_line(rb: dict | None) -> str:
+    if not rb or not rb.get("path"):
+        return "Rulebook: not recorded"
+    sha = rb.get("sha256") or "no hash recorded"
+    line = f"Rulebook: `{rb['path']}` (SHA-256 `{sha}`)"
+    if rb.get("status") == "copied":
+        return line + f", copied to `{rb['file']}`"
+    if rb.get("status") == "copied_unverified":
+        return line + f", copied to `{rb['file']}`; the run recorded no hash, so the copy is unverified"
+    if rb.get("status") == "hash_mismatch":
+        return line + (f". **Not copied:** the file in this checkout has SHA-256 `{rb['checkout_sha256']}`, "
+                       "so it is not the text this run used")
+    if rb.get("status") == "missing":
+        return line + ". **Not copied:** the file is not in this checkout"
+    return line
+
+
 def _events(run: pathlib.Path) -> list[dict]:
     p = run / "logs" / "events.jsonl"
-    if not p.exists():
+    gz = p.with_name(p.name + ".gz")
+    if p.exists():
+        text = p.read_text()
+    elif gz.exists():
+        text = gzip.open(gz, "rt").read()
+    else:
         return []
     out = []
-    for line in p.read_text().splitlines():
+    for line in text.splitlines():
         try:
             out.append(json.loads(line))
         except json.JSONDecodeError:
@@ -60,10 +128,11 @@ def _events(run: pathlib.Path) -> list[dict]:
     return out
 
 
-def summarize(name: str, run: pathlib.Path, evals: dict[str, dict], events: list[dict], prov: dict) -> str:
+def summarize(name: str, evals: dict[str, dict], events: list[dict], prov: dict) -> str:
     L = [f"# {name}", "", f"Source run: `{prov['source_run']}`  ",
          f"Git commit(s): {', '.join(prov['git_commits']) or 'unknown'}  ",
          f"Slurm jobs: {', '.join(prov['slurm_jobs']) or 'unknown'}  ",
+         _rulebook_line(prov.get("rulebook")) + "  ",
          f"Archived: {prov['archived_at']}", ""]
     if prov.get("note"):
         L += [prov["note"], ""]
@@ -141,24 +210,57 @@ def archive(run: pathlib.Path, name: str, note: str = "", force: bool = False) -
                               capture_output=True, text=True, timeout=10).stdout.strip()
     except Exception:
         here = ""
+    rb = _rulebook(run, out)
+    if rb["file"]:
+        copied.append(rb["file"])
     prov = {"name": name, "source_run": str(run), "git_commits": commits, "slurm_jobs": jobs,
-            "archived_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "archived_from_commit": here,
-            "note": note, "files": copied}
+            "rulebook": rb, "archived_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "archived_from_commit": here, "note": note, "files": copied}
     events = _events(run)
     (out / "provenance.json").write_text(json.dumps(prov, indent=2) + "\n")
-    (out / "summary.md").write_text(summarize(name, run, evals, events, prov))
+    (out / "summary.md").write_text(summarize(name, evals, events, prov))
     return out
+
+
+def add_rulebook(out: pathlib.Path) -> dict:
+    """Add the rulebook to an archive made before archives included it; rewrite its
+    provenance.json and summary.md. Everything else in the archive is left as it is."""
+    out = out.resolve()
+    prov = _read_json(out / "provenance.json")
+    if not prov:
+        raise SystemExit(f"{out} has no provenance.json; is it an archive?")
+    rb = _rulebook(out, out)  # the archive holds the run's config.json and state.json
+    prov["rulebook"] = rb
+    prov["files"] = [f for f in prov.get("files", []) if not f.startswith("rulebook/")]
+    if rb["file"]:
+        prov["files"].append(rb["file"])
+    prov["rulebook_added_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    evals = {p.name: json.loads(p.read_text()) for p in sorted(out.glob("eval_*.json"))}
+    (out / "provenance.json").write_text(json.dumps(prov, indent=2) + "\n")
+    (out / "summary.md").write_text(summarize(prov.get("name", out.name), evals, _events(out), prov))
+    return rb
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("run")
-    ap.add_argument("name")
+    ap.add_argument("run", nargs="?")
+    ap.add_argument("name", nargs="?")
     ap.add_argument("--note", default="")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--add-rulebook", nargs="+", metavar="ARCHIVE", type=pathlib.Path,
+                    help="add the rulebook to existing archives instead of archiving a run")
     a = ap.parse_args(argv)
+    if a.add_rulebook:
+        for out in a.add_rulebook:
+            print(f"{out}: {_rulebook_line(add_rulebook(out))}")
+        return
+    if not (a.run and a.name):
+        ap.error("give <run_dir> <name>, or --add-rulebook ARCHIVE...")
     out = archive(pathlib.Path(a.run), a.name, a.note, a.force)
     print((out / "summary.md").read_text())
+    rb = json.loads((out / "provenance.json").read_text())["rulebook"]
+    if rb["status"] not in ("copied",):
+        print("WARNING:", _rulebook_line(rb))
     print("archived to", out)
 
 

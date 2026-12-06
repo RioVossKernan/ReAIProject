@@ -3,6 +3,7 @@
 Source run: `/oscar/scratch/rvossker/reai/runs/scalar/oracle-diamond_20261203-133246_vwK9`  
 Git commit(s): 1d222e4  
 Slurm jobs: eval:10020721, rl:10018257  
+Rulebook: `rulebooks/crafter_paper.md` (SHA-256 `566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413`), copied to `rulebook/crafter_paper.md`  
 Archived: 2026-12-03T15:20:46
 
 M5: hand-written oracle skills, no LLM, goal diamond. Checks the RL side (PPO, skill chaining, survival interrupts) on its own.

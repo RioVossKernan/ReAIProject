@@ -3,6 +3,7 @@
 Source run: `/oscar/scratch/rvossker/reai/runs/scalar/skeleton5_20261203-151138`  
 Git commit(s): 3de33f8, 1d8d196  
 Slurm jobs: api:10021752, eval:10022472  
+Rulebook: `rulebooks/crafter_paper.md` (SHA-256 `566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413`), copied to `rulebook/crafter_paper.md`  
 Archived: 2026-12-03T16:42:56
 
 M3: Claude Sonnet 5.5, Crafter rulebook, goal wood_pickaxe. First full run with the real LLM.
