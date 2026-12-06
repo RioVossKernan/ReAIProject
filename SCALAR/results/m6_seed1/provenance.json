@@ -1,0 +1,34 @@
+{
+  "name": "m6_seed1",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_s1_20261205-190114_VZYt",
+  "git_commits": [
+    "0b7daf7"
+  ],
+  "slurm_jobs": [
+    "api:10145697",
+    "eval:10147851"
+  ],
+  "archived_at": "2026-12-06T13:24:52",
+  "archived_from_commit": "0b7daf7",
+  "note": "M6 control run, seed 1 (Sonnet 5.5, fresh LLM cache)",
+  "files": [
+    "config.json",
+    "overrides.txt",
+    "config_file.txt",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "eval_seed123.json",
+    "slurm/slurm-api-10145697.out",
+    "slurm/slurm-eval-10147851.out",
+    "rulebook/crafter_paper.md"
+  ],
+  "rulebook": {
+    "path": "rulebooks/crafter_paper.md",
+    "sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+    "file": "rulebook/crafter_paper.md",
+    "status": "copied"
+  },
+  "rulebook_added_at": "2026-12-06T13:37:03"
+}

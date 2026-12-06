@@ -27,14 +27,14 @@ No official SCALAR code is released, so everything below is reconstructed from t
 - [x] `configs/default.yaml` + `scalar/config.py` (YAML with `key=value` overrides)
 - [x] Stand-in rulebook `rulebooks/crafter_paper.md` (no recipe quantities)
 - [~] OSCAR scripts in `slurm/`: setup (venv + vLLM container + weights), `submit.sh` with modes `run`/`rl`/`llm`/`bench`/`llmbench`/`eval`, walltime checkpoint + self-resubmission, staged chaining. Syntax-checked and dry-run locally only.
-- [ ] First OSCAR run: `setup_oscar.sh`, GPU check
+- [x] First OSCAR run: `setup_oscar.sh` (venv, vLLM image, Qwen3-14B-AWQ weights) and GPU check (`bench`) succeeded on 2026-12-01
 
 **Phase 1: Environment, abstract state, throughput**
 - [x] `AbstractState` from Craftax `EnvState` (`scalar/env/abstract_state.py`), tested against raw state and brute force
 - [x] `interface_spec.md` given to the LLM (a test keeps it in sync with the code)
 - [x] Frontier save/restore primitive (bit-exact test)
 - [x] Throughput benchmark tool (`scalar/tools/benchmark_throughput.py`; CPU: ~1.1k fps with 9 active heads)
-- [ ] Run it on A5000 / Quadro RTX (`submit.sh bench`) and update the budget numbers in §3
+- [x] Measured on OSCAR (2026-12-01, RTX A5500, 9 active heads): 512 envs 22.8k fps (8.2e7 frames/h), **1024 envs 38.8k fps (1.4e8/h)**, 2048 envs 62.9k fps (2.3e8/h). At 1024 envs the paper's 1e8 frames/skill is ~43 min/skill, so full diamond runs can use the paper's budget.
 
 **Phase 2: LLM stages and skill library**
 - [x] Skill schema, safe `lambda n:` evaluation, versioned library with stable ids
@@ -43,7 +43,8 @@ No official SCALAR code is released, so everything below is reconstructed from t
 - [x] Prompts and stages: extract, prereqs, reward design+code, analyze success/failure, propose skill. Tested with scripted LLMs, including a full rulebook → library → plan run that reproduces the oracle plan.
 - [x] Model-selection benchmark (`scalar/tools/llm_benchmark.py`): codegen pass rates, agreement with the oracle, plan success
 - [x] Model chosen: **`Qwen/Qwen3-14B-AWQ`** (official 4-bit, ~10 GB, fits one 24 GB GPU). Reasons, alternatives and settings are in [docs/llm_selection.md](docs/llm_selection.md). The client passes the card's sampling settings with a fixed seed, caps `max_tokens` to the 32k context, strips (even unclosed) `<think>` blocks, and tells the model when an answer was truncated.
-- [ ] Run `submit.sh llmbench` with it on OSCAR and record the results in `docs/llm_selection.md`. Optionally compare `Qwen3.8-27B-FP8` on a 48 GB card.
+- [x] **Switched to the Claude API (2026-12-03):** `claude-sonnet-5-5` via `configs/anthropic.yaml` and `submit.sh api` (1 GPU, no vLLM). Why: OSCAR run 3, where Qwen3-14B could not fix its reward code from validator feedback; see [docs/llm_selection.md](docs/llm_selection.md).
+- [ ] (Optional, vLLM path only) Run `submit.sh llmbench` with it on OSCAR and record the results in `docs/llm_selection.md`. Optionally compare `Qwen3.8-27B-FP8` on a 48 GB card.
 
 **Phase 3: Planner and oracle library**
 - [x] Oracle library with the true Craftax recipes (tests and baselines only)
@@ -69,12 +70,12 @@ No official SCALAR code is released, so everything below is reconstructed from t
 **Milestones (§8)**
 - [x] **M1:** oracle `collect_wood` learned on CPU (91% success in about 86k frames)
 - [x] **M2:** oracle chain to `wood_pickaxe`, all stages graduated on CPU
-- [~] **M3:** walking skeleton passes end to end **with a scripted LLM** (rulebook → train → analysis → graduated → eval, with interrupt and resume). Still to do: the real LLM on OSCAR.
+- [x] **M3:** walking skeleton passes end to end **with a scripted LLM** (rulebook → train → analysis → graduated → eval, with interrupt and resume). With the real LLM on OSCAR: runs 1–3 (Qwen3-14B) got stuck on wood_pickaxe. Run 4 (Claude Sonnet 5.5) graduated the 3 survival skills, collect_wood and place_table (trajectory analysis corrected the table to 2 wood), then stalled: collect_wood's code required a newly unlocked achievement, so its second use in the plan never finished. Fixed (prompt, a repeat-execution validation check, stall detection that revalidates earlier skills). **Run 5 (Claude Sonnet 5.5) reached wood_pickaxe**: every stage graduated in 4.2M frames and 17 min; eval 84.8% goal success (95% CI 79.9–88.7%), all failures deaths. Trajectory analysis made three corrections: sleep needs no stone, the table costs 2 wood, the pickaxe costs 1 wood. Bug found: the repeat check rejected correct code for place_table/furnace/stone/plant, because 'placed' gains were never put into the synthetic test states. place_table came back through a gap proposal; the others were dropped. Fixed (the synthetic states now include placed blocks and used-up materials).
 - [x] **M4:** fault injection (5 wood instead of 1) corrected by trajectory analysis. This also showed the policy compensating for a missing table by placing one inside the skill; the success prompt now attributes consumption only to the step that produced the gain.
-- [ ] **M5:** oracle diamond on OSCAR (`submit.sh rl -- run.library=oracle`)
-- [ ] **M6:** full diamond run from the rulebook
+- [x] **M5:** oracle diamond on OSCAR (`submit.sh rl -- run.library=oracle`): eval over 256 episodes (seed 123, sampled actions) gives 70.3% diamond success, 30.5% deaths, 0 timeouts, mean episode length 204, Crafter score 21.4; archived in `results/m5_oracle_diamond/`. Every failed episode was a death; the biggest drops are at make_iron_pickaxe (89% → 79%) and collect_diamond (→ 70%).
+- [ ] **M6:** full diamond run from the rulebook — run 1 (m6_diamond, Claude Sonnet 5.5): every skill through make_iron_pickaxe graduated in 85M frames. Failure analysis of make_iron_pickaxe found the missing stone and the 1-each amounts. collect_diamond reached only 3.6% after 330M frames (oracle: 90% in 131M), with only 0.4% of frames spent on the diamond step (oracle: 42%). The run then got stuck: the failure analysis had 0 trajectories, because collection started in fresh worlds and none finished the 13-step prefix within 2000 steps. Fixed: training's frontier states are saved and collection starts from them. Eval of run 1 (with new death-cause reporting): 0% goal, 100% deaths. Steps 0–4 completed in 100% of episodes, place_furnace in 30%. 70% of deaths happened at place_furnace, 59% were starvation, and 92% came during a survival interrupt. The oracle: 81% zombie, late in the chain. Cause: Claude's shaping paid for states (near the table, near/facing water, facing iron, a visible diamond, holding stone), so staying put was worth about as much as finishing. Fixed: the prompts require shaping to be a prev/curr difference, and validation rejects reward code that pays on a step where nothing changed (awake states only: a sleeping agent can't act). Run 2 (8.2 h, 1.40B frames): every skill graduated, and **collect_diamond reached 75% training success** after its first 330M frames. The loop then sent it to failure analysis anyway: `failure_success_threshold` (paper E.5: analyze only below 2%) was in the config but never read. Claude's three revisions added food/drink/energy/health requirements, which the planner ignores, plus stone and an iron sword. Each revision also reset the trained head: 75% → 17% → 0% → 1%, then stuck. Fixed: at the end of a budget, a skill at or above 2% graduates (`graduated_below_threshold` event) and only skills below 2% go to failure analysis. Revisions that change only requirements keep the policy head. Changes to intrinsic requirements are ignored (`revision_ignored` event). Run 3 (1 h 37 min, 369M frames): every skill graduated and collect_diamond ended its budget at 65.8% (`graduated_below_threshold`), but the **eval reached 0% (100% deaths)**. Every eval episode placed a furnace (achievement 100%), yet only 35% completed the place_furnace step: Claude's task_is_done required stone to have dropped since `start`, so an agent that mined one more stone before placing the furnace never finished the step and stayed there until hunger, thirst or zombies killed it (89% of deaths during survival interrupts, 65% at place_furnace). Training hid it: the success rate is dominated by frontier restores, and only ~0.1% of fresh-world episodes reached the diamond step (oracle: 5–9%). Survival skills trained about as well as the oracle's (31–46% vs 39–40%). Fixed: validation requires a material-consuming skill to be done also when the agent collected more of the material first (detour check); the reward-code prompt says so; train_end reports `fresh_reach` and a `fresh_chain_weak` event warns below 1%; the eval reports `stalled_with_achievement`. Next: M6 run 4.
 
-**Next up (all on OSCAR):** `setup_oscar.sh` → `bench` → `llmbench` for 2–3 models → M5 oracle diamond → M3 with the real LLM → M6 → experiment matrix and ablations.
+**Next up (all on OSCAR):** M6 (goal diamond with Claude) → experiment matrix and ablations.
 
 ---
 
@@ -144,10 +145,10 @@ The true recipes from the Craftax source are **never put in a prompt**. They are
 - **Co-located (default):** one Slurm job with 2–3 GPUs. vLLM runs on GPU 0 (or 0–1) and JAX training on the last GPU. Simple, but the LLM GPU sits idle most of the time.
 - **Staged:** the loop runs as a state machine. LLM stages run in a short vLLM job and RL stages in a longer JAX job, handing off through the run directory. This uses fewer GPU-hours and fits walltime limits better. Implement it once co-located mode works.
 
-**Budget estimate (measure in Phase 1).** The paper reports about 1e9 frames per hour on an H100 with 1024 envs. We assume about 3–5× slower on an A5000 or 3090, so roughly 2–5e8 frames per hour. Starting budgets:
-- 3e7 frames per skill (paper: 1e8), with early stop at graduation;
-- expect about 12–18 skills on the path to diamond, plus retrains after spec corrections;
-- **a full diamond run takes about 1–3 GPU-days**, and we need several seeds plus ablations. Phase 1's throughput benchmark replaces these guesses.
+**Budget (measured 2026-12-01 on an RTX A5500).** With 9 active skill heads: 1024 envs (the paper's setting) run at 38.8k frames/s = 1.4e8 frames/hour; 2048 envs reach 2.3e8/hour. (The paper reports about 1e9/hour on an H100.)
+- skeleton / first runs: the default 3e7 frames per skill (~13 min at 1024 envs) with early stop at graduation;
+- full diamond runs: the paper's 1e8 frames per skill (~43 min each), set with `training.frames_per_skill=1e8` once the skeleton run has shown the loop works;
+- expect about 12–18 skills on the diamond path including survival skills and retrains, so **roughly 8–12 GPU-hours per full run** in the worst case (every skill using its whole budget), plus the LLM GPU in co-located mode.
 
 ---
 

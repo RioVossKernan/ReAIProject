@@ -191,3 +191,45 @@ def test_validation_rejects_semantic_errors(name):
     fns, errs = validate_skill(s)
     assert fns is None
     assert any(msg in e for e in errs), errs
+
+
+# ---------------------------------------------------------------- key normalization (OSCAR run 1)
+@pytest.mark.parametrize("raw,req,expected", [
+    ("A.PLACE_TABLE", True, "crafting_table"),      # the key that broke the first OSCAR run
+    ("A.PLACE_TABLE", False, "place_table"),
+    ("z.achievements[A.COLLECT_WOOD]", False, "collect_wood"),
+    ("z.inventory.wood", False, "wood"),
+    ("inventory:stone", False, "stone"),
+    ("B.CRAFTING_TABLE", True, "crafting_table"),
+    ("B.FURNACE", True, "furnace"),
+    ("Table", True, "crafting_table"),
+    ("near table", True, "crafting_table"),
+    ("Wood_Pickaxe", False, "wood_pickaxe"),
+    ("place_furnace", True, "furnace"),
+    ("wood", True, "wood"),
+])
+def test_normalize_key(raw, req, expected):
+    from scalar.skills.spec import normalize_key
+    assert normalize_key(raw, requirement=req) == expected
+
+
+def test_llm_style_spec_is_normalized_and_valid():
+    s = Skill.from_dict({"skill_name": "make_wood_pickaxe", "description": "",
+                         "gain": {"z.inventory.wood_pickaxe": {"type": "inventory", "expression": "lambda n: 1"}},
+                         "requirements": {"A.PLACE_TABLE": "lambda n: 1", "inventory.wood": "lambda n: 1"},
+                         "consumption": {"wood": "lambda n: 1"}})
+    assert s.requirements == {"crafting_table": "lambda n: 1", "wood": "lambda n: 1"}
+    assert list(s.gain) == ["wood_pickaxe"]
+    assert check_skill(s) == []
+
+
+def test_invalid_key_error_lists_valid_names():
+    s = Skill("x", "", gain={"wood": Gain("inventory")}, requirements={"M.ZOMBIE": "lambda n: 1"})
+    err = " ".join(check_skill(s))
+    assert "plain lowercase names" in err and "crafting_table" in err
+
+
+def test_achievement_requirement_rejected():
+    """SCALAR E.5 / OSCAR run 4 (eat_plant required the place_plant achievement)."""
+    s = Skill("eat_plant", "", gain={"food": Gain("intrinsic")}, requirements={"collect_sapling": "lambda n: 1"})
+    assert any("achievements unlock only once" in e for e in check_skill(s))

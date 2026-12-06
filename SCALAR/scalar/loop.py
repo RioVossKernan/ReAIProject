@@ -31,6 +31,8 @@ import sys
 import time
 
 import jax
+import jax.numpy as jnp
+import numpy as np
 from flax import serialization
 
 from scalar.analysis.revise import apply_revision
@@ -45,6 +47,7 @@ from scalar.rl.ppo import make_optimizer, reset_head_opt_state
 from scalar.rl.trainer import build_stage, train_stage
 from scalar.skills.library import SkillLibrary
 from scalar.skills.oracle import oracle_library
+from scalar.skills.validate import validate_skill
 
 EXIT_DONE, EXIT_STUCK, EXIT_CACHE_MISS, EXIT_STOPPED, EXIT_STAGE_REACHED = 0, 2, 3, 4, 5
 MAX_PROPOSALS_PER_KEY = 3
@@ -100,8 +103,24 @@ class Run:
     def metric(self, rec: dict):
         with open(self.dir / "logs" / "metrics.jsonl", "a") as f:
             f.write(json.dumps(rec) + "\n")
-        keys = ("frames", "success_rate", "window_attempts", "deaths", "target_frame_frac", "fps")
+        keys = ("frames", "success_rate", "window_attempts", "fresh_reach", "deaths", "target_frame_frac", "fps")
         print("   ", self.state.get("current"), {k: round(rec[k], 3) for k in keys if k in rec}, flush=True)
+
+    def _warn_fresh_chain(self, name: str, prefix, res) -> None:
+        """Warn when episodes starting in a fresh world almost never get through the prefix to
+        the target skill. The success rate can't show this: it is dominated by attempts restored
+        from frontier checkpoints (OSCAR M6 run 3: collect_diamond at 66% while ~0.1% of fresh
+        episodes reached it, because place_furnace never registered as done; eval 0%)."""
+        tc = self.cfg.training
+        warn_below = float(tc.get("fresh_reach_warn", 0.0) or 0.0)
+        if len(prefix.steps) < 2 or res.fresh_episodes < int(tc.get("fresh_warn_min_episodes", 200)):
+            return
+        if res.fresh_reach >= warn_below:
+            return
+        self.event({"event": "fresh_chain_weak", "skill": name, "fresh_reach": round(res.fresh_reach, 4),
+                    "fresh_episodes": res.fresh_episodes, "warn_below": warn_below,
+                    "note": "fresh-world episodes rarely reach this skill; the plan may break at an earlier step "
+                            "(check the eval's `completed` and `stalled_with_achievement`)"})
 
     def skill_state(self, name: str) -> dict:
         return self.state["skills"].setdefault(name, {"status": "untrained", "frames": 0, "revisions": 0,
@@ -191,6 +210,12 @@ class Run:
                                                  validate_n=tuple(self.cfg.skills.validate_n))
                 if errs:
                     self.event({"event": "reward_codegen_failed_dropping_skill", "skill": name, "errors": errs})
+                    # A later proposal for these keys must not be the same (cached) request:
+                    # tell it why this skill was dropped (OSCAR run 3 looped on a cached proposal).
+                    pe = self.state.setdefault("proposal_errors", {})
+                    for k in self.lib[name].gain:
+                        pe[k] = [f"skill {name!r} was dropped: no valid reward code could be written for it: " + e
+                                 for e in errs[:3]]
                     self.lib.remove(name)
                 else:
                     self.lib.replace(s)
@@ -296,9 +321,15 @@ class Run:
                 raise Stuck(f"could not obtain a skill providing {e.missing_key!r}")
             self.state["proposals"][e.missing_key] = n + 1
             self.save_state()
-            s, errs = stages.propose_skill(self.llm, self.rulebook, self.lib, e.missing_key, str(e),
+            problem = str(e)
+            prev = self.state.setdefault("proposal_errors", {}).get(e.missing_key)
+            if prev:  # a retry must differ from the last (cached) attempt, and say what went wrong
+                problem += ("\nAn earlier attempt to get a skill for this key failed because:\n- " + "\n- ".join(prev[:5])
+                            + f"\n(attempt {n + 1} of {MAX_PROPOSALS_PER_KEY})")
+            s, errs = stages.propose_skill(self.llm, self.rulebook, self.lib, e.missing_key, problem,
                                            max_retries=int(self.cfg.llm.max_retries))
             if s is None:
+                self.state["proposal_errors"][e.missing_key] = errs
                 self.event({"event": "proposal_failed", "key": e.missing_key, "errors": errs})
                 return self.go("plan")
             self.lib.add(s)
@@ -359,13 +390,19 @@ class Run:
             ckpt_every=int(self.cfg.training.ckpt_every_updates), should_stop=lambda: self.stop_requested)
         self.params, self.opt_state = rs.params, rs.opt_state
         self.save_params()
+        self._save_frontier(name, prefix, rs.carry)
         used = res.frames - start_frames
         st["frames"] += used
         st["success_rate"] = res.success_rate
         self.state["total_frames"] += used
         self.state["stage_frames"] = res.frames
-        self.event({"event": "train_end", "skill": name, "status": res.status, "success_rate": round(res.success_rate, 4),
-                    "frames": res.frames})
+        ev = {"event": "train_end", "skill": name, "status": res.status, "success_rate": round(res.success_rate, 4),
+              "frames": res.frames}
+        if len(prefix.steps) > 1:
+            ev.update(fresh_episodes=res.fresh_episodes, fresh_reach=round(res.fresh_reach, 4),
+                      fresh_success=round(res.fresh_successes / max(res.fresh_attempts, 1), 4))
+        self.event(ev)
+        self._warn_fresh_chain(name, prefix, res)
         if res.status == "stopped":
             self.save_state()
             raise KeyboardInterrupt
@@ -375,16 +412,86 @@ class Run:
             st["status"] = "graduated"
             return self.go("plan", stage_frames=0, train_survival_key=None)
         # budget exhausted
+        if res.total_attempts == 0 and len(prefix.steps) > 1 and not self.state.get("train_survival_key"):
+            return self._handle_stall(name, prefix, res)
+        # Learned, but not to the threshold within the budget. Failure analysis is for skills that
+        # (almost) never succeed (paper E.5: below 2%); above that, the spec works and revising it
+        # only restarts training (OSCAR M6 run 2: collect_diamond at 75% was revised down to 1%).
+        floor = float(self.cfg.analysis.failure_success_threshold)
+        if res.success_rate >= floor:
+            st["status"] = "graduated"
+            st["below_threshold"] = True
+            self.event({"event": "graduated_below_threshold", "skill": name, "success_rate": round(res.success_rate, 4),
+                        "threshold": threshold, "failure_analysis_below": floor})
+            return self.go("plan", stage_frames=0, train_survival_key=None)
         if self.cfg.analysis.enabled and st["revisions"] < int(self.cfg.analysis.max_revisions_per_skill):
             return self.go("analyze_failure")
         return self._give_up(name, f"skill {name} did not reach {threshold:.0%} (got {res.success_rate:.1%}) and has no revisions left")
 
+    def _handle_stall(self, name, prefix, res):
+        """The target was never attempted: every env stalled at an earlier plan step, so
+        analysing the target's (non-existent) trajectories can't help (OSCAR run 4).
+        Re-check the earlier skills' code with the current validator and regenerate
+        any that fail; otherwise stop with a reason that names the stalled step."""
+        stall = prefix.steps[min(res.max_pos, len(prefix.steps) - 1)].skill
+        self.event({"event": "target_never_reached", "skill": name, "stalled_at_step": res.max_pos,
+                    "stalled_skill": stall, "frames": res.frames})
+        bad = {}
+        for s in dict.fromkeys(st.skill for st in prefix.steps[:-1]):
+            _, errs = validate_skill(self.lib[s], n_values=tuple(self.cfg.skills.validate_n))
+            if errs:
+                bad[s] = errs
+        if not bad:
+            st = self.skill_state(stall)
+            st["status"] = "stuck"
+            raise Stuck(f"plan step {res.max_pos} ({stall}) never completed while training {name}; "
+                        "its code passes validation, so this needs a closer look")
+        for s, errs in bad.items():
+            self.event({"event": "revalidation_failed", "skill": s, "errors": errs[:3]})
+            self.lib[s].reward_code = None
+            self.skill_state(s)["status"] = "untrained"
+            self.reset_skill_head(s)
+        self.save_library("revalidation: " + ", ".join(bad))
+        return self.go("rewards", pending=list(bad), stage_frames=0)
+
+    def _frontier_path(self):
+        return self.dir / "ckpt" / "frontier.npz"
+
+    def _save_frontier(self, name: str, prefix, carry):
+        """Keep some of training's frontier states (envs that got through the whole prefix) so
+        trajectory analysis can start there. Without them, a long prefix that fresh worlds
+        rarely finish gives no target attempts to analyze (OSCAR run 6, collect_diamond)."""
+        path = self._frontier_path()
+        valid = np.flatnonzero(np.asarray(jax.device_get(carry.fr_valid)))
+        if len(prefix.steps) < 2 or len(valid) == 0:
+            path.unlink(missing_ok=True)
+            return
+        idx = valid[: int(self.cfg.analysis.collect_envs)]
+        leaves = [np.asarray(jax.device_get(x))[idx] for x in jax.tree_util.tree_leaves((carry.fr_state, carry.fr_z))]
+        tmp = path.with_suffix(".tmp.npz")
+        np.savez(tmp, *leaves, skill=np.array(name), prefix=np.array(str(prefix)))
+        tmp.replace(path)
+
+    def _load_frontier(self, name: str, prefix, executor):
+        path = self._frontier_path()
+        if not path.exists():
+            return None
+        with np.load(path) as f:
+            if str(f["skill"]) != name or str(f["prefix"]) != str(prefix):
+                return None
+            carry, _ = executor.init(jax.random.PRNGKey(0), 1)
+            treedef = jax.tree_util.tree_structure((carry.fr_state, carry.fr_z))
+            leaves = [jnp.asarray(f[f"arr_{i}"]) for i in range(treedef.num_leaves)]
+        return jax.tree_util.tree_unflatten(treedef, leaves)
+
     def _collect(self, name: str):
         budget, _ = self._budget(name)
-        stage, _ = self._stage_for(name, budget)
+        stage, p = self._stage_for(name, budget)
         a = self.cfg.analysis
         key = jax.random.PRNGKey(int(self.cfg.run.seed) * 31 + self.state["iterations"])
-        return collect_segments(stage, self.params, key, int(a.collect_envs), int(a.collect_steps))
+        frontier = self._load_frontier(name, p, stage.executor)
+        self._collected_from_frontier = frontier is not None
+        return collect_segments(stage, self.params, key, int(a.collect_envs), int(a.collect_steps), frontier=frontier)
 
     def _analysis_text(self, kind: str, name: str) -> str:
         """Trajectory summaries for the LLM, cached on disk so that in staged mode
@@ -396,7 +503,8 @@ class Run:
         segs = self._collect(name)
         wins = [s for s in segs if s.outcome == "success"]
         fails = [s for s in segs if s.outcome != "success"]
-        self.event({"event": "trajectories", "skill": name, "kind": kind, "segments": len(segs), "successes": len(wins)})
+        self.event({"event": "trajectories", "skill": name, "kind": kind, "segments": len(segs), "successes": len(wins),
+                    "from_frontier": getattr(self, "_collected_from_frontier", False)})
         if kind == "success":
             text = summarize_many(wins, int(self.cfg.analysis.num_trajectories))
         else:
@@ -444,6 +552,9 @@ class Run:
         old = self.lib[name]
         r = apply_revision(self.lib, old, new)
         st = self.skill_state(name)
+        if r.ignored:
+            self.event({"event": "revision_ignored", "skill": name, "why": why, "diff": r.ignored,
+                        "reason": "intrinsic requirements are not planned for (survival interrupts handle them)"})
         if not r.changed:
             self.event({"event": "spec_confirmed", "skill": name, "why": why})
             self.save_library(f"verify {name}")
@@ -453,7 +564,8 @@ class Run:
         st["status"] = "untrained"
         self.event({"event": "spec_revised", "skill": name, "why": why, "diff": r.diff, "gain_changed": r.gain_changed})
         self.save_library(f"revise {name}")
-        self.reset_skill_head(name)
+        if r.gain_changed:  # new reward code; otherwise the learned policy still fits the skill
+            self.reset_skill_head(name)
         if r.gain_changed:
             self.go("rewards", pending=[name], stage_frames=0)
         else:

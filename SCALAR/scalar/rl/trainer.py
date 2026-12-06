@@ -96,6 +96,20 @@ class StageResult:
     frames: int
     total_successes: int
     history: list = field(default_factory=list)
+    total_attempts: int = 0  # attempts at the target skill over this call
+    max_pos: int = 0         # furthest plan step any env reached (target = last step)
+    # episodes that started in a fresh world (not restored from a frontier checkpoint) over this
+    # call, how many of them reached the target skill, and how many finished it
+    fresh_episodes: int = 0
+    fresh_attempts: int = 0
+    fresh_successes: int = 0
+
+    @property
+    def fresh_reach(self) -> float:
+        """Share of fresh-world episodes that got through the whole prefix to the target skill.
+        The success rate is dominated by frontier restores, so this is what shows whether the
+        chain still works from scratch (OSCAR M6 run 3: 66% success rate, fresh reach ~0.1%)."""
+        return self.fresh_attempts / self.fresh_episodes if self.fresh_episodes else 0.0
 
 
 def train_stage(
@@ -120,14 +134,24 @@ def train_stage(
     t0 = time.time()
     hist = []
     status = "budget"
+    total_att, max_pos = 0, 0
+    fresh = [0, 0, 0]  # episodes, attempts, successes from fresh worlds
+    recent = collections.deque(maxlen=50)  # (fresh episodes, fresh attempts) per update
     while frames < budget_frames:
         rs, m = stage.update(rs)
         m = jax.device_get(m)
         it += 1
         frames += stage.frames_per_update
         win.add(int(m["successes"]), int(m["attempts"]))
+        total_att += int(m["attempts"])
+        max_pos = max(max_pos, int(m.get("max_pos", 0)))
+        fe, fa = int(m.get("episodes_fresh", 0)), int(m.get("attempts_fresh", 0))
+        fresh[0] += fe; fresh[1] += fa; fresh[2] += int(m.get("successes_fresh", 0))
+        recent.append((fe, fa))
+        re_, ra = sum(e for e, _ in recent), sum(a for _, a in recent)
         rec = {k: float(v) for k, v in m.items()}
         rec.update(frames=frames, success_rate=win.rate, window_attempts=win.att,
+                   fresh_reach=ra / re_ if re_ else 0.0,
                    fps=(frames - frames_done) / max(time.time() - t0, 1e-6))
         hist.append(rec)
         if logger and (it % log_every == 0):
@@ -146,4 +170,5 @@ def train_stage(
     if logger and hist:
         logger(hist[-1])
     return rs, StageResult(status=status, success_rate=win.rate, frames=frames,
-                           total_successes=win.total_succ, history=hist)
+                           total_successes=win.total_succ, history=hist, total_attempts=total_att, max_pos=max_pos,
+                           fresh_episodes=fresh[0], fresh_attempts=fresh[1], fresh_successes=fresh[2])

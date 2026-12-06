@@ -191,6 +191,21 @@ class Executor:
         )
         return carry, jax.vmap(self._obs)(states, zs)
 
+    def init_from_frontier(self, key, num_envs: int, fr_state, fr_z):
+        """Like init, but every env starts at the target skill from one of the given frontier
+        states (cycled), and keeps them for later restores. Used by trajectory collection so it
+        sees the target skill even when fresh worlds rarely get through the whole prefix."""
+        carry, _ = self.init(key, num_envs)
+        k = jax.tree_util.tree_leaves(fr_z)[0].shape[0]
+        idx = jnp.arange(num_envs) % k
+        st = jax.tree_util.tree_map(lambda x: x[idx], fr_state)
+        zs = jax.tree_util.tree_map(lambda x: x[idx], fr_z)
+        pos = jnp.full((num_envs,), self.target_pos, jnp.int32)
+        on = jnp.ones((num_envs,), bool)
+        carry = carry.replace(state=st, z=zs, z_start=zs, pos=pos, cur_n=jax.vmap(self._n_for)(pos, zs),
+                              from_frontier=on, fr_state=st, fr_z=zs, fr_valid=on)
+        return carry, jax.vmap(self._obs)(st, zs)
+
     # ----------------------------------------------------------------- step
     def _transition(self, carry: EnvCarry, action, key):
         """Per-env transition without reset. Returns (continuing carry, info)."""

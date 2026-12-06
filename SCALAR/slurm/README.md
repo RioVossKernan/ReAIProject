@@ -6,6 +6,16 @@ SCALAR's jobs use the team's OSCAR setup ([`oscar/README.md`](../../oscar/README
 
 > These scripts have been syntax-checked and dry-run locally but **not yet run on OSCAR**. Expect small fixes on first use.
 
+## Using the Claude API (default since 2026-12-03)
+SCALAR's LLM calls go to the Claude API (`configs/anthropic.yaml`, model `claude-sonnet-5-5`); no vLLM
+server or model weights are needed. One-time, on a login node:
+```bash
+echo 'export ANTHROPIC_API_KEY=<your key>' >> ~/.reai_oscar.env && chmod 600 ~/.reai_oscar.env
+SCALAR/slurm/setup_oscar.sh --no-model     # or just: ~/.local/bin/uv pip install --python ~/reai/scalar-venv/bin/python anthropic==2.16.0
+```
+Then use mode `api` (1 GPU) wherever the steps below say `run`:  `SCALAR/slurm/submit.sh api -n skeleton -- run.goal_key=wood_pickaxe`.
+The sections below describe the self-hosted vLLM path.
+
 ## One-time setup
 1. Complete the team setup in `oscar/README.md` (SSH alias, repo checkout, `oscar/setup_user.sh`).
 2. On a login node, from the repo checkout:
@@ -43,6 +53,7 @@ Options: `-c <config>`, `-t`, `--gpu-type`, `-A`, `-p`, `--cpus`, `--mem`, `--dr
 **Modes:**
 | Mode | GPUs | What it does | Follow-up it submits |
 |---|---|---|---|
+| `api` | 1 | loop with the Claude API (`configs/anthropic.yaml`) | `api` again on walltime; `eval` when done |
 | `run` | 2 | vLLM on GPU 0, loop on GPU 1 (co-located) | `run` again on walltime; `eval` when done |
 | `rl` | 1 | loop without an LLM | `llm` on an LLM cache miss (staged mode); `rl` on walltime; `eval` when done |
 | `llm` | 1 | vLLM + loop (JAX on CPU) until the next training stage | `rl` |
@@ -55,6 +66,7 @@ Every run lives in `$SCALAR_RUNS_ROOT/<name>_<time>_<rand>/` (default `/oscar/sc
 - `<run>/logs/events.jsonl`: every decision (plans, revisions with diffs, proposals, stuck reasons)
 - `<run>/logs/metrics.jsonl`: training metrics; `<run>/library/v*.json`: every skill-library version
 - `<run>/vllm-<job>.log`: the LLM server log
+- When a run is worth citing: `~/reai/scalar-venv/bin/python -m scalar.tools.archive_run <run> <name>` copies its small files into `SCALAR/results/<name>/` (see `results/README.md`)
 - Loop exit codes: `0` done · `2` stuck (read `state.json` → `stuck_reason`) · `3` LLM needed (staged) · `4` stopped for walltime · `5` reached the stop stage (staged)
 
 Walltime: jobs request `--signal=B:USR1@600`, so 10 minutes before the limit SCALAR checkpoints and the job resubmits itself (capped by `SCALAR_MAX_RESUBMITS`, default 30). With a free account's `gpu` limits (2 GPUs, 5760 GPU-min of running jobs), run one `run` job at a time, or `rl` jobs in parallel.

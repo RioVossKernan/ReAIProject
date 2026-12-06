@@ -6,7 +6,11 @@ source "$SCALAR_DIR/../oscar/env.sh"
 
 SCALAR_VENV=${SCALAR_VENV:-$HOME/reai/scalar-venv}                 # SCALAR's Python env (JAX + CUDA)
 SCALAR_RUNS_ROOT=${SCALAR_RUNS_ROOT:-$REAI_RUNS_ROOT/scalar}        # one dir per SCALAR run
-SCALAR_VLLM_SIF=${SCALAR_VLLM_SIF:-$REAI_IMAGE_DIR/vllm-openai.sif} # vLLM server container
+# vLLM 0.32.0 is the last release built for CUDA 12.9. Newer images (CUDA 13) fail on OSCAR
+# GPU nodes whose driver only supports CUDA 12.9 ("NVIDIA driver ... too old"); drivers vary by node.
+SCALAR_VLLM_TAG=${SCALAR_VLLM_TAG:-v0.32.0-cu129}
+SCALAR_VLLM_SIF=${SCALAR_VLLM_SIF:-$REAI_IMAGE_DIR/vllm-openai-$SCALAR_VLLM_TAG.sif} # vLLM server container
+SCALAR_VLLM_SHIM=${SCALAR_VLLM_SHIM:-$HOME/reai/vllm-shim}          # Python path overrides for the server (see setup_oscar.sh)
 SCALAR_HF_HOME=${SCALAR_HF_HOME:-$REAI_SCRATCH/hf}                  # model weights (put on project storage to avoid scratch purge)
 SCALAR_LLM_MODEL=${SCALAR_LLM_MODEL:-Qwen/Qwen3-14B-AWQ}            # HF id or local path (docs/llm_selection.md)
 SCALAR_LLM_PORT=${SCALAR_LLM_PORT:-8000}

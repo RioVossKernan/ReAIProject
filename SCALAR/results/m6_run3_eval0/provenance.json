@@ -1,0 +1,34 @@
+{
+  "name": "m6_run3_eval0",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261204-214702",
+  "git_commits": [
+    "acead32"
+  ],
+  "slurm_jobs": [
+    "api:10114032",
+    "eval:10117111"
+  ],
+  "archived_at": "2026-12-05T15:37:33",
+  "archived_from_commit": "acead32",
+  "note": "M6 run 3 (commit fb805f1): all skills graduated; collect_diamond 65.8% training success from saved states; eval 0/256 diamonds, every episode died (62% zombie, 31% starvation, 89% during survival interrupts, 65% while place_furnace was the current step).",
+  "files": [
+    "config.json",
+    "overrides.txt",
+    "config_file.txt",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "eval_seed123.json",
+    "slurm/slurm-api-10114032.out",
+    "slurm/slurm-eval-10117111.out",
+    "rulebook/crafter_paper.md"
+  ],
+  "rulebook": {
+    "path": "rulebooks/crafter_paper.md",
+    "sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+    "file": "rulebook/crafter_paper.md",
+    "status": "copied"
+  },
+  "rulebook_added_at": "2026-12-06T13:37:03"
+}

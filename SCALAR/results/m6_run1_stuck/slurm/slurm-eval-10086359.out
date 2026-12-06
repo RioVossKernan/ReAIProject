@@ -1,0 +1,68 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 10086359
+##  Job Name : scalar-eval-m6eval
+##  Nodelist : gpu2506
+##      CPUs : 1
+##  Mem/Node : 65536 MB
+## Directory : /oscar/home/rvossker/ReAIProject
+##   Job Started : Fri Dec  4 11:40:02 AM EST 2026
+###############################################################################
+== SCALAR eval | job 10086359 on gpu2506.oscar.ccv.brown.edu | gpus 0 | 2026-12-04T11:40:02-05:00
+== repo 0df0d78 | run dir /oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261203-164341 | overrides: run.goal_key=diamond training.goal_extra_frames=3e8
+0, NVIDIA RTX A5500, 23028 MiB
+{
+  "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)",
+  "episodes": 256,
+  "greedy": false,
+  "goal_success": 0.0,
+  "deaths": 1.0,
+  "timeouts": 0.0,
+  "unfinished": 0.0,
+  "mean_length": 373.265625,
+  "survival_skills": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_until_wake_up"
+  },
+  "mean_interrupts": 1.9375,
+  "completed": {
+    "0:collect_wood(2)": 1.0,
+    "1:place_table(1)": 1.0,
+    "2:collect_wood(1)": 1.0,
+    "3:make_wood_pickaxe(1)": 1.0,
+    "4:collect_stone(1)": 1.0,
+    "5:place_furnace(1)": 0.3046875,
+    "6:collect_wood(1)": 0.171875,
+    "7:collect_stone(1)": 0.08203125,
+    "8:make_stone_pickaxe(1)": 0.02734375,
+    "9:collect_wood(1)": 0.01171875,
+    "10:collect_stone(1)": 0.0078125,
+    "11:collect_coal(1)": 0.00390625,
+    "12:collect_iron(1)": 0.0,
+    "13:make_iron_pickaxe(1)": 0.0,
+    "14:collect_diamond(1)": 0.0
+  },
+  "death_causes": {
+    "causes": {
+      "lava": 0.0078125,
+      "zombie": 0.3046875,
+      "skeleton": 0.0859375,
+      "starvation": 0.59375,
+      "other": 0.0078125
+    },
+    "at_step": {
+      "5:place_furnace": 0.6953125,
+      "6:collect_wood": 0.1328125,
+      "7:collect_stone": 0.08984375,
+      "8:make_stone_pickaxe": 0.0546875,
+      "9:collect_wood": 0.015625,
+      "10:collect_stone": 0.00390625,
+      "11:collect_coal": 0.00390625,
+      "12:collect_iron": 0.00390625
+    },
+    "during_survival_interrupt": 0.921875
+  },
+  "crafter_score": 8.625392078948574
+}
+saved /oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261203-164341/eval_seed123.json
+== SCALAR eval finished with exit code 0 at 2026-12-04T11:41:03-05:00

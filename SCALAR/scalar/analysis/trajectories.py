@@ -51,13 +51,18 @@ class Segment:
         return len(self.steps)
 
 
-def collect_segments(stage: PPOStage, params, key, num_envs: int, num_steps: int) -> list[Segment]:
+def collect_segments(stage: PPOStage, params, key, num_envs: int, num_steps: int, frontier=None) -> list[Segment]:
+    """frontier: optional (fr_state, fr_z) batch saved by training; envs then start at the
+    target skill from those states (as most training attempts do) instead of fresh worlds."""
     ex = stage.executor
 
     @jax.jit
-    def run(params, key):
+    def run(params, key, frontier):
         k_init, k_run = jax.random.split(key)
-        carry, obs = ex.init(k_init, num_envs)
+        if frontier is None:
+            carry, obs = ex.init(k_init, num_envs)
+        else:
+            carry, obs = ex.init_from_frontier(k_init, num_envs, *frontier)
 
         def step(state, k):
             carry, obs = state
@@ -77,7 +82,7 @@ def collect_segments(stage: PPOStage, params, key, num_envs: int, num_steps: int
         _, recs = jax.lax.scan(step, (carry, obs), jax.random.split(k_run, num_steps))
         return recs
 
-    pre, post, act, on_t, succ, att_end, over, tout, ff, sv = map(np.asarray, run(params, key))
+    pre, post, act, on_t, succ, att_end, over, tout, ff, sv = map(np.asarray, run(params, key, frontier))
     segs: list[Segment] = []
     for e in range(num_envs):
         cur = None
