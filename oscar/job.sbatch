@@ -37,6 +37,13 @@ envs="REAI_RUN_DIR=$REAI_RUN_DIR,PYTHONNOUSERSITE=1,PYTHONUNBUFFERED=1"
 [[ -n ${CUDA_VISIBLE_DEVICES:-} ]] && envs="$envs,CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES"
 # Crafter world generation depends on Python's hash seed; set it for reproducible episodes.
 [[ -n ${PYTHONHASHSEED:-} ]] && envs="$envs,PYTHONHASHSEED=$PYTHONHASHSEED"
+# Model weights cache (VLM jobs): bind it and point Hugging Face and vLLM at it.
+# Only once the directory exists (oscar/vlm_download.sh creates it).
+if [[ -n ${REAI_HF_HOME:-} && -d $REAI_HF_HOME ]]; then
+  binds="$binds,$REAI_HF_HOME"
+  envs="$envs,HF_HOME=$REAI_HF_HOME,VLLM_CACHE_ROOT=$REAI_HF_HOME/vllm"
+  echo "hf cache:   $REAI_HF_HOME" | tee -a run_info.txt
+fi
 
 # Personal secrets (e.g. S3 keys) go in a private env file, never in the image.
 envfile=()

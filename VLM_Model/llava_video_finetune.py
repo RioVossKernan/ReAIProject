@@ -109,26 +109,10 @@ class SkillRewardVideoDataset(Dataset):
     def load_video_frames(self, video_path: str) -> torch.Tensor:
         """Load and preprocess video frames."""
         try:
-            import imageio
-            import numpy as np
+            from vlm_client import read_clip
 
-            reader = imageio.get_reader(video_path)
-            frames = []
-
-            for frame in reader:
-                frames.append(frame)
-                if len(frames) >= self.max_frames:
-                    break
-
-            reader.close()
-
-            # Sample frames uniformly if too many
-            if len(frames) > self.max_frames:
-                indices = np.linspace(0, len(frames) - 1, self.max_frames, dtype=int)
-                frames = [frames[i] for i in indices]
-
-            # Convert to tensor [T, H, W, C]
-            frames = np.stack(frames, axis=0)
+            # Frames spread evenly over the whole clip, [T, H, W, C] uint8
+            frames = read_clip(video_path, self.max_frames)
             frames = torch.from_numpy(frames).float() / 255.0
 
             return frames

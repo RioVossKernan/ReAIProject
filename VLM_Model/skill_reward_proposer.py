@@ -212,6 +212,22 @@ REWARD_FUNCTIONS = {
 # Skill-Reward Proposer using LLaVA
 # =============================================================================
 
+SKILL_PROMPT = """Analyze this gameplay video and identify:
+1. The skills/behaviors the agent demonstrates
+2. The subgoals for each skill
+3. Reward conditions that would train each skill
+
+Format your response as:
+SKILL: [name]
+DESCRIPTION: [what the skill does]
+SUBGOALS: [list of subgoals]
+ACTIONS: [primitive actions used]
+TERMINATION: [when the skill ends]
+REWARD_CONDITIONS: [what to reward]
+---
+"""
+
+
 class SkillRewardProposer:
     """
     Proposes skills and reward functions by analyzing gameplay videos
@@ -223,8 +239,23 @@ class SkillRewardProposer:
         model_path: Optional[str] = None,
         device: str = "auto",
         use_cache: bool = True,
+        vlm_client=None,
+        num_frames: int = 16,
+        frame_size: int = 256,
+        mock: bool = False,
     ):
+        """
+        Exactly one VLM source is used:
+        - vlm_client: a vlm_client.VLMClient talking to a vLLM server (recommended);
+        - model_path: a local transformers checkpoint loaded in-process;
+        - mock=True: random template skills, for offline tests only.
+        Without any of them, analyze_video raises instead of inventing skills.
+        """
         self.model_path = model_path
+        self.vlm_client = vlm_client
+        self.num_frames = num_frames
+        self.frame_size = frame_size
+        self.mock = mock
         self.device = self._get_device(device)
         self.use_cache = use_cache
         self.cache = {}
@@ -294,8 +325,13 @@ class SkillRewardProposer:
         }
 
     def load_model(self):
-        """Load the finetuned LLaVA-Video model."""
-        if self.model_path and os.path.exists(self.model_path):
+        """Connect to the VLM server, or load a local checkpoint. Raises on failure."""
+        if self.vlm_client is not None:
+            self.vlm_client.check_server()
+            return True
+        if self.model_path:
+            if not os.path.exists(self.model_path):
+                raise FileNotFoundError(f"VLM checkpoint not found: {self.model_path}")
             try:
                 from transformers import AutoModelForVision2Seq, AutoProcessor
 
@@ -314,67 +350,47 @@ class SkillRewardProposer:
                 return True
 
             except Exception as e:
-                print(f"Error loading model: {e}")
-                return False
-        return False
+                raise RuntimeError(f"could not load VLM from {self.model_path}: {e}") from e
+        if self.mock:
+            return False
+        raise RuntimeError("no VLM configured: pass vlm_client (server), model_path, or mock=True")
 
     def analyze_video(
         self,
         video_path: str,
-        num_frames: int = 32,
+        num_frames: Optional[int] = None,
     ) -> str:
         """
-        Analyze a video using LLaVA to get skill descriptions.
+        Analyze a video with the VLM to get skill descriptions.
+        Raises if no VLM is configured (unless mock=True) or the call fails.
         """
+        num_frames = num_frames or self.num_frames
         # Check cache
         if self.use_cache and video_path in self.cache:
             return self.cache[video_path]
 
-        # If model not loaded, return template-based analysis
-        if self.model is None:
+        if self.vlm_client is None and self.model is None:
+            if not self.mock:
+                raise RuntimeError("no VLM loaded: call load_model() first, or use mock=True")
             analysis = self._template_based_analysis(video_path)
             if self.use_cache:
                 self.cache[video_path] = analysis
             return analysis
 
-        # Load video frames
-        try:
-            import imageio
-            reader = imageio.get_reader(video_path)
-            frames = []
-            for frame in reader:
-                frames.append(frame)
-                if len(frames) >= num_frames:
-                    break
-            reader.close()
+        # Frames sampled evenly over the whole clip (raises on unreadable files)
+        from vlm_client import read_clip
+        frames = read_clip(video_path, num_frames)
 
-            # Sample uniformly
-            if len(frames) > num_frames:
-                indices = np.linspace(0, len(frames) - 1, num_frames, dtype=int)
-                frames = [frames[i] for i in indices]
-
-            frames = np.stack(frames)
-
-        except Exception as e:
-            print(f"Error loading video: {e}")
-            return self._template_based_analysis(video_path)
+        if self.vlm_client is not None:
+            response = self.vlm_client.describe_clip(
+                frames, SKILL_PROMPT, frame_size=self.frame_size,
+                tag=f"skills:{os.path.basename(video_path)}")
+            if self.use_cache:
+                self.cache[video_path] = response
+            return response
 
         # Prepare prompt
-        prompt = """<video>
-Analyze this gameplay video and identify:
-1. The skills/behaviors the agent demonstrates
-2. The subgoals for each skill
-3. Reward conditions that would train each skill
-
-Format your response as:
-SKILL: [name]
-DESCRIPTION: [what the skill does]
-SUBGOALS: [list of subgoals]
-ACTIONS: [primitive actions used]
-TERMINATION: [when the skill ends]
-REWARD_CONDITIONS: [what to reward]
----
-"""
+        prompt = "<video>\n" + SKILL_PROMPT
 
         # Generate response
         try:
@@ -394,8 +410,7 @@ REWARD_CONDITIONS: [what to reward]
             response = self.processor.decode(outputs[0], skip_special_tokens=True)
 
         except Exception as e:
-            print(f"Error generating analysis: {e}")
-            response = self._template_based_analysis(video_path)
+            raise RuntimeError(f"VLM generation failed for {video_path}: {e}") from e
 
         if self.use_cache:
             self.cache[video_path] = response
@@ -438,9 +453,12 @@ REWARD_CONDITIONS: success_indicator, progress_measure, efficiency_bonus
             except Exception:
                 continue
 
-        # If no skills parsed, return templates
+        # Templates only in mock mode; otherwise an unparseable answer yields no skills
         if not skills:
-            skills = list(self.skill_templates.values())[:3]
+            if self.mock:
+                skills = list(self.skill_templates.values())[:3]
+            else:
+                print("warning: no SKILL blocks found in the VLM response")
 
         return skills
 
@@ -673,24 +691,33 @@ def main():
     parser.add_argument("--video_dir", type=str, default="generated_videos",
                         help="Directory containing gameplay videos")
     parser.add_argument("--model_path", type=str, default=None,
-                        help="Path to finetuned LLaVA model")
+                        help="Local transformers checkpoint, loaded in-process instead of the server")
+    parser.add_argument("--mock", action="store_true",
+                        help="No VLM: random template skills (offline tests only)")
     parser.add_argument("--output", type=str, default="skill_proposals.json",
                         help="Output file for proposals")
     parser.add_argument("--max_videos", type=int, default=10,
                         help="Maximum number of videos to analyze")
 
+    from vlm_client import add_client_args, client_from_args
+    add_client_args(parser)
     args = parser.parse_args()
 
-    # Create proposer
-    proposer = SkillRewardProposer(model_path=args.model_path)
+    # Create proposer: server by default, local checkpoint if given, templates if --mock
+    client = None if (args.model_path or args.mock) else client_from_args(args)
+    proposer = SkillRewardProposer(model_path=args.model_path, vlm_client=client,
+                                   num_frames=args.num_frames, frame_size=args.frame_size,
+                                   mock=args.mock)
+    proposer.load_model()
 
     # Find videos
     video_paths = list(Path(args.video_dir).glob("*.mp4"))[:args.max_videos]
     print(f"Found {len(video_paths)} videos to analyze")
 
     if not video_paths:
-        # Use template-based proposals
-        print("No videos found, using template-based proposals")
+        if not args.mock:
+            raise SystemExit(f"error: no .mp4 videos in {args.video_dir}")
+        print("No videos found, using template-based proposals (--mock)")
         video_paths = ["template"]
 
     # Generate proposals
