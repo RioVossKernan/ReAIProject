@@ -1,0 +1,38 @@
+{
+  "name": "m6_run1_stuck",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/scalar/m6_diamond_20261203-164341",
+  "git_commits": [
+    "353757c",
+    "c316dc7",
+    "0df0d78"
+  ],
+  "slurm_jobs": [
+    "api:10025689",
+    "eval:10085084",
+    "eval:10086359"
+  ],
+  "archived_at": "2026-12-04T12:04:03",
+  "archived_from_commit": "19a2350",
+  "note": "M6 run 1: Claude Sonnet 5.5, goal diamond. Stuck at collect_diamond. Shaping rewards paid for standing still; fixed in 19a2350.",
+  "files": [
+    "config.json",
+    "overrides.txt",
+    "config_file.txt",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "eval_seed123.json",
+    "slurm/slurm-api-10025689.out",
+    "slurm/slurm-eval-10085084.out",
+    "slurm/slurm-eval-10086359.out",
+    "rulebook/crafter_paper.md"
+  ],
+  "rulebook": {
+    "path": "rulebooks/crafter_paper.md",
+    "sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+    "file": "rulebook/crafter_paper.md",
+    "status": "copied"
+  },
+  "rulebook_added_at": "2026-12-06T13:37:03"
+}

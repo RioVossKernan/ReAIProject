@@ -13,3 +13,9 @@ VLM_Model/clips/
 vlm_run/
 hierarchical_rl_training.log
 World_Model/logdir/
+dreamer-ckpt/
+clips_out/
+# DreamerV3 checkpoints (weights, optimizer and replay state): never commit
+**/agent.pkl
+**/replay.pkl
+**/step.pkl

@@ -1,0 +1,99 @@
+{
+  "stage": "done",
+  "goal_key": "diamond",
+  "rulebook_sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+  "skills": {
+    "collect_drink": {
+      "status": "graduated",
+      "frames": 524288,
+      "revisions": 0,
+      "success_rate": 0.352744030163385
+    },
+    "eat_cow": {
+      "status": "graduated",
+      "frames": 2490368,
+      "revisions": 0,
+      "success_rate": 0.34548854604955587
+    },
+    "sleep_and_wake_up": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.43333333333333335
+    },
+    "collect_wood": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.8041074249605056
+    },
+    "place_table": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.8683274021352313
+    },
+    "make_wood_pickaxe": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.5972972972972973
+    },
+    "collect_stone": {
+      "status": "graduated",
+      "frames": 524288,
+      "revisions": 0,
+      "success_rate": 0.40017211703958694
+    },
+    "place_furnace": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.726
+    },
+    "make_stone_pickaxe": {
+      "status": "graduated",
+      "frames": 2097152,
+      "revisions": 1,
+      "success_rate": 0.3127208480565371
+    },
+    "collect_coal": {
+      "status": "graduated",
+      "frames": 1966080,
+      "revisions": 0,
+      "success_rate": 0.3156626506024096
+    },
+    "collect_iron": {
+      "status": "graduated",
+      "frames": 2293760,
+      "revisions": 0,
+      "success_rate": 0.32454179704962005
+    },
+    "make_iron_pickaxe": {
+      "status": "graduated",
+      "frames": 4128768,
+      "revisions": 1,
+      "success_rate": 0.3425414364640884
+    },
+    "collect_diamond": {
+      "status": "graduated",
+      "frames": 330039296,
+      "revisions": 0,
+      "success_rate": 0.6279441117764472,
+      "below_threshold": true
+    }
+  },
+  "current": "collect_diamond",
+  "stage_frames": 0,
+  "total_frames": 344850432,
+  "pending": [],
+  "proposals": {},
+  "iterations": 62,
+  "goal_skill": "collect_diamond",
+  "train_survival_key": null,
+  "survival_ready": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_and_wake_up"
+  }
+}

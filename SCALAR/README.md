@@ -13,7 +13,7 @@ SCALAR/
     env/           abstract state z + interface spec given to the LLM
     skills/        spec, safe exprs, sandboxed codegen, validation, library, oracle
     planner/       count-aware backward chaining
-    llm/           OpenAI-compatible client (vLLM), prompts, stages
+    llm/           LLM client (Claude API or vLLM), prompts, stages
     rl/            multi-head network, skill-chain executor, PPO, stage trainer
     analysis/      trajectory collection + summaries for the LLM
   tests/           pytest (python -m pytest -q -m "not slow")

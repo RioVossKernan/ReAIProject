@@ -12,6 +12,8 @@ Quantities are strings "lambda n: <expr>" (see exprs.py).
 from __future__ import annotations
 
 import dataclasses
+import difflib
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -30,6 +32,58 @@ PLACEABLE = ("crafting_table", "furnace", "plant", "stone")
 
 class SpecError(ValueError):
     pass
+
+
+# Common ways an LLM writes a key instead of the plain lowercase name.
+_KEY_ALIASES = {
+    "table": "crafting_table", "workbench": "crafting_table", "crafting_bench": "crafting_table",
+    "near_table": "crafting_table", "nearby_table": "crafting_table", "near_crafting_table": "crafting_table",
+    "near_furnace": "furnace", "nearby_furnace": "furnace",
+    "water": "drink", "rest": "energy", "hunger": "food", "thirst": "drink",
+}
+# Requirement keys only: "the table was placed" (achievement) means "a table is nearby" (placed).
+_REQUIREMENT_ALIASES = {"place_table": "crafting_table", "place_furnace": "furnace"}
+
+
+def normalize_key(key: str, requirement: bool = False) -> str:
+    """Map LLM spellings onto interface names: 'A.PLACE_TABLE' -> 'place_table',
+    'z.inventory.wood' / 'inventory:wood' -> 'wood', 'B.CRAFTING_TABLE' -> 'crafting_table',
+    'Table' -> 'crafting_table'. Unknown keys are returned lowercased (and then rejected
+    by check_skill with a list of valid names)."""
+    k = str(key).strip().strip("'\"`")
+    m = re.fullmatch(r"(?:\w+\.)?achievements\[\s*A\.(\w+)\s*\]", k)
+    if m:
+        k = m.group(1)
+    k = re.sub(r"^(?:z|curr|prev|start)\.", "", k)
+    k = re.sub(r"^(?:inventory|A|B|M)\.", "", k)
+    k = re.sub(r"^(?:inventory|achievement|placed|intrinsic|block|item)\s*[:.]\s*", "", k, flags=re.I)
+    k = re.sub(r"[\s\-]+", "_", k).lower()
+    k = _KEY_ALIASES.get(k, k)
+    if requirement:
+        k = _REQUIREMENT_ALIASES.get(k, k)
+    return k
+
+
+def _normalize_dict(d: dict, requirement: bool) -> dict:
+    out: dict = {}
+    for k, v in (d or {}).items():
+        nk = normalize_key(k, requirement)
+        if nk in out:  # two spellings of the same key: keep the larger amount
+            try:
+                v = max((out[nk], str(v)), key=lambda e: exprs.evaluate(e, 1))
+            except exprs.ExprError:
+                pass
+        out[nk] = str(v)
+    return out
+
+
+def valid_key_hint(key: str) -> str:
+    vocab = list(INVENTORY_FIELDS) + list(PLACEABLE) + list(ACHIEVEMENT_NAMES) + list(INTRINSIC_FIELDS)
+    close = difflib.get_close_matches(key, vocab, n=3, cutoff=0.5)
+    hint = f" Did you mean {', '.join(repr(c) for c in close)}?" if close else ""
+    return (hint + " Keys are plain lowercase names, not code: inventory items (" + ", ".join(INVENTORY_FIELDS)
+            + "), placed blocks (" + ", ".join(PLACEABLE) + "), achievements (e.g. place_table, collect_wood)"
+            + ", or intrinsics (" + ", ".join(INTRINSIC_FIELDS) + ").")
 
 
 @dataclass
@@ -79,6 +133,7 @@ class Skill:
         d = dict(d)
         gain = {}
         for k, g in (d.pop("gain", None) or {}).items():
+            k = normalize_key(k)
             if isinstance(g, dict):
                 gain[k] = Gain(
                     type=g.get("type", "inventory"),
@@ -91,8 +146,8 @@ class Skill:
         allowed = {f.name for f in dataclasses.fields(Skill)}
         extra = {k: v for k, v in d.items() if k in allowed}
         sk = Skill(name=name, description=extra.pop("description", ""), gain=gain, **extra)
-        sk.requirements = {k: str(v) for k, v in (sk.requirements or {}).items()}
-        sk.consumption = {k: str(v) for k, v in (sk.consumption or {}).items()}
+        sk.requirements = _normalize_dict(sk.requirements, requirement=True)
+        sk.consumption = _normalize_dict(sk.consumption, requirement=False)
         return sk
 
     def spec_signature(self, ns=(1, 2, 3)) -> tuple:
@@ -139,7 +194,7 @@ def check_skill(sk: Skill) -> list[str]:
             "placed": PLACEABLE,
         }[g.type]
         if k not in vocab:
-            errs.append(f"{sk.name}: gain key {k!r} is not a valid {g.type} name (valid: {', '.join(vocab)})")
+            errs.append(f"{sk.name}: gain key {k!r} is not a valid {g.type} name (valid: {', '.join(vocab)}).{valid_key_hint(k)}")
         try:
             g.amount(1)
         except exprs.ExprError as e:
@@ -147,7 +202,13 @@ def check_skill(sk: Skill) -> list[str]:
     for label, dct in (("requirements", sk.requirements), ("consumption", sk.consumption)):
         for k, v in dct.items():
             if key_type(k) is None:
-                errs.append(f"{sk.name}: {label} key {k!r} is not a known inventory/placed/achievement/intrinsic name")
+                errs.append(f"{sk.name}: {label} key {k!r} is not a known inventory/placed/achievement/intrinsic name.{valid_key_hint(k)}")
+            elif label == "requirements" and key_type(k) == "achievement":
+                # SCALAR E.5: don't add one-time achievements as prerequisites. They unlock once
+                # per episode, so a skill that requires one can't be planned a second time.
+                errs.append(f"{sk.name}: requirement {k!r} is an achievement; achievements unlock only once per "
+                            "episode, so they can't be requirements. Require the item, placed block or stat "
+                            "it produces instead (e.g. 'crafting_table' rather than 'place_table').")
             try:
                 exprs.evaluate(v, 1)
             except exprs.ExprError as e:

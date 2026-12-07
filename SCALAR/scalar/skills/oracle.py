@@ -104,7 +104,7 @@ def oracle_skills() -> list[Skill]:
         code=craft_code("iron_pickaxe", ["CRAFTING_TABLE", "FURNACE"]))
     add("collect_diamond", "Mine a diamond.", {"diamond": inv()}, req={"iron_pickaxe": "lambda n: 1"},
         code=collect_code("diamond", "DIAMOND"))
-    # survival skills (not on the diamond path, but used by failure analysis tests)
+    # survival skills (not on the diamond path; run as interrupts when an intrinsic runs low)
     add("collect_drink", "Drink water from a lake.", {"drink": Gain("intrinsic", "lambda n: n")},
         code='''
 def task_is_done(prev, curr, start, n):
@@ -113,6 +113,29 @@ def task_is_done(prev, curr, start, n):
 def task_reward(prev, curr, start, n):
     sparse = jnp.maximum(curr.drink - prev.drink, 0).astype(jnp.float32)
     dense = ''' + _dense_toward(["WATER"]) + '''
+    return sparse + (sparse == 0.0) * dense
+''')
+    add("eat_cow", "Hit a cow until it is defeated and eaten; restores food.",
+        {"food": Gain("intrinsic", "lambda n: 6*n"), "eat_cow": Gain("achievement", "lambda n: 1")},
+        code='''
+def task_is_done(prev, curr, start, n):
+    need = jnp.maximum(jnp.minimum(6 * n, 9 - start.food), 1)  # food is capped at 9
+    return (curr.food - start.food) >= need
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.food - prev.food, 0).astype(jnp.float32)
+    dense = 0.01 * jnp.where((prev.mob_dist[M.COW] < BIG) & (curr.mob_dist[M.COW] < BIG),
+                             (prev.mob_dist[M.COW] - curr.mob_dist[M.COW]).astype(jnp.float32), 0.0)
+    return sparse + (sparse == 0.0) * dense
+''')
+    add("sleep", "Sleep to restore energy.", {"energy": Gain("intrinsic", "lambda n: n")},
+        code='''
+def task_is_done(prev, curr, start, n):
+    return (curr.energy - start.energy) >= n
+
+def task_reward(prev, curr, start, n):
+    sparse = jnp.maximum(curr.energy - prev.energy, 0).astype(jnp.float32)
+    dense = 0.01 * curr.is_sleeping.astype(jnp.float32)
     return sparse + (sparse == 0.0) * dense
 ''')
     return S

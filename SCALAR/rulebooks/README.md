@@ -3,6 +3,9 @@
 A rulebook is **plain text (Markdown)**: the only game knowledge SCALAR's LLM
 receives. Select one with `run.rulebook=rulebooks/<file>.md`.
 
+To run SCALAR on a new rulebook (5 runs on OSCAR, archived and compared with the
+control runs), follow [`docs/rulebook_runs.md`](../docs/rulebook_runs.md).
+
 | File | Source |
 |---|---|
 | `crafter_paper.md` | Stand-in: condensed from the Crafter paper §3 and the README. Contains no recipe quantities. |

@@ -13,15 +13,34 @@ import jax.numpy as jnp
 import numpy as np
 
 from scalar.planner.planner import Plan
-from scalar.rl.executor import Executor, NUM_ACTIONS
+from scalar.rl.executor import INTRINSIC_INDEX, Executor, NUM_ACTIONS, n_table
 from scalar.rl.ppo import PPOStage, RunnerState
 from scalar.skills.codegen import compile_skill_code
 from scalar.skills.library import SkillLibrary
 
 
-def build_stage(cfg, lib: SkillLibrary, prefix: Plan, budget_frames: int) -> PPOStage:
+def build_stage(cfg, lib: SkillLibrary, prefix: Plan, budget_frames: int,
+                survival: dict[str, str] | None = None, train_survival_key: str | None = None) -> PPOStage:
+    """survival: intrinsic key -> name of a (graduated) skill that restores it; those
+    skills interrupt the plan when the intrinsic runs low. train_survival_key: this
+    stage trains the single-step prefix as the survival skill for that key."""
     slots = prefix.unique_skills()
+    surv_items = [] if train_survival_key else [(k, v) for k, v in (survival or {}).items() if v in lib]
+    for _, name in surv_items:
+        if name not in slots:
+            slots.append(name)
     fns = [compile_skill_code(lib[name].reward_code) for name in slots]
+
+    def table(name, key):
+        return n_table(lambda n: lib[name].gained(n).get(key, 0))
+
+    sc = cfg.get("survival", {}) or {}
+    kw = {}
+    if train_survival_key:
+        assert len(prefix.steps) == 1, "survival training stages have a single step"
+        k = INTRINSIC_INDEX[train_survival_key]
+        kw.update(step_refill_key=[k], step_n_tables=[table(prefix.steps[0].skill, train_survival_key)],
+                  reset_low_key=k, reset_low_max=int(sc.get("low", 3)))
     ex = Executor(
         step_slot=[slots.index(s.skill) for s in prefix.steps],
         step_n=[s.n for s in prefix.steps],
@@ -32,6 +51,12 @@ def build_stage(cfg, lib: SkillLibrary, prefix: Plan, budget_frames: int) -> PPO
         restore_prob=float(cfg.frontier.restore_prob),
         sense_radius=cfg.env.sense_radius,
         max_timesteps=int(cfg.env.max_timesteps),
+        surv_slots=[slots.index(n) for _, n in surv_items],
+        surv_keys=[INTRINSIC_INDEX[k] for k, _ in surv_items],
+        surv_n_tables=[table(n, k) for k, n in surv_items],
+        surv_low=int(sc.get("low", 3)), surv_refill_to=int(sc.get("refill_to", 8)),
+        surv_timeout=int(sc.get("timeout", 300)), surv_cooldown=int(sc.get("cooldown", 50)),
+        **kw,
     )
     slot_ids = jnp.asarray([lib.ids[s] for s in slots], jnp.int32)
     if int(slot_ids.max()) >= int(cfg.skills.max_skills):
@@ -71,6 +96,20 @@ class StageResult:
     frames: int
     total_successes: int
     history: list = field(default_factory=list)
+    total_attempts: int = 0  # attempts at the target skill over this call
+    max_pos: int = 0         # furthest plan step any env reached (target = last step)
+    # episodes that started in a fresh world (not restored from a frontier checkpoint) over this
+    # call, how many of them reached the target skill, and how many finished it
+    fresh_episodes: int = 0
+    fresh_attempts: int = 0
+    fresh_successes: int = 0
+
+    @property
+    def fresh_reach(self) -> float:
+        """Share of fresh-world episodes that got through the whole prefix to the target skill.
+        The success rate is dominated by frontier restores, so this is what shows whether the
+        chain still works from scratch (OSCAR M6 run 3: 66% success rate, fresh reach ~0.1%)."""
+        return self.fresh_attempts / self.fresh_episodes if self.fresh_episodes else 0.0
 
 
 def train_stage(
@@ -95,14 +134,24 @@ def train_stage(
     t0 = time.time()
     hist = []
     status = "budget"
+    total_att, max_pos = 0, 0
+    fresh = [0, 0, 0]  # episodes, attempts, successes from fresh worlds
+    recent = collections.deque(maxlen=50)  # (fresh episodes, fresh attempts) per update
     while frames < budget_frames:
         rs, m = stage.update(rs)
         m = jax.device_get(m)
         it += 1
         frames += stage.frames_per_update
         win.add(int(m["successes"]), int(m["attempts"]))
+        total_att += int(m["attempts"])
+        max_pos = max(max_pos, int(m.get("max_pos", 0)))
+        fe, fa = int(m.get("episodes_fresh", 0)), int(m.get("attempts_fresh", 0))
+        fresh[0] += fe; fresh[1] += fa; fresh[2] += int(m.get("successes_fresh", 0))
+        recent.append((fe, fa))
+        re_, ra = sum(e for e, _ in recent), sum(a for _, a in recent)
         rec = {k: float(v) for k, v in m.items()}
         rec.update(frames=frames, success_rate=win.rate, window_attempts=win.att,
+                   fresh_reach=ra / re_ if re_ else 0.0,
                    fps=(frames - frames_done) / max(time.time() - t0, 1e-6))
         hist.append(rec)
         if logger and (it % log_every == 0):
@@ -121,4 +170,5 @@ def train_stage(
     if logger and hist:
         logger(hist[-1])
     return rs, StageResult(status=status, success_rate=win.rate, frames=frames,
-                           total_successes=win.total_succ, history=hist)
+                           total_successes=win.total_succ, history=hist, total_attempts=total_att, max_pos=max_pos,
+                           fresh_episodes=fresh[0], fresh_attempts=fresh[1], fresh_successes=fresh[2])

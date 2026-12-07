@@ -1,0 +1,107 @@
+{
+  "stage": "stuck",
+  "goal_key": "diamond",
+  "rulebook_sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+  "skills": {
+    "collect_drink": {
+      "status": "graduated",
+      "frames": 524288,
+      "revisions": 0,
+      "success_rate": 0.4080254270957489
+    },
+    "eat_cow": {
+      "status": "graduated",
+      "frames": 2359296,
+      "revisions": 0,
+      "success_rate": 0.31032818532818535
+    },
+    "sleep_until_wake_up": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.4068965517241379
+    },
+    "collect_wood": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.8363636363636363
+    },
+    "place_table": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.8704746580852776
+    },
+    "make_wood_pickaxe": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.42038216560509556
+    },
+    "collect_stone": {
+      "status": "graduated",
+      "frames": 393216,
+      "revisions": 0,
+      "success_rate": 0.3263621353880022
+    },
+    "place_furnace": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.7181663837011885
+    },
+    "make_stone_pickaxe": {
+      "status": "graduated",
+      "frames": 2031616,
+      "revisions": 1,
+      "success_rate": 0.30420307948397834
+    },
+    "collect_coal": {
+      "status": "graduated",
+      "frames": 2031616,
+      "revisions": 0,
+      "success_rate": 0.34967320261437906
+    },
+    "collect_iron": {
+      "status": "graduated",
+      "frames": 4390912,
+      "revisions": 0,
+      "success_rate": 0.30045871559633025
+    },
+    "make_iron_pickaxe": {
+      "status": "graduated",
+      "frames": 73203712,
+      "revisions": 2,
+      "success_rate": 0.3257713248638838
+    },
+    "collect_diamond": {
+      "status": "stuck",
+      "frames": 330039296,
+      "revisions": 0,
+      "success_rate": 0.036109773712084736
+    }
+  },
+  "current": "collect_diamond",
+  "stage_frames": 330039296,
+  "total_frames": 415825920,
+  "pending": [],
+  "proposals": {},
+  "iterations": 67,
+  "proposal_errors": {
+    "stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: (n=2) task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead."
+    ],
+    "place_stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: (n=2) task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead."
+    ]
+  },
+  "goal_skill": "collect_diamond",
+  "train_survival_key": null,
+  "survival_ready": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_until_wake_up"
+  },
+  "stuck_reason": "failure analysis for collect_diamond proposed no change"
+}

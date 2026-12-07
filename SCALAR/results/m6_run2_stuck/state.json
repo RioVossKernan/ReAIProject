@@ -1,0 +1,105 @@
+{
+  "stage": "stuck",
+  "goal_key": "diamond",
+  "rulebook_sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+  "skills": {
+    "collect_drink": {
+      "status": "graduated",
+      "frames": 458752,
+      "revisions": 0,
+      "success_rate": 0.31598341777982497
+    },
+    "eat_cow": {
+      "status": "graduated",
+      "frames": 4325376,
+      "revisions": 0,
+      "success_rate": 0.3705560619872379
+    },
+    "sleep_until_wake_up": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.40484429065743943
+    },
+    "collect_wood": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.8359375
+    },
+    "place_table": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.8302583025830258
+    },
+    "make_wood_pickaxe": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.4090909090909091
+    },
+    "collect_stone": {
+      "status": "graduated",
+      "frames": 458752,
+      "revisions": 0,
+      "success_rate": 0.3764948453608247
+    },
+    "place_furnace": {
+      "status": "graduated",
+      "frames": 262144,
+      "revisions": 1,
+      "success_rate": 0.9458972046889089
+    },
+    "make_stone_pickaxe": {
+      "status": "graduated",
+      "frames": 1179648,
+      "revisions": 1,
+      "success_rate": 0.34251225952470765
+    },
+    "collect_coal": {
+      "status": "graduated",
+      "frames": 1835008,
+      "revisions": 0,
+      "success_rate": 0.3219844357976654
+    },
+    "collect_iron": {
+      "status": "graduated",
+      "frames": 3735552,
+      "revisions": 0,
+      "success_rate": 0.30533642691415314
+    },
+    "make_iron_pickaxe": {
+      "status": "graduated",
+      "frames": 23134208,
+      "revisions": 1,
+      "success_rate": 0.30991337824831566
+    },
+    "collect_diamond": {
+      "status": "stuck",
+      "frames": 1320157184,
+      "revisions": 3,
+      "success_rate": 0.00966183574879227
+    },
+    "make_iron_sword": {
+      "status": "graduated",
+      "frames": 46923776,
+      "revisions": 1,
+      "success_rate": 0.31515422440768887
+    }
+  },
+  "current": "collect_diamond",
+  "stage_frames": 330039296,
+  "total_frames": 1403060224,
+  "pending": [],
+  "proposals": {},
+  "iterations": 80,
+  "goal_skill": "collect_diamond",
+  "train_survival_key": null,
+  "survival_ready": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_until_wake_up"
+  },
+  "stuck_reason": "skill collect_diamond did not reach 90% (got 1.0%) and has no revisions left"
+}

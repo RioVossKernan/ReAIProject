@@ -63,7 +63,7 @@ def load_config(path: str | pathlib.Path | None = None, overrides: list[str] | N
 
 def _normalize(cfg: dict) -> None:
     # YAML parses 3.0e7 as a float; make counts ints
-    for sec, keys in {"training": ("frames_per_skill", "goal_extra_frames")}.items():
+    for sec, keys in {"training": ("frames_per_skill", "goal_extra_frames"), "survival": ("frames_per_skill",)}.items():
         for k in keys:
             if k in cfg.get(sec, {}):
                 cfg[sec][k] = int(float(cfg[sec][k]))

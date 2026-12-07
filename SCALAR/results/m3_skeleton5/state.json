@@ -1,0 +1,88 @@
+{
+  "stage": "done",
+  "goal_key": "wood_pickaxe",
+  "rulebook_sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+  "skills": {
+    "collect_drink": {
+      "status": "graduated",
+      "frames": 458752,
+      "revisions": 0,
+      "success_rate": 0.3346238938053097
+    },
+    "eat_cow": {
+      "status": "graduated",
+      "frames": 2424832,
+      "revisions": 0,
+      "success_rate": 0.3343820224719101
+    },
+    "sleep_until_wake_up": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.3651315789473684
+    },
+    "collect_wood": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.7962674961119751
+    },
+    "place_table": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.8681318681318682
+    },
+    "make_wood_pickaxe": {
+      "status": "graduated",
+      "frames": 917504,
+      "revisions": 1,
+      "success_rate": 0.9025191675794085
+    }
+  },
+  "current": "make_wood_pickaxe",
+  "stage_frames": 0,
+  "total_frames": 4194304,
+  "pending": [],
+  "proposals": {
+    "crafting_table": 1
+  },
+  "iterations": 33,
+  "proposal_errors": {
+    "crafting_table": [
+      "skill 'place_table' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (crafting_table) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_table); check the inventory/stat gain instead."
+    ],
+    "place_table": [
+      "skill 'place_table' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (crafting_table) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_table); check the inventory/stat gain instead."
+    ],
+    "stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead."
+    ],
+    "place_stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead."
+    ],
+    "furnace": [
+      "skill 'place_furnace' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (furnace) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_furnace); check the inventory/stat gain instead."
+    ],
+    "place_furnace": [
+      "skill 'place_furnace' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (furnace) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_furnace); check the inventory/stat gain instead."
+    ],
+    "plant": [
+      "skill 'place_plant' was dropped: no valid reward code could be written for it: task_is_done is False in a state where the declared gain was obtained (plant +1, from its gain expression `lambda n: n` at n=1, place_plant +1, from its gain expression `lambda n: 1` at n=1); it must be True",
+      "skill 'place_plant' was dropped: no valid reward code could be written for it: task_reward is not higher on the step the gain is obtained (plant +1, from its gain expression `lambda n: n` at n=1, place_plant +1, from its gain expression `lambda n: 1` at n=1) than on a step with no progress (got 0.000 vs 0.000)",
+      "skill 'place_plant' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (plant) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_plant); check the inventory/stat gain instead."
+    ],
+    "place_plant": [
+      "skill 'place_plant' was dropped: no valid reward code could be written for it: task_is_done is False in a state where the declared gain was obtained (plant +1, from its gain expression `lambda n: n` at n=1, place_plant +1, from its gain expression `lambda n: 1` at n=1); it must be True",
+      "skill 'place_plant' was dropped: no valid reward code could be written for it: task_reward is not higher on the step the gain is obtained (plant +1, from its gain expression `lambda n: n` at n=1, place_plant +1, from its gain expression `lambda n: 1` at n=1) than on a step with no progress (got 0.000 vs 0.000)",
+      "skill 'place_plant' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (plant) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_plant); check the inventory/stat gain instead."
+    ]
+  },
+  "goal_skill": "make_wood_pickaxe",
+  "train_survival_key": null,
+  "survival_ready": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_until_wake_up"
+  }
+}

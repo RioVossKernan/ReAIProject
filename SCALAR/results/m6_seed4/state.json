@@ -1,0 +1,109 @@
+{
+  "stage": "done",
+  "goal_key": "diamond",
+  "rulebook_sha256": "566656f7bb6b986c962d747901fb870819979b6cd0a97bb808797edcd6719413",
+  "skills": {
+    "drink_water": {
+      "status": "graduated",
+      "frames": 524288,
+      "revisions": 0,
+      "success_rate": 0.34099456748850815
+    },
+    "eat_cow": {
+      "status": "graduated",
+      "frames": 2555904,
+      "revisions": 0,
+      "success_rate": 0.3563368055555556
+    },
+    "sleep": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.45364238410596025
+    },
+    "collect_wood": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.8227272727272728
+    },
+    "place_table": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.92
+    },
+    "make_wood_pickaxe": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.47692307692307695
+    },
+    "collect_stone": {
+      "status": "graduated",
+      "frames": 393216,
+      "revisions": 0,
+      "success_rate": 0.3428111587982833
+    },
+    "place_furnace": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.8113804004214963
+    },
+    "make_stone_pickaxe": {
+      "status": "graduated",
+      "frames": 1507328,
+      "revisions": 1,
+      "success_rate": 0.3195142378559464
+    },
+    "collect_coal": {
+      "status": "graduated",
+      "frames": 2818048,
+      "revisions": 0,
+      "success_rate": 0.3534562211981567
+    },
+    "collect_iron": {
+      "status": "graduated",
+      "frames": 2097152,
+      "revisions": 0,
+      "success_rate": 0.32341851696690405
+    },
+    "make_iron_pickaxe": {
+      "status": "graduated",
+      "frames": 3801088,
+      "revisions": 1,
+      "success_rate": 0.33864207879295893
+    },
+    "collect_diamond": {
+      "status": "graduated",
+      "frames": 330039296,
+      "revisions": 0,
+      "success_rate": 0.8442622950819673,
+      "below_threshold": true
+    }
+  },
+  "current": "collect_diamond",
+  "stage_frames": 0,
+  "total_frames": 344522752,
+  "pending": [],
+  "proposals": {},
+  "iterations": 62,
+  "proposal_errors": {
+    "place_stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: (n=2) task_is_done is False in a state where the declared gain was obtained (place_stone +1, from its gain expression `lambda n: 1` at n=2, stone +2, from its gain expression `lambda n: n` at n=2); it must be True",
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: (n=2) task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead."
+    ],
+    "stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: (n=2) task_is_done is False in a state where the declared gain was obtained (place_stone +1, from its gain expression `lambda n: 1` at n=2, stone +2, from its gain expression `lambda n: n` at n=2); it must be True",
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: (n=2) task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead."
+    ]
+  },
+  "goal_skill": "collect_diamond",
+  "train_survival_key": null,
+  "survival_ready": {
+    "drink": "drink_water",
+    "food": "eat_cow",
+    "energy": "sleep"
+  }
+}

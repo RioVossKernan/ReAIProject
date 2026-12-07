@@ -1,10 +1,13 @@
-# RL / pipeline environment (JAX). On OSCAR install jax with CUDA:  pip install -U "jax[cuda12]"
-jax>=0.4.30
-flax>=0.10
-optax>=0.2
+# SCALAR RL / pipeline environment. Versions pinned to what the test suite runs on.
+# Laptop (CPU):   uv pip install -r requirements.txt
+# OSCAR (GPU):    SCALAR/slurm/setup_oscar.sh  (installs jax[cuda12]==0.10.2 + this file)
+jax==0.10.2
+flax==0.12.8
+optax==0.2.9
 craftax==1.7.0
-numpy
-pyyaml
-orjson
-openai>=1.40      # OpenAI-compatible client used to talk to the vLLM server
+numpy==2.4.6
+pyyaml==6.0.3
+orjson==3.13.0
+openai==3.49.0      # OpenAI-compatible client used to talk to the vLLM server
+anthropic==2.16.0   # Claude API client (llm.provider=anthropic, configs/anthropic.yaml)
 pytest
