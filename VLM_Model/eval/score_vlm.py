@@ -24,6 +24,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from notes_to_summaries import HEDGE, drop_hedged  # noqa: E402  (score what the rulebook step gets)
+
 TOOLS = [f"{m}_{t}" for m in ("wood", "stone", "iron") for t in ("pickaxe", "sword")]
 
 # name: (pattern, things whose presence makes the name right). "item:x" = x in the inventory.
@@ -105,9 +108,6 @@ def truth(private: dict) -> dict:
     return {"present": present, "salient": salient, "events": set(events)}
 
 
-HEDGE = re.compile(r"unsure|not sure|possibl|maybe|might be|may be|perhaps|resembl|looks like|appears to be|seems to be|likely")
-
-
 def mentions(text: str) -> tuple[set, set, set]:
     """(entities named, of which only on hedged lines, foreign words, of which only unsure)."""
     named, sure, foreign, sure_foreign = set(), set(), set(), set()
@@ -144,11 +144,6 @@ def score_clip(notes: str, gt: dict) -> dict:
             "foreign_unsure": sorted(foreign_unsure),
             "salient": sorted(gt["salient"]), "salient_hit": sorted(hit),
             "events": sorted(gt["events"]), "events_hit": sorted(ev_hit)}
-
-
-def drop_hedged(notes: str) -> str:
-    """The notes without hedged lines ("possibly a torch"), as a filter before the rulebook step would."""
-    return "\n".join(line for line in notes.splitlines() if not HEDGE.search(line.lower()))
 
 
 def score_file(gt_dir: pathlib.Path, notes_path: pathlib.Path, no_hedged: bool = False) -> tuple[dict, list]:
