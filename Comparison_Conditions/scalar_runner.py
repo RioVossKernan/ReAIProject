@@ -1,4 +1,6 @@
-"""Hand off a rulebook to SCALAR and translate native evaluation output."""
+"""Delegate training and evaluation to the shared SCALAR implementation."""
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -6,20 +8,17 @@ import sys
 
 from .artifacts import atomic, digest, read, save
 
-ACHIEVEMENTS = {
-    "wood": "collect_wood", "table": "place_table",
-    "wood_pickaxe": "make_wood_pickaxe", "stone": "collect_stone",
-}
+MILESTONES = ("collect_wood", "collect_stone", "collect_iron", "collect_diamond")
 
 
-def scalar_identity(root, fingerprint):
+def scalar_identity(root):
+    for name in ("loop.py", "eval.py", "config.py"):
+        if not (root / "scalar" / name).is_file():
+            raise ValueError("Use --scalar-root with an updated SCALAR checkout containing its loop and evaluator")
     files = [*root.joinpath("scalar").rglob("*.py"), *root.joinpath("scalar").rglob("*.md"),
              root / "configs/default.yaml"]
-    for name in ("loop.py", "eval.py"):
-        if not (root / "scalar" / name).is_file():
-            raise ValueError("SCALAR loop and evaluator are required. Use the current main checkout "
-                             "or set --scalar-root to its SCALAR directory.")
-    return fingerprint({str(path.relative_to(root)): digest(path) for path in sorted(files)})
+    hashes = {str(path.relative_to(root)): digest(path) for path in sorted(files)}
+    return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
 
 
 def run_native(module, args, root, repo, allowed=(0,)):
@@ -32,69 +31,66 @@ def run_native(module, args, root, repo, allowed=(0,)):
     return code
 
 
-def run_condition(stage, args, cfg, out, rulebook, root, repo):
+def evaluation(job, cfg, root, repo):
     settings = cfg["training"]
-    seeds = [args.seed] if stage == "evaluate" else settings["seeds"]
-    caps = [args.budget] if stage == "evaluate" else settings["frames_per_skill"]
-    if not set(seeds) <= set(settings["seeds"]) or not set(caps) <= set(settings["frames_per_skill"]):
-        raise ValueError("Choose a training seed and per-skill frame cap from the configuration")
-    rule_file = (out / "scalar_rulebook.md").resolve()
-    if rule_file.exists():
-        if rule_file.read_text() != rulebook:
-            raise ValueError("The rulebook differs from the one passed to SCALAR")
-    else:
-        atomic(rule_file, lambda stream: stream.write(rulebook.encode()))
-    for seed in seeds:
-        seed_out = out / f"seed-{seed}"
-        for cap in caps:
-            job = (seed_out / f"cap-{cap}").resolve()
+    seed = settings["evaluation_seed"]
+    path = job / f"eval_seed{seed}_greedy.json"
+    if not path.exists():
+        run_native("scalar.eval", [
+            "--run", job, "--seed", seed, "--episodes", settings["evaluation_episodes"],
+            "--max-steps", settings["evaluation_max_steps"], "--greedy",
+        ], root, repo)
+    native = read(path)
+    rates = native["achievements"]
+    return {
+        "episodes": native["episodes"],
+        "mean_achievements": sum(rates.values()) / 100,
+        **{key: rates[key] / 100 for key in MILESTONES},
+    }
+
+
+def run_cell(cfg, directory, root, repo):
+    rulebook = directory / "scalar_rulebook.md"
+    source = read(directory / "rulebook.json")["rulebook"]
+    if rulebook.exists() and rulebook.read_text() != source:
+        raise ValueError("Cannot resume a SCALAR run with a changed rulebook")
+    if not rulebook.exists():
+        atomic(rulebook, lambda stream: stream.write(source.encode()))
+    settings = cfg["training"]
+    for seed in settings["seeds"]:
+        job = directory / f"seed-{seed}"
+        result = job / "result.json"
+        if result.exists() and read(result)["status"] in ("done", "stuck"):
+            continue
+        state_path = job / "state.json"
+        state = read(state_path) if state_path.exists() else {}
+        if state.get("stage") not in ("done", "stuck"):
             config = {
                 **cfg["scalar"],
-                "run": {"rulebook": str(rule_file), "dir": str(job), "seed": seed, "goal_key": "stone"},
-                "training": {**cfg["scalar"]["training"], "frames_per_skill": cap, "goal_extra_frames": 0},
-                "analysis": {"enabled": False},
-                "survival": {"enabled": False},
-                "frontier": {"enabled": False},
+                "run": {"rulebook": str(rulebook), "dir": str(job), "seed": seed, "goal_key": "diamond"},
+                "comparison_checkpoints": settings["checkpoints"],
             }
             job_cfg = job / "comparison_config.json"
-            state_path = job / "state.json"
-            if stage != "evaluate":
-                job.mkdir(parents=True, exist_ok=True)
-                shared_cache = out.resolve() / "llm_cache"
-                shared_cache.mkdir(exist_ok=True)
-                job_cache = job / "llm_cache"
-                if not job_cache.exists():
-                    job_cache.symlink_to(os.path.relpath(shared_cache, job), target_is_directory=True)
-                save(job_cfg, config)
-                options = ["--config", job_cfg]
-                if stage == "proposals":
-                    options.extend(["--stop-before", "train"])
-                state = read(state_path) if state_path.exists() else {}
-                if state.get("stage") not in {"done", "stuck"} and (
-                    stage != "proposals" or state.get("stage") != "train"
-                ):
-                    run_native("Comparison_Conditions.scalar_adapter", options, root, repo, allowed=(0, 2, 5))
-                if stage == "proposals":
+            save(job_cfg, config)
+            run_native("Comparison_Conditions.scalar_adapter", ["--config", job_cfg], root, repo, allowed=(0, 2, 4))
+        state = read(state_path)
+        actual = state.get("comparison_frames", state.get("total_frames", 0))
+        snapshots = job / "comparison_checkpoints"
+        evaluations = {}
+        if snapshots.exists():
+            for checkpoint in sorted(snapshots.iterdir()):
+                if not (checkpoint / "ready.json").exists():
                     continue
-            if not state_path.exists():
-                raise ValueError(f"No SCALAR state to evaluate in {job}")
-            state = read(state_path)
-            params = job / "ckpt/params.msgpack"
-            result = {"budget_per_skill": cap, "scalar_stage": state["stage"],
-                      "training_steps": state["total_frames"], "evaluations": []}
-            if params.exists():
-                eval_seed = settings["evaluation_seed"]
-                run_native("scalar.eval", [
-                    "--run", job, "--seed", eval_seed, "--episodes", settings["evaluation_episodes"],
-                    "--max-steps", settings["evaluation_max_steps"], "--greedy",
-                ], root, repo)
-                native = read(job / f"eval_seed{eval_seed}_greedy.json")
-                scores = {goal: native["achievements"][achievement] / 100
-                          for goal, achievement in ACHIEVEMENTS.items()}
-                scores["chain"] = native["goal_success"]
-                result["evaluations"].append({
-                    "summary": {goal: {"success_rate": rate, "episodes": native["episodes"]}
-                                for goal, rate in scores.items()},
-                    "evaluation_steps": round(native["mean_length"] * native["episodes"]),
-                })
-            save(job / "comparison_result.json", result)
+                frames = int(checkpoint.name)
+                evaluations[frames] = evaluation(checkpoint, cfg, root, repo)
+        if (state["stage"] in ("done", "stuck") and actual and actual not in evaluations
+                and (job / "ckpt/params.msgpack").exists()):
+            # The native evaluator reads its existing checkpoint layout.
+            evaluations[actual] = evaluation(job, cfg, root, repo)
+        save(result, {
+            "status": state["stage"],
+            "reason": state.get("stuck_reason"),
+            "last_rl_steps": actual,
+            "ended_early": state["stage"] in ("done", "stuck") and actual < settings["checkpoints"][-1],
+            "evaluations": [{"rl_steps": k, **value} for k, value in sorted(evaluations.items())],
+        })

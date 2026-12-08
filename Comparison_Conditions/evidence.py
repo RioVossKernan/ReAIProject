@@ -1,174 +1,140 @@
-"""Package public examples and retain private provenance separately."""
+"""Select archive clips and materialize the exact frames for the VLM."""
+import json
+import random
+import re
 from pathlib import Path
-import shutil
-
-import numpy as np
-from PIL import Image
 
 from .artifacts import digest, read, save
-from .env import ACTIONS, new_game, snapshot, transition, verify_replay
 
-CONDITIONS = ("static", "recorded", "real-probes", "world-model")
-
-
-def image(out, frame, name):
-    path = out / f"{name}.png"
-    Image.fromarray(frame).save(path)
-    return path.name
+MAIN = ("real", "static", "dream", "mixed")
+PAIRED = ("matched-real", "matched-dream")
+REAL_SOURCES = {"sampled_state_rollout", "policy_rollout"}
+SAFE_ID = re.compile(r"[A-Za-z0-9_-]+")
 
 
-def collect(condition, cfg, out):
-    public = out / "public"
-    histories = out / "histories"
-    public.mkdir(parents=True, exist_ok=True)
-    histories.mkdir(exist_ok=True)
-    ordering = np.random.default_rng(cfg["sampling_seed"])
-    examples, sources = [], []
-    interactions = probes = checks = 0
-    candidates = cfg["candidate_actions"]
-    for seed in cfg["seeds"]:
-        rng = np.random.default_rng([cfg["sampling_seed"], seed])
-        game = new_game(seed, cfg["episode_steps"])
-        frames = [game.reset()]
-        actions = []
-        done = False
-        for _ in range(cfg["warmup_steps"]):
-            action = int(rng.integers(len(ACTIONS)))
-            frame, done, _ = transition(game, action)
-            actions.append(action)
-            frames.append(frame)
-            interactions += 1
-            if done:
-                break
-        if done:
+def select(manifest, cfg):
+    rows = {}
+    per_clip = cfg["frames_per_clip"]
+    budgets = cfg["frame_budgets"]
+    if type(per_clip) is not int or per_clip < 1 or not budgets or sorted(set(budgets)) != budgets or any(
+        type(n) is not int or n <= 0 or n % (2 * per_clip) for n in budgets
+    ):
+        raise ValueError("Frame budgets must increase and be positive multiples of twice frames_per_clip")
+    conditions = cfg.get("conditions", [*MAIN, *PAIRED])
+    if not conditions or len(conditions) != len(set(conditions)) or set(conditions) - set(MAIN + PAIRED):
+        raise ValueError("Choose unique supported conditions")
+    if (set(conditions) & set(PAIRED)) not in (set(), set(PAIRED)):
+        raise ValueError("Select both matched conditions together")
+    for line in manifest.read_text().splitlines():
+        if not line.strip():
             continue
-
-        anchor = len(actions)
-        history = histories / f"{seed}.npz"
-        np.savez_compressed(history, observations=np.stack(frames),
-                            actions=np.asarray(actions, dtype=np.int64),
-                            candidate_actions=np.array(candidates, dtype=np.int64))
-        sources.append({"seed": seed, "anchor_step": anchor, "history": str(history.relative_to(out)),
-                        "sha256": digest(history)})
-        if condition == "static":
-            examples.append(frames[-1])
+        raw = json.loads(line)
+        if raw["split"] != cfg["split"] or raw["n_frames"] < per_clip:
             continue
-
-        if condition == "recorded":
-            clip_frames, clip_actions = [frames[-1]], []
-            for _ in range(cfg["clip_steps"]):
-                action = int(rng.integers(len(ACTIONS)))
-                frame, done, _ = transition(game, action)
-                clip_frames.append(frame)
-                clip_actions.append(action)
-                interactions += 1
-                if done:
-                    break
-            examples.append((clip_frames, clip_actions))
+        if raw["source"] not in REAL_SOURCES | {"world_model_dream"}:
             continue
+        key = raw["clip_id"]
+        if not SAFE_ID.fullmatch(key) or key in rows:
+            raise ValueError("Invalid or duplicate archive clip identifier")
+        rows[key] = {k: raw[k] for k in ("clip_id", "source", "split", "n_frames", "fps",
+                                       "actions", "paired_clip_id", "video")}
+        if len(raw["actions"]) != raw["n_frames"]:
+            raise ValueError(f"Action metadata does not match frame count for {key}")
+    rng = random.Random(cfg["seed"])
+    real = sorted(k for k, r in rows.items() if r["source"] in REAL_SOURCES)
+    dream = sorted(k for k, r in rows.items() if r["source"] == "world_model_dream")
+    rng.shuffle(real)
+    rng.shuffle(dream)
+    paired = []
+    for d in dream:
+        r = rows.get(rows[d]["paired_clip_id"])
+        if (r and r["source"] in REAL_SOURCES and r["paired_clip_id"] == d
+                and all(r[key] == rows[d][key] for key in ("n_frames", "fps", "actions"))):
+            paired.append((r["clip_id"], d))
 
-        baseline = snapshot(game)
-        actual = {}
-        for action in candidates:
-            actual[action] = transition(snapshot(baseline), action)
-            probes += 1
-        # Verify every action again in reverse order, then repeat via the original game.
-        for action in reversed(candidates):
-            verify_replay(actual[action], transition(snapshot(baseline), action))
-            checks += 1
-        verify_replay(actual[candidates[0]], transition(game, candidates[0]))
-        checks += 1
-        examples.append((frames[-1], [(action, actual[action][0]) for action in candidates]))
-
-    if not examples:
-        raise ValueError("No evidence anchors survived warmup")
-    manifest = []
-    # Independent shuffled filenames and no seed, tick, action, or source metadata.
-    for index, item in enumerate(ordering.permutation(len(examples))):
-        example = examples[item]
-        sources[item]["public_index"] = index
-        name = f"example-{index:06d}"
-        if condition == "static":
-            manifest.append({"image": image(public, example, name)})
-        elif condition == "recorded":
-            frames, actions = example
-            manifest.append({
-                "frames": [image(public, frame, f"{name}-{i}") for i, frame in enumerate(frames)],
-                "actions": [ACTIONS[action] for action in actions],
-            })
-        else:
-            frame, outcomes = example
-            manifest.append({
-                "before": image(public, frame, name),
-                "outcomes": [
-                    {"action": ACTIONS[action], "after": image(public, frame, f"{name}-{i}")}
-                    for i, (action, frame) in enumerate(outcomes)
-                ],
-            })
-    save(public / "examples.json", manifest)
+    cells = []
+    for budget in budgets:
+        count = budget // per_clip
+        shared = real[:count // 2]
+        real_twins = {rows[r]["paired_clip_id"] for r in shared}
+        alternate = [d for d in dream if rows[d]["paired_clip_id"] not in shared and d not in real_twins]
+        pools = {
+            "real": real[:count], "static": real[:count], "dream": dream[:count],
+            "mixed": [key for pair in zip(shared, alternate[:count // 2]) for key in pair],
+            "matched-real": [r for r, _ in paired[:count]],
+            "matched-dream": [d for _, d in paired[:count]],
+        }
+        for condition in conditions:
+            ids = pools[condition]
+            if len(ids) != count:
+                raise ValueError(f"{condition} needs {count} clips at {budget} frames; only {len(ids)} available")
+            cells.append({"condition": condition, "vlm_frames": budget, "clip_ids": ids})
+    used = {clip for cell in cells for clip in cell["clip_ids"]}
     return {
-        "condition": condition, "sources": sources, "example_count": len(manifest),
-        "evidence_steps": interactions, "probe_steps": probes, "verification_steps": checks,
-        "action_labels": ACTIONS, "seed_set": cfg["seeds"],
-        "presented_frames": sum(1 if condition == "static" else
-                                len(e.get("frames", ())) if condition == "recorded" else
-                                1 + len(e["outcomes"]) for e in manifest),
+        "source_sha256": digest(manifest), "settings": cfg,
+        "clips": {key: rows[key] for key in sorted(used)}, "cells": cells,
     }
 
 
-def import_world_model(source, cfg, out):
-    """Import exporter results using the real-probe manifest as anchor contract."""
-    source = Path(source)
-    provenance = read(source / "provenance.json")
-    anchors_path = Path(cfg["real_probe_manifest"])
-    anchors = read(anchors_path)
-    if anchors["condition"] != "real-probes" or anchors["seed_set"] != cfg["seeds"]:
-        raise ValueError("The real probe manifest does not match the configured evidence seeds")
-    if provenance["anchor_manifest_sha256"] != digest(anchors_path):
-        raise ValueError("World-model predictions must reference the exact real-probe manifest")
-    if not provenance.get("model_checkpoint"):
-        raise ValueError("World-model evidence needs a checkpoint identifier")
-    examples = read(source / "public" / "examples.json")
-    anchors_public = anchors_path.parent / "public"
-    if {p.name: digest(p) for p in anchors_public.iterdir()} != anchors["public_hashes"]:
-        raise ValueError("Real-probe public inputs differ from the anchor manifest")
-    reference = read(anchors_public / "examples.json")
-    if len(examples) != len(reference):
-        raise ValueError("World-model evidence needs one example per real probe anchor")
-    public = out / "public"
+def write_selection(manifest, cfg, out):
+    plan = select(manifest, cfg)
+    index = out / "selection.json"
+    if index.exists() and read(index) != plan:
+        raise ValueError("Experiment already has a different archive selection")
+    save(index, plan)
+    selected = out / "selected.jsonl"
+    selected.write_text("".join(json.dumps({"clip_id": row["clip_id"], "video": row["video"]}) + "\n"
+                                for row in plan["clips"].values()))
+
+
+def decode(video, indices, expected_count):
+    from PIL import Image
+    import imageio.v3 as iio
+
+    wanted = set(indices)
+    images = []
+    count = 0
+    for index, frame in enumerate(iio.imiter(video, plugin="FFMPEG")):
+        count += 1
+        if index in wanted:
+            images.append(Image.fromarray(frame).convert("RGB"))
+    if count != expected_count or len(images) != len(indices):
+        raise ValueError(f"Decoded frame count does not match the manifest for {video.name}")
+    return images
+
+
+def prepare(plan, cell, cache, directory):
+    public = directory / "public"
     public.mkdir(parents=True, exist_ok=True)
-    for example, target in zip(examples, reference, strict=True):
-        if set(example) != {"before", "outcomes"}:
-            raise ValueError("Expected the common probe presentation schema")
-        if any(set(outcome) != {"action", "after"} for outcome in example["outcomes"]):
-            raise ValueError("Unexpected fields in world-model outcomes")
-        if [e["action"] for e in example["outcomes"]] != [e["action"] for e in target["outcomes"]]:
-            raise ValueError("World-model probe actions must match real probe actions in order")
-        paths = [example["before"], *(e["after"] for e in example["outcomes"])]
-        for name in paths:
-            if Path(name).name != name or not name.endswith(".png"):
-                raise ValueError("Expected a local PNG filename")
-        # Re-encode and rename so exporter metadata and filenames never reach the VLM.
-        for name, output_name in zip(paths, [target["before"], *(e["after"] for e in target["outcomes"])], strict=True):
-            with Image.open(source / "public" / name) as frame:
-                rgb = np.asarray(frame.convert("RGB"))
-                if rgb.shape != (64, 64, 3):
-                    raise ValueError("Expected a 64×64 RGB probe frame")
-                if name == example["before"] and output_name == target["before"]:
-                    with Image.open(anchors_public / output_name) as actual:
-                        if not np.array_equal(rgb, np.asarray(actual)):
-                            raise ValueError("World-model probe must start with the actual anchor observation")
-                Image.fromarray(rgb).save(public / output_name)
-    shutil.copyfile(anchors_public / "examples.json", public / "examples.json")
-    for entry in anchors["sources"]:
-        history = Path(entry["history"])
-        if history.parts != ("histories", f'{entry["seed"]}.npz'):
-            raise ValueError("Invalid anchor history path")
-        original = anchors_path.parent / history
-        if digest(original) != entry["sha256"]:
-            raise ValueError("Real-probe anchor history differs from its manifest")
-        (out / history.parent).mkdir(exist_ok=True)
-        shutil.copyfile(original, out / history)
-    return {**anchors, "condition": "world-model", "exporter": provenance,
-            "evidence_steps": 0, "probe_steps": 0, "verification_steps": 0,
-            "predicted_steps": anchors["probe_steps"]}
+    private, examples, stills = [], [], []
+    static = cell["condition"] == "static"
+    for slot, key in enumerate(cell["clip_ids"]):
+        row = plan["clips"][key]
+        count = plan["settings"]["frames_per_clip"]
+        indices = [i * (row["n_frames"] - 1) // max(1, count - 1) for i in range(count)]
+        path = cache / f"{key}.mp4"
+        if not path.is_file():
+            raise FileNotFoundError(f"Fetch selected archive video {key}.mp4 first")
+        frames = decode(path, indices, row["n_frames"])
+        private.append({"clip_id": key, "sha256": digest(path), "frame_indices": indices})
+        if static:
+            stills.extend(frames)
+        else:
+            names = []
+            for index, frame in enumerate(frames):
+                name = f"item-{slot:05d}-{index:03d}.png"
+                frame.save(public / name)
+                names.append(name)
+            examples.append({"frames": names})
+    if static:
+        random.Random(plan["settings"]["seed"] + 1).shuffle(stills)
+        for index, frame in enumerate(stills):
+            name = f"image-{index:06d}.png"
+            frame.save(public / name)
+            examples.append({"image": name})
+    save(public / "examples.json", examples)
+    save(directory / "manifest.json", {
+        "inputs": private,
+        "vlm_frames": cell["vlm_frames"],
+        "public_hashes": {path.name: digest(path) for path in public.iterdir()},
+    })

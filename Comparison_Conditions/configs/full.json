@@ -1,68 +1,18 @@
 {
   "evidence": {
-    "seeds": [
-      101,
-      102,
-      103,
-      104,
-      105,
-      106,
-      107,
-      108,
-      109,
-      110,
-      111,
-      112,
-      113,
-      114,
-      115,
-      116,
-      117,
-      118,
-      119,
-      120,
-      121,
-      122,
-      123,
-      124,
-      125,
-      126,
-      127,
+    "split": "train",
+    "seed": 42,
+    "frames_per_clip": 8,
+    "frame_budgets": [
+      32,
+      64,
       128,
-      129,
-      130,
-      131,
-      132
-    ],
-    "sampling_seed": 42,
-    "warmup_steps": 39,
-    "clip_steps": 16,
-    "episode_steps": 1000,
-    "candidate_actions": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16
-    ],
-    "real_probe_manifest": "Comparison_Conditions/runs/real-probes/evidence/manifest.json"
+      256
+    ]
   },
   "rulebook": {
-    "adapter": "Comparison_Conditions.integrations:rulebook_pending",
+    "adapter": "Comparison_Conditions.integrations:team_rulebook",
     "inference": {
-      "model": "SET_SHARED_VLM_MODEL",
       "temperature": 0,
       "max_tokens": 2048
     }
@@ -86,7 +36,18 @@
     },
     "training": {
       "min_attempts": 64,
-      "skill_timeout": 256
+      "skill_timeout": 256,
+      "frames_per_skill": 256000,
+      "goal_extra_frames": 0
+    },
+    "analysis": {
+      "enabled": false
+    },
+    "frontier": {
+      "enabled": false
+    },
+    "survival": {
+      "enabled": false
     }
   },
   "training": {
@@ -96,12 +57,14 @@
       203
     ],
     "evaluation_seed": 301,
-    "evaluation_episodes": 20,
+    "evaluation_episodes": 64,
     "evaluation_max_steps": 2048,
-    "frames_per_skill": [
+    "checkpoints": [
       25600,
       102400,
-      256000
+      256000,
+      512000,
+      1024000
     ]
   }
 }

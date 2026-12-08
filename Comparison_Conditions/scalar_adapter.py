@@ -2,12 +2,16 @@
 import ast
 import re
 import sys
+from pathlib import Path
+
+from .artifacts import atomic, save
 from unittest.mock import patch
 
 
 def main(argv):
     from scalar.llm import stages
-    from scalar.loop import main as run_scalar
+    from scalar import loop
+    from flax import serialization
     from scalar.skills import codegen, spec
 
     render = stages.render
@@ -36,14 +40,60 @@ def main(argv):
                 raise codegen.CodegenError("Achievement flags are reserved for evaluation")
         return tree
 
+    native_train = loop.Run.do_train
+    native_stage = loop.train_stage
+
+    def do_train(run):
+        settings = set(run.cfg.get("comparison_checkpoints", []))
+        in_stage = int(run.state["stage_frames"])
+        cursor = int(run.state.get("comparison_frames", 0))
+        offset = cursor - in_stage
+
+        def capture(runner, frames):
+            total = offset + frames
+            run.state["comparison_frames"] = total
+            if total not in settings:
+                return
+            target = Path(run.dir) / "comparison_checkpoints" / str(total)
+            if (target / "ready.json").exists():
+                return
+            native_cfg = run.cfg.to_dict()
+            native_cfg["run"]["dir"] = str(target)
+            save(target / "config.json", native_cfg)
+            save(target / "library/latest.json", run.lib.to_dict())
+            save(target / "state.json", {"survival_ready": run.state.get("survival_ready", {})})
+            atomic(target / "ckpt/params.msgpack",
+                   lambda stream: stream.write(serialization.to_bytes(runner.params)))
+            save(target / "ready.json", {"rl_steps": total})
+
+        def train_stage(stage, runner, **kwargs):
+            original = kwargs["checkpoint"]
+            every = kwargs["ckpt_every"]
+            done = kwargs["frames_done"]
+
+            def checkpoint(current, frames):
+                capture(current, frames)
+                if ((frames - done) // stage.frames_per_update) % every == 0:
+                    original(current, frames)
+
+            current, result = native_stage(
+                stage, runner, **{**kwargs, "checkpoint": checkpoint, "ckpt_every": 1}
+            )
+            capture(current, result.frames)
+            return current, result
+
+        with patch.object(loop, "train_stage", train_stage):
+            return native_train(run)
+
     with (
+        patch.object(loop.Run, "do_train", do_train),
         patch.object(stages, "render", render_without_achievements),
         patch.object(spec, "ACHIEVEMENT_NAMES", ()),
         patch.object(spec, "GAIN_TYPES", tuple(kind for kind in spec.GAIN_TYPES if kind != "achievement")),
         patch.object(codegen, "_ALLOWED_NAMES", codegen._ALLOWED_NAMES - {"A"}),
         patch.object(codegen, "static_check", check_reward),
     ):
-        return run_scalar(argv)
+        return loop.main(argv)
 
 
 if __name__ == "__main__":
