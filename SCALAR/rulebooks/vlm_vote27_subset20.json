@@ -1,0 +1,343 @@
+{
+  "rulebook": {
+    "overview": "Crafter is a 2D survival game where the player manages health, food, water, and energy while navigating a world of grass, stone, and water. The player collects resources like wood and stone to craft tools and buildings, fights hostile creatures like skeletons and zombies, and attempts to survive day-night cycles.",
+    "sections": {
+      "world": [
+        {
+          "rule": "The world is composed of distinct terrain blocks including grass, stone, sand, and water, which are arranged in patches and boundaries.",
+          "basis": "observed",
+          "evidence": [
+            "1829174b-dc79-5721-94f3-8c45297528af",
+            "18ad041a-ec79-5193-b76d-cfa57ecc8ad5",
+            "11211453-13b8-5850-8d25-2877f31df644"
+          ]
+        },
+        {
+          "rule": "A day-night cycle exists where the environment darkens significantly at night and brightens again during the day.",
+          "basis": "observed",
+          "evidence": [
+            "18ad041a-ec79-5193-b76d-cfa57ecc8ad5",
+            "0658141e-13a9-5c64-b4d5-12b06a70204b",
+            "215c49c8-7c21-576f-a6bd-04d436f910d6"
+          ]
+        },
+        {
+          "rule": "Trees are found in grassy areas, and stone blocks are found in grey rocky or stone terrain areas.",
+          "basis": "observed",
+          "evidence": [
+            "18ad041a-ec79-5193-b76d-cfa57ecc8ad5",
+            "b065ade1-7746-5010-b7b8-089859cc77f8",
+            "0974648f-844f-5d41-b9c6-b9d3acbf65c3"
+          ]
+        },
+        {
+          "rule": "Water bodies are present in the world, often adjacent to sand or grass.",
+          "basis": "observed",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "6221e80a-5586-5403-8729-524592059bb6",
+            "11211453-13b8-5850-8d25-2877f31df644"
+          ]
+        }
+      ],
+      "survival": [
+        {
+          "rule": "The player's food level naturally decreases over time, dropping by 1 at regular intervals.",
+          "basis": "observed",
+          "evidence": [
+            "048deb34-c523-5a27-aa03-73999d4be943",
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "0658141e-13a9-5c64-b4d5-12b06a70204b",
+            "0974648f-844f-5d41-b9c6-b9d3acbf65c3"
+          ]
+        },
+        {
+          "rule": "The player's drink level naturally decreases over time, dropping by 1 at regular intervals.",
+          "basis": "observed",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "0658141e-13a9-5c64-b4d5-12b06a70204b",
+            "11211453-13b8-5850-8d25-2877f31df644",
+            "97d48659-1472-56cf-9022-95eddafee15d"
+          ]
+        },
+        {
+          "rule": "The player's energy level decreases when performing actions such as attacking or crafting.",
+          "basis": "observed",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "344de4fe-645f-582e-93a3-ecd3746741bc",
+            "0974648f-844f-5d41-b9c6-b9d3acbf65c3",
+            "7a237bf4-4d70-5b65-9462-1191c106f3fc"
+          ]
+        },
+        {
+          "rule": "The player's health decreases when attacked by hostile creatures.",
+          "basis": "observed",
+          "evidence": [
+            "0974648f-844f-5d41-b9c6-b9d3acbf65c3",
+            "48f733b9-9c20-52d6-b4e3-a234ad43f38b",
+            "7a237bf4-4d70-5b65-9462-1191c106f3fc"
+          ]
+        },
+        {
+          "rule": "The player's health can regenerate or increase over time, as seen in several clips where health goes up without visible combat.",
+          "basis": "observed",
+          "evidence": [
+            "0c314f4d-fd4c-580c-96f8-9c2751271226",
+            "028c935e-6023-58dc-ac9e-8a6f1da4f413",
+            "6221e80a-5586-5403-8729-524592059bb6",
+            "97d48659-1472-56cf-9022-95eddafee15d"
+          ]
+        },
+        {
+          "rule": "The player's drink level increases when standing near or moving into a body of water.",
+          "basis": "observed",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "6221e80a-5586-5403-8729-524592059bb6"
+          ]
+        }
+      ],
+      "creatures": [
+        {
+          "rule": "Skeletons are hostile creatures that attack the player, causing health damage, and are typically found in rocky areas.",
+          "basis": "observed",
+          "evidence": [
+            "0974648f-844f-5d41-b9c6-b9d3acbf65c3",
+            "344de4fe-645f-582e-93a3-ecd3746741bc",
+            "97d48659-1472-56cf-9022-95eddafee15d"
+          ]
+        },
+        {
+          "rule": "Zombies are hostile creatures that attack the player, causing health damage.",
+          "basis": "observed",
+          "evidence": [
+            "1829174b-dc79-5721-94f3-8c45297528af",
+            "48f733b9-9c20-52d6-b4e3-a234ad43f38b"
+          ]
+        },
+        {
+          "rule": "Cows are passive creatures that remain stationary and do not attack the player.",
+          "basis": "observed",
+          "evidence": [
+            "18ad041a-ec79-5193-b76d-cfa57ecc8ad5",
+            "e4d0c5a6-4e08-5324-b28f-0e07ef00358e"
+          ]
+        },
+        {
+          "rule": "Skeletons can fire projectiles at the player.",
+          "basis": "observed",
+          "evidence": [
+            "97d48659-1472-56cf-9022-95eddafee15d"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "rule": "Wood is collected by attacking trees, and the tree disappears from the world upon harvesting.",
+          "basis": "observed",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "0658141e-13a9-5c64-b4d5-12b06a70204b",
+            "344de4fe-645f-582e-93a3-ecd3746741bc",
+            "215c49c8-7c21-576f-a6bd-04d436f910d6"
+          ]
+        },
+        {
+          "rule": "Stone is collected by attacking stone blocks in rocky terrain, and the stone block disappears from the world upon mining.",
+          "basis": "observed",
+          "evidence": [
+            "b065ade1-7746-5010-b7b8-089859cc77f8",
+            "0c314f4d-fd4c-580c-96f8-9c2751271226",
+            "11211453-13b8-5850-8d25-2877f31df644"
+          ]
+        },
+        {
+          "rule": "Saplings are obtained by crafting or interacting with plants, appearing as a green leaf/sprout item in the inventory.",
+          "basis": "observed",
+          "evidence": [
+            "ce97deae-26cb-5f44-b463-e14c9c65e956"
+          ]
+        }
+      ],
+      "crafting_and_placing": [
+        {
+          "rule": "A crafting table must be placed in the world to craft items, and it is placed by consuming wood from the inventory.",
+          "basis": "inferred",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "b065ade1-7746-5010-b7b8-089859cc77f8"
+          ]
+        },
+        {
+          "rule": "Wooden swords are crafted by consuming wood, with each sword costing 1 wood.",
+          "basis": "observed",
+          "evidence": [
+            "0c314f4d-fd4c-580c-96f8-9c2751271226",
+            "b065ade1-7746-5010-b7b8-089859cc77f8"
+          ]
+        },
+        {
+          "rule": "Wooden pickaxes are crafted by consuming wood, with each pickaxe costing 1 wood.",
+          "basis": "observed",
+          "evidence": [
+            "0c314f4d-fd4c-580c-96f8-9c2751271226",
+            "028c935e-6023-58dc-ac9e-8a6f1da4f413"
+          ]
+        },
+        {
+          "rule": "Stone pickaxes are crafted by consuming wood and stone, with the exact ratio unknown but at least 1 wood and 1 stone are used per pickaxe.",
+          "basis": "inferred",
+          "evidence": [
+            "0658141e-13a9-5c64-b4d5-12b06a70204b",
+            "15885d1d-aa71-5e0b-a639-4af74d53e709"
+          ]
+        },
+        {
+          "rule": "Placing a crafting table reduces the wood inventory count by 2, as observed in one clip.",
+          "basis": "observed",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41"
+          ]
+        }
+      ],
+      "plants": [
+        {
+          "rule": "Saplings can be placed on grass to create new plants, consuming the sapling from the inventory.",
+          "basis": "observed",
+          "evidence": [
+            "ce97deae-26cb-5f44-b463-e14c9c65e956"
+          ]
+        },
+        {
+          "rule": "Plants can be eaten to restore food levels, as seen when food increases in a grassy area with plants.",
+          "basis": "inferred",
+          "evidence": [
+            "18ad041a-ec79-5193-b76d-cfa57ecc8ad5"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "rule": "The player can move in four directions (left, right, up, down) to navigate the world.",
+          "basis": "observed",
+          "evidence": [
+            "048deb34-c523-5a27-aa03-73999d4be943",
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "18ad041a-ec79-5193-b76d-cfa57ecc8ad5",
+            "1463be49-c470-5a7b-8015-44ba43708e1c"
+          ]
+        },
+        {
+          "rule": "The 'do' action is used to interact with nearby objects, such as chopping trees, mining stone, or attacking creatures.",
+          "basis": "inferred",
+          "evidence": [
+            "0658141e-13a9-5c64-b4d5-12b06a70204b",
+            "b065ade1-7746-5010-b7b8-089859cc77f8",
+            "1829174b-dc79-5721-94f3-8c45297528af"
+          ]
+        },
+        {
+          "rule": "Crafting actions (make_wood_sword, make_wood_pickaxe, etc.) are performed near a crafting table.",
+          "basis": "inferred",
+          "evidence": [
+            "0c314f4d-fd4c-580c-96f8-9c2751271226",
+            "b065ade1-7746-5010-b7b8-089859cc77f8",
+            "97d48659-1472-56cf-9022-95eddafee15d"
+          ]
+        }
+      ],
+      "achievements": [
+        {
+          "rule": "The 'collect_wood' achievement is likely unlocked when the player first obtains wood from a tree.",
+          "basis": "inferred",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41",
+            "0658141e-13a9-5c64-b4d5-12b06a70204b"
+          ]
+        },
+        {
+          "rule": "The 'place_table' achievement is likely unlocked when the player first places a crafting table.",
+          "basis": "inferred",
+          "evidence": [
+            "05e3c075-ed00-5647-b230-f9c336c88a41"
+          ]
+        },
+        {
+          "rule": "The 'make_wood_sword' achievement is likely unlocked when the player crafts their first wooden sword.",
+          "basis": "inferred",
+          "evidence": [
+            "0c314f4d-fd4c-580c-96f8-9c2751271226",
+            "b065ade1-7746-5010-b7b8-089859cc77f8"
+          ]
+        },
+        {
+          "rule": "The 'defeat_zombie' achievement is likely unlocked when the player defeats a zombie.",
+          "basis": "inferred",
+          "evidence": [
+            "1829174b-dc79-5721-94f3-8c45297528af"
+          ]
+        }
+      ],
+      "episode_end": [
+        {
+          "rule": "The episode ends when the player's health reaches 0, causing the player to die.",
+          "basis": "observed",
+          "evidence": [
+            "48f733b9-9c20-52d6-b4e3-a234ad43f38b"
+          ]
+        }
+      ]
+    },
+    "open_questions": [
+      "The exact cost in wood and stone for crafting stone tools (pickaxes, swords) is not clearly stated in the clips, though wood and stone are consumed.",
+      "The specific conditions for health regeneration are unclear; it appears to happen passively over time, but the rate and conditions are not defined.",
+      "Whether eating food items directly restores food levels or if it must be cooked is not shown, as no cooking/furnace usage is observed in the clips.",
+      "The role of the 'furnace' block in the game is unclear, as no clips show its placement or usage.",
+      "The exact mechanics of how saplings grow into trees and what they produce is not shown beyond placing them."
+    ]
+  },
+  "metadata": {
+    "rulebook_file": "rulebook_vote27_subset20.md",
+    "rulebook_sha256": "7006440842a57dedcc7e7eb010f3d9f2ad818a0cd4f496e73caba175ec8e2892",
+    "summaries": "/oscar/scratch/ychu12/reai/runs/rb-vote27_20261208-142117_A2wu/summaries_subset20.json",
+    "clip_ids": [
+      "048deb34-c523-5a27-aa03-73999d4be943",
+      "05e3c075-ed00-5647-b230-f9c336c88a41",
+      "0658141e-13a9-5c64-b4d5-12b06a70204b",
+      "0974648f-844f-5d41-b9c6-b9d3acbf65c3",
+      "0c314f4d-fd4c-580c-96f8-9c2751271226",
+      "11211453-13b8-5850-8d25-2877f31df644",
+      "1463be49-c470-5a7b-8015-44ba43708e1c",
+      "15885d1d-aa71-5e0b-a639-4af74d53e709",
+      "1829174b-dc79-5721-94f3-8c45297528af",
+      "18ad041a-ec79-5193-b76d-cfa57ecc8ad5",
+      "028c935e-6023-58dc-ac9e-8a6f1da4f413",
+      "215c49c8-7c21-576f-a6bd-04d436f910d6",
+      "344de4fe-645f-582e-93a3-ecd3746741bc",
+      "48f733b9-9c20-52d6-b4e3-a234ad43f38b",
+      "6221e80a-5586-5403-8729-524592059bb6",
+      "7a237bf4-4d70-5b65-9462-1191c106f3fc",
+      "97d48659-1472-56cf-9022-95eddafee15d",
+      "b065ade1-7746-5010-b7b8-089859cc77f8",
+      "ce97deae-26cb-5f44-b463-e14c9c65e956",
+      "e4d0c5a6-4e08-5324-b28f-0e07ef00358e"
+    ],
+    "backend": "server",
+    "model": "Qwen/Qwen3.8-27B-FP8",
+    "base_url": "http://127.0.0.1:8000/v1",
+    "thinking": false,
+    "max_tokens": 8192,
+    "temperature": null,
+    "seed": 0,
+    "use_prior_knowledge": false,
+    "attempts": 1,
+    "input_tokens": 6909,
+    "output_tokens": 4775,
+    "warnings": [],
+    "created": "2026-12-08T14:26:43",
+    "system_prompt": "You write game rulebooks for SCALAR, a system in which a language model reads a game's rulebook, proposes skills for a reinforcement learning agent, and works out each skill's requirements (what must be in the inventory or nearby for it to succeed), consumption (what it uses up) and gains. SCALAR usually reads a hand-written game manual. Here you write that manual from summaries of gameplay clips, so it should hold the rules the clips show, stated precisely enough that requirements, consumption and gains can be read straight off them.",
+    "user_prompt": "Below are summaries of 20 short Crafter gameplay clips. Write a rulebook for the game based on them.\n\n<state_names>\nSCALAR maps a rulebook's wording onto these names, so use them where they fit. They are only names and say nothing about how the game works, so don't write a rule just because a name exists.\n\nInventory items: wood, stone, coal, iron, diamond, sapling, wood_pickaxe, stone_pickaxe, iron_pickaxe, wood_sword, stone_sword, iron_sword\nPlayer status: health, food, drink, energy, is_sleeping, light_level\nBlocks: grass, water, stone, tree, wood, path, coal, iron, diamond, crafting_table, furnace, sand, lava, plant, ripe_plant\nCreatures: zombie, cow, skeleton\nActions: noop, move_left, move_right, move_up, move_down, do, sleep, place_stone, place_table, place_furnace, place_plant, make_wood_pickaxe, make_stone_pickaxe, make_iron_pickaxe, make_wood_sword, make_stone_sword, make_iron_sword\nAchievements: collect_wood, place_table, eat_cow, collect_sapling, collect_drink, make_wood_pickaxe, make_wood_sword, place_plant, defeat_zombie, collect_stone, place_stone, eat_plant, defeat_skeleton, make_stone_pickaxe, make_stone_sword, wake_up, place_furnace, collect_coal, collect_iron, collect_diamond, make_iron_pickaxe, make_iron_sword\n</state_names>\n\n<clip_summaries>\n<clip id=\"048deb34-c523-5a27-aa03-73999d4be943\">\n*   **Status Change:** The hunger bar (meat icon) drops from 8 to 7.\n*   **Inventory Change:** The green food item count drops from 5 to 4.\n*   **Movement:** The player continues moving south into a darker, night-time area with more dark ground patches.\n</clip>\n<clip id=\"05e3c075-ed00-5647-b230-f9c336c88a41\">\n*   The player places a second workbench to the right of the first one.\n*   The inventory count for the wooden plank block (first item in the resource row) drops from 6 to 4.\n*   The player moves south (downwards), passing a row of trees.\n*   The player's hunger level (the brown icon) drops from 9 to 8.\n*   As the player approaches a body of blue water, the water level (blue drop icon) increases from 3 to 4.\n*   While standing near the water, the player's wood count (plank icon) increases from 4 to 5, and then to 6.\n*   The energy level (lightning bolt icon) decreases from 8 to 7 during this time.\n*   A tree located to the left of the player's initial position disappears from the world, which aligns with the wood count increasing.\n*   A patch of sand-colored terrain appears to the right of the water in the later frames.\n*   The health (heart) remains at 1, and the stone and ore counts (7 and 5) remain unchanged throughout the sequence.\n</clip>\n<clip id=\"0658141e-13a9-5c64-b4d5-12b06a70204b\">\n*   **Chopping Trees:** The player repeatedly uses an axe on trees. As trees are chopped, the number of trees in the world decreases and the \"Wood\" (brown block icon) inventory count increases.\n*   **Inventory Changes:**\n    *   **Wood:** Increases from 8 to 9, then drops to 7, 6, and 5 as the player uses it.\n    *   **Picks:** The count of stone picks increases from 1 to 2.\n*   **Status Bars:**\n    *   **Food (Meat icon):** Decreases from 5 to 4.\n    *   **Water (Drop icon):** Decreases from 3 to 2, then to 1.\n    *   **Health (Heart):** Remains constant at 9.\n    *   **Stamina (Green icon):** Decreases from 2 to 1.\n*   **Environment:** The scene darkens significantly over the sequence of frames, suggesting a day/night cycle or the start of night.\n</clip>\n<clip id=\"0974648f-844f-5d41-b9c6-b9d3acbf65c3\">\n*   The player is standing next to a stone campfire with a fire burning inside.\n*   A brown and white dog-like creature (wolf) is present in the lower right area of the screen. It moves around but does not appear to attack the player.\n*   In frame 6, a grey, humanoid skeleton-like enemy appears to the north of the player.\n*   The player's health drops from 8 to 6 between frames 5 and 6, coinciding with the appearance of the first skeleton.\n*   More skeletons appear in the area (frames 9-10), surrounding the player.\n*   The player's health continues to drop from 6 to 4, then to 2, as the skeletons remain nearby.\n*   **Health (Heart):** Starts at 8. Drops to 6 after the first skeleton appears. Drops to 4 as more skeletons appear. Drops to 2 in the final frames.\n*   **Hydration (Water Drop):** Starts at 2. Drops to 1 in frame 9 (around the time the skeletons appear).\n*   **Food (Green Leaf):** Starts at 5. Drops to 4 in frame 13.\n*   **Wood (Log):** Remains constant at 2.\n*   **Stone (Rock):** Remains constant at 8.\n*   **Inventory (Bottom):**\n    *   Stone: 3 (constant).\n    *   Wooden Picks/Axes: 1, 1, 1 (constant).\n    *   Stone Swords: 1, 1 (constant).\n*   The terrain is a flat green grass field with a small grey rocky outcrop visible in the top right corner in later frames.\n</clip>\n<clip id=\"0c314f4d-fd4c-580c-96f8-9c2751271226\">\n*   The player starts with 7 wood.\n*   The wood count decreases from 7 to 6, and the wooden pickaxe count increases from 1 to 2.\n*   The wood count drops from 6 to 5, and the sword count increases from 1 to 2.\n*   The wood count drops from 5 to 4, and the pickaxe count goes from 2 to 3.\n*   The wood count drops from 4 to 3, and the sword count goes from 2 to 3.\n*   The wood count drops from 3 to 1, and the sword count goes from 3 to 4.\n*   The final wood count (1) disappears, and the sword count becomes 5.\n*   In the final frame, the player's inventory shows 0 wood, 5 swords, and 2 pickaxes.\n*   The player is standing next to a tree. A small white \"pop\" or particle effect appears near the tree, suggesting the player is chopping wood.\n*   The player is standing near the gray/rocky area. A similar white particle effect appears near a rock formation, suggesting the player is mining stone.\n*   The inventory shows a steady increase in stone (gray block icon) from 7 to 8 during the period when the player is near the rocks.\n*   Health (Red Heart): Starts at 1. Increases to 2 in frame 5.\n*   Food (Brown Icon): Starts at 4. Decreases to 3 in frame 4.\n*   Water (Blue Drop): Starts at 8. Decreases to 7 in frame 7.\n*   Energy/Stamina (Green Bolt): Starts at 7. Decreases to 6 in frame 13.\n*   The player is on a grassy area bordered by a gray, rocky terrain.\n*   There is a tree in the bottom right corner of the screen.\n*   There are three large, dark, circular objects on the gray terrain to the left of the player.\n*   There is a crafting table or workbench visible in the upper right area, next to the player.\n*   The player character (blue shirt, yellow hair) moves slightly around the crafting table and the border of the grass/rock terrain.\n</clip>\n<clip id=\"11211453-13b8-5850-8d25-2877f31df644\">\n*   **Movement and Orientation:** The player character starts on a grassy tile near a body of water and a sandy/stone area.\n*   **Inventory Changes:**\n    *   The quantity of the grey stone block in the inventory increases from 5 to 6.\n*   **Status Bar Changes:**\n    *   **Health (Heart icon):** Remains constant at 4.\n    *   **Food (Meat icon):** Remains constant at 7.\n    *   **Water (Drop icon):** Decreases from 7 to 6, and then to 5.\n    *   **Energy (Leaf icon):** Decreases from 6 to 5.\n    *   **XP (Green bar):** Remains constant at 9.\n    *   **Stone (Block icon):** Increases from 5 to 6.\n    *   **Wood (Log icon):** Remains constant at 3.\n</clip>\n<clip id=\"1463be49-c470-5a7b-8015-44ba43708e1c\">\n*   The player's health (heart icon) drops from 5 to 4.\n*   The player's water/hydration (droplet icon) drops from 5 to 4.\n*   The player's health drops to 3, and their water drops to 3.\n*   The player moves north (upwards) into a grey stone area.\n*   The player's health (red heart icon) starts at 5, and hydration (blue drop icon) starts at 5.\n</clip>\n<clip id=\"15885d1d-aa71-5e0b-a639-4af74d53e709\">\n*   **Frame 1 to 2:** The count of the first tool (stick/axe) increases from 1 to 2, and a new tool (pickaxe) appears with a count of 1.\n*   **Frame 5 to 6:** The count of the wood resource in the inventory drops from 6 to 4.\n*   **Frame 6 to 7:** The count of the grey stone resource in the inventory drops from 3 to 2.\n*   **Frame 7 to 8:** The player character's sprite changes appearance. The head changes from blue to yellow, and the body turns grey. (This suggests an equipment change or a status effect).\n*   **Frame 8 to 9:** The player character's sprite reverts to its original blue-headed, blue-bodied appearance.\n*   **Frame 9 to 10:** The wood count drops from 4 to 3.\n*   **Frame 10 to 11:** The first tool count (stick/axe) increases from 2 to 3.\n*   **Frame 11 to 12:** The wood count drops from 3 to 2.\n*   **Frame 12 to 13:** The blue water drop icon disappears from the status bar again.\n*   **Frame 13 to 14:** The blue water drop icon disappears. The first tool count increases from 3 to 4. A new tool (brown stick) with a count of 1 appears in the inventory.\n*   **Frame 14 to 15:** The green leaf icon (energy/stamina) count drops from 8 to 7. The wood count drops from 2 to 1. The grey stone count increases from 2 to 3.\n</clip>\n<clip id=\"1829174b-dc79-5721-94f3-8c45297528af\">\n*   The scene is divided into distinct vertical strips: a green grassy area on the left, a grey stone/gravel area in the middle, and a brown dirt area on the right.\n*   In the grassy area, there are three small trees.\n*   A green humanoid creature (zombie-like) is present.\n*   The player engages the creature in combat.\n*   The player moves from the grass onto the stone block, and then further right onto the grey stone terrain.\n*   **Wood (Brown plank icon):** Starts at 7. Drops steadily: 7 $\\rightarrow$ 5 (frame 3) $\\rightarrow$ 4 (frame 4) $\\rightarrow$ 3 (frame 5) $\\rightarrow$ 2 (frame 6) $\\rightarrow$ 1 (frame 12).\n*   **Food (Meat icon):** Starts at 5. Drops to 4 in frame 8. Remains at 4.\n*   **Water (Blue Drop):** Starts at 7. Drops to 6 in frame 2. Remains at 6.\n*   **Energy/Other (Green Leaf/Lightning):** Starts at 9. Drops to 8 in frame 11. Remains at 8.\n</clip>\n<clip id=\"18ad041a-ec79-5193-b76d-cfa57ecc8ad5\">\n*   The player starts standing on a grassy patch surrounded by grey rock, with a small wooden structure (a hut?) directly beneath them.\n*   The player moves away from the hut, heading south-east across the grass.\n*   The player approaches a sandy beach area adjacent to blue water on the right side of the map.\n*   The animal remains in the same spot throughout the entire sequence, even during the night.\n*   **Health (Red Heart):** Remains constant at 4 throughout the sequence.\n*   **Thirst (Blue Drop):** Starts at 8, drops to 7 in the 10th frame (when the screen darkens), and stays at 7.\n*   **Food (Green Fork/Knife):** Starts at 8, increases to 9 in the 14th frame.\n*   **Wood (Brown Plank):** The count remains at 2.\n*   **Stone (Grey Rock):** The count fluctuates. It starts at 4, increases to 5 in the 2nd frame, and stays at 5.\n*   **Meat (Orange/Red Item):** The count remains at 9.\n*   The scene is bright (daytime) for the first 9 frames.\n*   Starting with the 10th frame, the screen becomes very dark, indicating it is now night.\n*   The darkness persists until the 14th frame.\n*   In the 15th frame, the screen brightens again, returning to the daytime lighting.\n</clip>\n<clip id=\"028c935e-6023-58dc-ac9e-8a6f1da4f413\">\n*   The player moves from a sandy/dirt path onto a grassy area with trees, and eventually travels to a darker, grey/blue area.\n*   The wood count starts at 9.\n*   The wood count drops to 8, and a new item (axe/pickaxe/stick) appears with a count of 1.\n*   The wood count drops to 7, and the new item count increases to 2.\n*   A new grey \"Stone\" item appears in the inventory with a count of 1.\n*   Food (Brown icon): Decreases from 4 to 3.\n*   Water (Blue icon): Decreases from 8 to 7, then to 6.\n*   Health (Heart icon): Increases from 5 to 6.\n</clip>\n<clip id=\"215c49c8-7c21-576f-a6bd-04d436f910d6\">\n*   **Frames 3 to 9:** The player walks north, moving away from the initial tree and lava patch, and crosses from the green grass area onto a grey stone/dirt area.\n*   **Frames 10 to 15:** The screen becomes very dark, indicating the start of the night cycle or a time-of-day transition.\n*   **Water:** The water status drops from `9` to `8`.\n*   **Wood:** The wood count increases from `2` to `3`.\n*   **Food:** The food count decreases from `7` to `6`.\n</clip>\n<clip id=\"344de4fe-645f-582e-93a3-ecd3746741bc\">\n*   **Initial Setup:** The player stands on a grassy area next to a crafting station (workbench). They have a wooden sword equipped and 8 wood in their inventory.\n*   **Resource Gathering:** The player moves south, away from the skeleton. They approach and attack a tree.\n*   **Health (Red Heart):** Remains constant at 2.5 throughout the entire sequence.\n*   **Food (Brown Meat):** Remains constant at 5.\n*   **Water (Blue Drop):** Remains constant at 1.\n*   **Stamina (Green Lightning):** Drops from 3 to 2 after the player performs the first attack action. It stays at 2 for the rest of the frames.\n*   **Terrain & Objects:**\n    *   **Grass/Forest:** The primary terrain. Trees are scattered and can be harvested.\n    *   **Rock/Stone Area:** Located to the north and west, inhabited by skeletons.\n    *   **Workbench:** A crafting station placed on the grass.\n    *   **Skeleton:** A hostile enemy found in the rocky area. It drops resources upon death.\n    *   **Tree:** A renewable resource that drops wood when attacked.\n</clip>\n<clip id=\"48f733b9-9c20-52d6-b4e3-a234ad43f38b\">\n*   The player stands at the border between a grassy area and a grey, rocky area.\n*   **Food (Meat icon):** The count decreases from 7 to 6.\n*   **Water (Droplet icon):** The count decreases from 2 to 1.\n*   **Health (Heart icon):** The count drops from 1 to 0 (the icon disappears).\n*   The creature moves closer to the player.\n*   In the final frame, the creature is directly adjacent to the player, and the player's health bar disappears, implying the creature killed the player.\n</clip>\n<clip id=\"6221e80a-5586-5403-8729-524592059bb6\">\n*   **Movement and Terrain:** The player character starts on a sandy beach adjacent to a grey stone area and blue water. They walk north into a grassy area, passing by a bush with red berries.\n*   **Inventory Changes (Water):** As the player moves from the beach into the grass (frames 4 to 5), the blue droplet icon (thirst/water) changes from `5` to `6`.\n*   **Inventory Changes (Health):** In the grassy area, the red heart icon (health) changes from `1` to `2` (frames 10 to 11).\n*   **Inventory Changes (Water):** The blue droplet icon decreases from `6` to `5` (frames 13 to 14).\n</clip>\n<clip id=\"7a237bf4-4d70-5b65-9462-1191c106f3fc\">\n*   The player is standing next to a crafting table and a campfire.\n*   The wood count in the inventory decreases from 3 to 1.\n*   The stone count in the inventory decreases from 7 to 5.\n*   A grey, wolf-like creature enters the screen from the top right corner in the 13th frame.\n*   It moves towards the center of the map, approaching the player and the placed mannequin.\n*   **Health:** Starts at 9. Drops to 7, then 6, and finally 4.\n*   **Hunger:** Starts at 7. Drops to 6, then 5.\n*   **Thirst:** Starts at 8. Drops to 7, then 6.\n*   **Energy (Lightning bolt):** Starts at 3. Drops to 2.\n</clip>\n<clip id=\"97d48659-1472-56cf-9022-95eddafee15d\">\n*   **Crafting:** The player crafts an item. The Wood count drops from 2 to 1, and a new item (a brown stick-like tool) appears in the inventory with a quantity of 1.\n*   **Consumption:** The Food count drops from 2 to 1, and the Water count drops from 9 to 8.\n*   **Combat:** A grey humanoid enemy on the left fires projectiles at the player. The player moves slightly and appears to fire projectiles back.\n*   **Movement:** The player moves away from the crafting station, walking north into the grass area.\n*   **Animal Encounter:** A brown dog-like animal appears in the top right corner of the screen.\n*   **Status Changes:** As the player moves away from the station, their Health increases from 4 to 5, and Energy drops from 2 to 1.\n*   **Combat Engagement:** The player turns to face the grey enemy. The enemy continues to fire projectiles (visible as white dots moving right).\n*   **Final State:** The player stands in the grass, facing the enemy to the southwest. The Water count drops from 8 to 7. The Food count drops from 1 to 0 (the icon disappears). The Health remains at 5. The Energy remains at 1.\n</clip>\n<clip id=\"b065ade1-7746-5010-b7b8-089859cc77f8\">\n*   The player stands on a grassy area next to a grey stone region.\n*   The player moves to the grey stone area and attacks the grey block to the right.\n*   The stone block is broken, and the player's inventory updates to show one stone.\n*   The player is next to a newly placed crafting table.\n*   The wood count in the inventory drops from 3 to 0, and the sword count increases from 1 to 2, suggesting the player crafted a second sword using the wood.\n*   The player's health (red icon) increases from 8 to 9, and later drops to 7.\n*   The water (blue drop) stat decreases from 4 to 3.\n*   A grey humanoid creature appears on the left side of the screen.\n*   The creature moves rightward and approaches the player.\n*   The creature disappears from the screen after taking damage.\n</clip>\n<clip id=\"ce97deae-26cb-5f44-b463-e14c9c65e956\">\n* The player faces a \"workbench\" (a wooden block with a hammer and wrench icon).\n* The wood inventory count drops from 2 to 0 (the icon disappears).\n* A new green leaf/plant icon appears in the inventory with a count of 3.\n* The player's health bar (red heart) drops from 8 to 7.\n* The player turns around to face down (south).\n* The player's water bar (blue drop) drops from 6 to 5.\n* A tree appears in the bottom right corner of the visible area.\n* A second tree appears next to the first one in the bottom right.\n* A patch of light brown sand/terrain appears in the top right corner.\n* A new inventory slot appears on the far right containing a green sprout/plant icon with a count of 1.\n* The player places the green sprout from their inventory into the grass directly to their right.\n* The sprout icon disappears from the inventory.\n* The player's health bar drops from 7 to 6.\n* A brown and white dog remains stationary in the upper right area of the screen for the duration of the clip.\n</clip>\n<clip id=\"e4d0c5a6-4e08-5324-b28f-0e07ef00358e\">\n*   The player starts with a \"blue drop\" (water) icon and a count of 1.\n*   The \"blue drop\" icon disappears from the HUD, and the \"meat/food\" count drops from 4 to 3.\n*   The \"green leaf\" (energy/stamina) count drops from 5 to 4.\n*   The player moves from the grey area onto a patch of green grass.\n*   The \"grey block\" (stone) count drops from 3 to 2 around the same time the wood appears.\n*   The animal stays in a general area to the right, sometimes visible and sometimes obscured by darkness or the player's movement. It does not appear to interact directly with the player.\n*   **Health (Red Heart):** Remains at 4 throughout the sequence.\n*   **Food (Meat):** Drops from 4 to 3.\n*   **Water (Blue Drop):** Drops from 1 to 0 (icon disappears).\n*   **Energy (Green Leaf):** Drops from 5 to 4.\n*   **Inventory:**\n    *   Stone (grey block): 3 $\\rightarrow$ 2.\n    *   Wood (brown bar): 0 $\\rightarrow$ 1.\n    *   Other items (blue crystal, pickaxe, axe) remain at 1.\n    *   Two other resources (black and orange blocks) remain at 6.\n</clip>\n</clip_summaries>\n\nWriting the rules:\n- Put each rule in the section it belongs to, as one self-contained sentence that makes sense without the clips. Don't mention clips or summaries in the rule itself.\n- For anything that uses or produces items, state what is required, what is used up and what is gained, with quantities where the summaries give them. Where they don't, say the quantity is unknown instead of guessing.\n- Mark a rule \"observed\" if a summary describes it directly, and \"inferred\" if it follows from what the summaries show without any of them saying so. An inferred rule should say what is uncertain about it. In evidence, list the ids of the clips that support the rule.\n- Base every rule on the summaries, not on what you know about Crafter, Minecraft or similar games: the rulebook should hold only what the clips show.\n- Summaries can be wrong or disagree with each other: they may come from automatic captioning, or from footage imagined by a world model. Prefer rules that several clips agree on, and put contradictions and important unknowns in open_questions.\n- Leave a section's list empty if the clips show nothing about it.\n\n<output_format>\nAnswer with one JSON object and nothing else, in this form:\n{\n  \"overview\": \"<two or three sentences on what the game is and what the player works toward, as far as the clips show>\",\n  \"sections\": {\n    \"world\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...],\n    \"survival\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...],\n    \"creatures\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...],\n    \"resources\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...],\n    \"crafting_and_placing\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...],\n    \"plants\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...],\n    \"actions\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...],\n    \"achievements\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...],\n    \"episode_end\": [{\"rule\": \"...\", \"basis\": \"...\", \"evidence\": [\"<clip id>\", ...]}, ...]\n  },\n  \"open_questions\": [\"<a contradiction between clips, or an important unknown>\", ...]\n}\n\nEach rule has:\n- \"rule\": one self-contained sentence stating the rule\n- \"basis\": one of \"observed\", \"inferred\"\n- \"evidence\": a list of the ids of the clips that support the rule\n\nThe sections, and what belongs in each:\n- \"world\": Terrain, materials and objects, and where they are found\n- \"survival\": Health, food, drink and energy: what lowers and restores them\n- \"creatures\": Creatures, how they behave, and fighting them\n- \"resources\": How each resource is collected, including any tool it needs\n- \"crafting_and_placing\": Making tools and placing objects: what must be nearby or in the inventory, what is used up, and what is gained\n- \"plants\": Collecting, placing, growing and eating plants\n- \"actions\": What the actions do, how moving and facing work, and what blocks movement\n- \"achievements\": Which events unlock which achievements\n- \"episode_end\": What ends an episode\n</output_format>"
+  }
+}
