@@ -5,12 +5,16 @@ its usual 64 px observations, memory kept through the episode). Each 2-second
 window becomes a clip, and private/<id>.json holds the game state of every frame
 in the format score_vlm.py reads (record_eval_clips.describe, with "view").
 
-Outputs (each a folder that describe_clips.py and score_vlm.py take as is):
-  <out>/agent/    the game rendered at --render_size (default 576)
-  <out>/real64/   (--dreams) the same windows at the 64 px the agent sees, upscaled
-  <out>/dream/    (--dreams) the world model's dream of each window: decoded start
-                  frame, then imagined from the same actions; scored against the real
-                  window's ground truth, so errors include where the dream drifts
+Outputs (each folder has batch.json, manifest.jsonl and private/, so clipstore
+ingest takes it as is; describe_clips.py takes a clips/ folder and score_vlm.py
+takes the folder holding private/):
+  <out>/agent/clips/          the game rendered at --render_size (default 576)
+  <out>/paired/real/clips/    (--dreams) the same windows at the 64 px the agent sees, upscaled
+  <out>/paired/dream/clips/   (--dreams) the world model's dream of each window: decoded start
+                              frame, then imagined from the same actions. Both share
+                              paired/private/, so dreams are scored against the real
+                              window and errors include where the dream drifts.
+  The paired layout is dream_clips.py's, so the clip store links each dream to its real clip.
 
     python VLM_Model/eval/record_agent_clips.py --checkpoint=<run>/logdir/ckpt \\
         --out=agent_clips --episodes=3 --clips=100 --dreams
@@ -65,27 +69,32 @@ def play_episode(agent, env, render_size, snap_every, max_steps):
 
 
 class Folder:
-  """One output folder: clips/, private/, manifest.jsonl, batch.json."""
+  """One batch: batch.json, manifest.jsonl, private/, and clips/ (or <sub>/clips/)."""
 
-  def __init__(self, path, args, passthrough, source, ckpt_name):
-    self.path, self.source, self.ckpt, self.fps = path, source, ckpt_name, args.fps
-    (path / "clips").mkdir(parents=True, exist_ok=True)
+  def __init__(self, path, args, passthrough, ckpt_name):
+    self.path, self.ckpt, self.fps = path, ckpt_name, args.fps
     (path / "private").mkdir(parents=True, exist_ok=True)
     write_batch_info(path, "record_agent_clips", args, passthrough, seed=args.seed,
-                     policy="dreamer", world_model_checkpoint=ckpt_name, source=source)
+                     policy="dreamer", world_model_checkpoint=ckpt_name)
     self.manifest = open(path / "manifest.jsonl", "a")
 
-  def write(self, clip_id, frames, actions, private, extra=None):
-    write_mp4(self.path / "clips" / f"{clip_id}.mp4", frames, self.fps)
-    public = {"clip_id": clip_id, "source": self.source, "policy": "dreamer",
-              "world_model_checkpoint": self.ckpt, "env": {"name": "crafter"},
+  def write(self, clip_id, frames, actions, private, source, sub="", extra=None, frame_size=64):
+    clips = pathlib.Path(sub) / "clips"
+    (self.path / clips).mkdir(parents=True, exist_ok=True)
+    write_mp4(self.path / clips / f"{clip_id}.mp4", frames, self.fps)
+    public = {"clip_id": clip_id, "source": source, "policy": "dreamer",
+              "world_model_checkpoint": self.ckpt,
+              "env": {"name": "crafter", "frame_size_px": [frame_size, frame_size],
+                      "seed": private["start"]["crafter_seed"],
+                      "episode_index": private["start"]["crafter_episode"],
+                      "start_step": private["start"]["step"]},
               "fps": self.fps, "n_frames": len(frames), "video_size_px": list(frames[0].shape[:2]),
               "actions": [int(a) for a in actions],
               "action_names": list(crafter.constants.actions), **(extra or {})}
-    (self.path / "clips" / f"{clip_id}.json").write_text(json.dumps(public, indent=1))
+    (self.path / clips / f"{clip_id}.json").write_text(json.dumps(public, indent=1))
     (self.path / "private" / f"{clip_id}.json").write_text(json.dumps({"clip_id": clip_id, **private}))
-    self.manifest.write(json.dumps({"clip_id": clip_id, "mp4": f"clips/{clip_id}.mp4",
-                                    "json": f"clips/{clip_id}.json"}) + "\n")
+    self.manifest.write(json.dumps({"clip_id": clip_id, "mp4": f"{clips}/{clip_id}.mp4",
+                                    "json": f"{clips}/{clip_id}.json"}) + "\n")
     self.manifest.flush()
 
 
@@ -114,15 +123,14 @@ def main():
   cp.load(str(ckpt), keys=["agent"])
   env = rc.dreamer_main.make_env(config, 0, seed=args.seed)
 
-  folders = {"agent": Folder(out / "agent", args, passthrough, "policy_rollout", ckpt.name)}
+  folders = {"agent": Folder(out / "agent", args, passthrough, ckpt.name)}
   if args.dreams:
     import jax
     import ninjax as nj
     import dream_clips as dc
     dream_fn = jax.jit(nj.pure(dc.make_dream_fn(agent.model)))
     reset_flag = jax.device_put(np.zeros((1,), bool))
-    folders["real64"] = Folder(out / "real64", args, passthrough, "policy_rollout", ckpt.name)
-    folders["dream"] = Folder(out / "dream", args, passthrough, "world_model_dream", ckpt.name)
+    folders["paired"] = Folder(out / "paired", args, passthrough, ckpt.name)
   up64 = args.render_size // 64  # show 64 px frames at about the same size as the renders
 
   written = 0
@@ -143,19 +151,23 @@ def main():
                            "achievements": states[0]["achievements"]},
                  "died": bool(died), "frames": states}
       clip_id = f"{run_tag}_ep{episode:04d}_t{start:05d}"
-      folders["agent"].write(clip_id, ep["render"][start:end], actions, private)
+      folders["agent"].write(clip_id, ep["render"][start:end], actions, private, "policy_rollout",
+                             frame_size=args.render_size)
       if args.dreams:
-        folders["real64"].write(clip_id, [upscale(f, up64) for f in ep["obs"][start:end]],
-                                actions, private, {"paired_dream_clip_id": clip_id})
+        folders["paired"].write(clip_id, [upscale(f, up64) for f in ep["obs"][start:end]],
+                                actions, private, "policy_rollout", "real",
+                                {"paired_dream_clip_id": clip_id})
         dyn_c, dec_c = (dc.batch_carry(c) for c in ep["snaps"][start])
         seed = args.seed * 100003 + episode * 10007 + start
         window = [a if a >= 0 else 0 for a in actions]  # a final no-op where the episode ended
         _, dream = dream_fn(agent.policy_params, dyn_c, dec_c,
                             jax.device_put(np.asarray(window, np.int32)), reset_flag,
                             seed=jax.device_put(np.array([seed, seed], np.uint32)))
-        folders["dream"].write(clip_id, [upscale(f, up64) for f in dc.to_uint8(dream)], actions,
-                               {**private, "ground_truth": "the real window this dream follows"},
-                               {"paired_real_clip_id": clip_id})
+        folders["paired"].write(clip_id, [upscale(f, up64) for f in dc.to_uint8(dream)], actions,
+                                private, "world_model_dream", "dream",
+                                {"paired_real_clip_id": clip_id,
+                                 "frame_0": "decoded posterior of the real start frame",
+                                 "frames_1_on": "imagined from the same actions the real agent took"})
       written += 1
   print(f"done: {written} windows -> {', '.join(str(f.path) for f in folders.values())}")
 
