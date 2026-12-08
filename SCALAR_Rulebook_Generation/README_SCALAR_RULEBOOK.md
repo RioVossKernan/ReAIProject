@@ -1,6 +1,6 @@
 # SCALAR Rulebook Generation from Clip Summaries
 
-`generate_scalar_rulebook.py` gives text summaries of Crafter gameplay clips to an open-weight language model (by default `Qwen/Qwen3-1.7B`) and has it write a game rulebook for [SCALAR](https://arxiv.org/abs/2603.09036). In SCALAR, a language model reads a game rulebook, proposes skills for a reinforcement learning agent, and then works out what each skill requires, what it uses up, and what it gains. This script writes that rulebook from what the clips show.
+`generate_scalar_rulebook.py` gives text summaries of Crafter gameplay clips to an open-weight language model (by default [`Qwen/Qwen3.8-27B`](https://huggingface.co/Qwen/Qwen3.8-27B)) and has it write a game rulebook for [SCALAR](https://arxiv.org/abs/2603.09036). In SCALAR, a language model reads a game rulebook, proposes skills for a reinforcement learning agent, and then works out what each skill requires, what it uses up, and what it gains. This script writes that rulebook from what the clips show.
 
 The output follows [SCALAR/rulebooks/README.md](SCALAR/rulebooks/README.md): a plain Markdown file in `SCALAR/rulebooks/`, named `vlm_*.md`, that you select with `run.rulebook=rulebooks/<file>.md`. The script also records which clips support each rule, so you can check every rule against the clips.
 
@@ -10,14 +10,16 @@ The output follows [SCALAR/rulebooks/README.md](SCALAR/rulebooks/README.md): a p
 
 No API key or account is needed. The model runs in one of two ways, chosen with `--backend`:
 
-- **`hf` (default):** the script loads the model itself with Hugging Face `transformers`. This needs `torch` and `transformers` (both in `requirements.txt`; Qwen3 needs `transformers>=4.51`), and `accelerate` if the model should be spread over several GPUs. The model is downloaded from Hugging Face on first use. Qwen models are not gated, so no Hugging Face token is needed. The default model is a 4 GB download (once; later runs use the cache) and needs about 5 GB of GPU memory in bf16, so it fits most GPUs and any Apple-silicon Mac. It also runs on the CPU, but slowly. Run it from the project root with the project's Python environment, not SCALAR's `.venv`.
+- **`hf` (default):** the script loads the model itself with Hugging Face `transformers`. This needs `torch` and `transformers` (both in `requirements.txt`), and `accelerate` if the model should be spread over several GPUs. The default model's architecture (`qwen3_5`) needs a recent `transformers`; it was checked with 5.7.0. The model is downloaded from Hugging Face on first use. Qwen models are not gated, so no Hugging Face token is needed. The default model is a **56 GB** download (once; later runs use the cache) and needs about 60 GB of GPU memory in bf16: an 80 GB GPU, or two 48 GB GPUs with `accelerate`. It does not fit a laptop; there, pass a small model such as `--model Qwen/Qwen3-1.7B` (4 GB, about 5 GB of memory, runs on any Apple-silicon Mac). Run it from the project root with the project's Python environment, not SCALAR's `.venv`.
 - **`server`:** the script sends one request to an OpenAI-compatible server that is already running, such as vLLM (which SCALAR's own `llm` settings use) or Ollama. This needs no extra Python packages, and the model's memory belongs to the server. The server is asked to keep its answer to the rulebook's JSON schema.
 
   ```bash
-  # vLLM, in its own environment (SCALAR/requirements_llm.txt)
-  vllm serve Qwen/Qwen3-4B-Instruct-2507 --max-model-len 32768
+  # vLLM, in its own environment (SCALAR/requirements_llm.txt). The FP8 build of the
+  # default model fits one 48 GB GPU; the prompts are text only, so allow no images
+  vllm serve Qwen/Qwen3.8-27B-FP8 --max-model-len 32768 \
+      --limit-mm-per-prompt '{"image": 0, "video": 0}'
   python generate_scalar_rulebook.py --summaries clip_summaries.json --backend server \
-      --model Qwen/Qwen3-4B-Instruct-2507
+      --model Qwen/Qwen3.8-27B-FP8
 
   # Ollama: its default context is too short for the prompt, so raise it when starting the server
   OLLAMA_CONTEXT_LENGTH=32768 ollama serve
@@ -27,6 +29,24 @@ No API key or account is needed. The model runs in one of two ways, chosen with 
   ```
 
   If the server was started with an API key (`vllm serve ... --api-key`), put the key in `LLM_API_KEY`, the variable SCALAR's config also uses.
+
+### Running the default model on OSCAR
+
+`oscar/vlm_job.sh` serves any model with vLLM in the job, waits until it is healthy, and runs a command against it, so it also serves the rulebook model. It uses the VLM image and the `$vlm_binds` setup from [Running the VLM](../oscar/README.md#running-the-vlm-rulebook-from-gameplay-clips). Jobs run offline, so download the weights first:
+
+```bash
+source oscar/env.sh
+oscar/vlm_download.sh Qwen/Qwen3.8-27B-FP8          # about 30 GB, CPU job
+REAI_BINDS=$vlm_binds oscar/submit.sh -n rulebook-llm -g 1 --gpu-type l40s -c 8 -m 64G \
+  -t 01:00:00 --sif ~/reai/images/reai-vlm.sif -- \
+  env VLM_MODEL=Qwen/Qwen3.8-27B-FP8 VLM_MAX_IMAGES=0 bash oscar/vlm_job.sh bash -c \
+  'python3 SCALAR_Rulebook_Generation/generate_scalar_rulebook.py --summaries clip_summaries.json \
+     --backend server --base_url "$VLM_BASE_URL" --model "$VLM_MODEL"'
+```
+
+Set `VLM_*` variables after `--`, with `env`, as above: the job starts the container with `--cleanenv`, so variables set before `oscar/submit.sh` don't reach it, and the job would serve the default VLM instead. The job runs in the repo checkout, so `--summaries` is relative to it (copy the summaries there first), and the rulebook is written to the checkout's `SCALAR/rulebooks/`.
+
+The server backend needs only Python's standard library, so the script runs in the vLLM image as is. This setup has not been run on OSCAR yet; the pinned image is vLLM 0.32.0, and if its log (`vllm.log` in the run directory) says the `Qwen3_5ForConditionalGeneration` architecture is unknown, that vLLM is too old for this model. For `--thinking`, add `VLM_SERVE_ARGS="--reasoning-parser qwen3"`.
 
 To see the prompt without running the model, use `--print_prompt`.
 
@@ -92,10 +112,10 @@ Clip ids must be unique. Entries with an empty summary are skipped, with a warni
 | `--output` | `SCALAR/rulebooks/vlm_<summaries name>.md` | Rulebook path; must end in `.md`. The `.json` is written next to it |
 | `--overwrite` | off | Replace an existing rulebook (see [Using the Rulebook with SCALAR](#using-the-rulebook-with-scalar)) |
 | `--backend` | `hf` | `hf`: run the model in this process with `transformers`; `server`: use a running OpenAI-compatible server (see [Running the model](#running-the-model)) |
-| `--model` | `Qwen/Qwen3-1.7B` | For `hf`, a Hugging Face model id or a local folder holding an instruction-tuned model. For `server`, the model name the server serves |
+| `--model` | `Qwen/Qwen3.8-27B` | For `hf`, a Hugging Face model id or a local folder holding an instruction-tuned model. For `server`, the model name the server serves |
 | `--base_url` | `http://localhost:8000/v1` | Server address for `--backend server` (vLLM's default; Ollama uses `http://localhost:11434/v1`) |
 | `--max_tokens` | 8192 (16384 with `--thinking`) | Maximum answer length in tokens, including any reasoning |
-| `--thinking` | off | Let a hybrid reasoning model, such as `Qwen/Qwen3-8B`, reason before it answers. The rules may be more careful, but a run takes several times longer. Models without a reasoning phase, like the default, ignore it |
+| `--thinking` | off | Let a hybrid reasoning model, such as the default, reason before it answers. The rules may be more careful, but a run takes several times longer. Models without a reasoning phase ignore it |
 | `--temperature` | the model's own | Sampling temperature; `0` for greedy decoding. By default the sampling settings the model ships with are used |
 | `--seed` | 0 | Random seed for sampling |
 | `--retries` | 2 | How many times to ask again when the answer isn't valid rulebook JSON |
@@ -121,7 +141,7 @@ The format looks like this (the rules shown are illustrations, not real output):
 ```markdown
 # Crafter rulebook (VLM, from 3 gameplay clip summaries)
 
-> Source: written by Qwen/Qwen3-1.7B on 2026-12-01 from 3 text summaries of gameplay
+> Source: written by Qwen/Qwen3.8-27B on 2026-12-01 from 3 text summaries of gameplay
 > clips (`clip_summaries.json`). It was written to contain only what the clips show.
 > Where the clips don't show a quantity, the rule says it is unknown. The clips that
 > support each rule are listed in `vlm_clip_summaries.json`.
@@ -185,10 +205,10 @@ For that reason the script won't replace an existing rulebook unless you pass `-
 
 ## Model Choice and Speed
 
-- **Model:** the default is `Qwen/Qwen3-1.7B`: open-weight (Apache 2.0), not gated, and chosen for a short first download (4 GB) and quick runs. A small model writes simpler rules and makes more mistakes, so check the rulebook against the evidence in the `.json`. Any instruction-tuned chat model that `transformers` can load works with `--model`. Where downloads are fast and the GPU is larger, as on OSCAR, larger models write more careful rules: `Qwen/Qwen3-4B-Instruct-2507` (8 GB), or `Qwen/Qwen3-8B` (16 GB) with `--thinking`. You can also use `--backend server` with a vLLM server.
-- **Reasoning:** hybrid models such as `Qwen/Qwen3-8B` can reason before they answer. That is off by default, because the reasoning usually takes most of the answer's tokens and makes a run several times longer; `--thinking` turns it on. With `--backend server`, vLLM keeps the reasoning only if it was started with `--reasoning-parser qwen3`. Otherwise the JSON schema it enforces starts the answer straight away.
-- **Context length:** the prompt grows with the number and length of the summaries. The prompt and `--max_tokens` together must fit the model's context (32,768 tokens for the default model and Qwen3-8B, 262,144 for Qwen3-4B-Instruct-2507, or the `--max-model-len` of a vLLM server). The `.json` records the token counts of each run.
-- **Speed:** the first run downloads the model once (4 GB for the default), and later runs load it from the cache. With the default model, a run on 15 clip summaries took 49 s on an Apple M5 Pro, 44 s of it generating about 2,200 tokens. `--thinking` and larger models take several times longer. A vLLM server is faster.
+- **Model:** the default is [`Qwen/Qwen3.8-27B`](https://huggingface.co/Qwen/Qwen3.8-27B): open-weight (Apache 2.0), not gated, a 27B hybrid reasoning model with a 262,144-token context. It replaced `Qwen/Qwen3-1.7B`, which was chosen for a short download rather than for careful rules. The checkpoint includes a vision encoder; the script loads it with the image-text model class, because only that class matches its weights, and sends text only. Its bf16 weights are 56 GB. The official FP8 build, `Qwen/Qwen3.8-27B-FP8`, has near-identical quality according to its card and fits one 48 GB GPU (L40S, A40, A6000) with vLLM. Any instruction-tuned chat model that `transformers` can load works with `--model`; on a laptop use `Qwen/Qwen3-1.7B` (4 GB) or `Qwen/Qwen3-4B-Instruct-2507` (8 GB). Check every rulebook against the evidence in the `.json`.
+- **Reasoning:** hybrid models such as the default can reason before they answer. That is off by default, because the reasoning usually takes most of the answer's tokens and makes a run several times longer; `--thinking` turns it on. With `--backend server`, vLLM keeps the reasoning only if it was started with `--reasoning-parser qwen3`. Otherwise the JSON schema it enforces starts the answer straight away.
+- **Context length:** the prompt grows with the number and length of the summaries. The prompt and `--max_tokens` together must fit the model's context (262,144 tokens for the default model and Qwen3-4B-Instruct-2507, 32,768 for Qwen3-1.7B, or the `--max-model-len` of a vLLM server). The `.json` records the token counts of each run.
+- **Speed:** the first run downloads the model once (56 GB for the default, about 30 GB for its FP8 build), and later runs load it from the cache. The default model's speed hasn't been measured yet. For comparison, `Qwen/Qwen3-1.7B` took 49 s on 15 clip summaries on an Apple M5 Pro, 44 s of it generating about 2,200 tokens; a 27B model is several times slower per token, and `--thinking` adds more. A vLLM server is faster than `--backend hf`.
 - **Reproducibility:** runs with the same model, seed and hardware usually give the same rulebook, although GPU arithmetic isn't fully deterministic. `--temperature 0` switches to greedy decoding.
 
 ## Troubleshooting
@@ -196,9 +216,9 @@ For that reason the script won't replace an existing rulebook unless you pass `-
 | Message | What to do |
 |---------|------------|
 | `--backend hf needs torch and transformers` | Install them (`pip install -r requirements.txt`), or use `--backend server`. |
-| `could not load <model>` | Check the model id and your network connection. A gated model, such as Llama, needs `huggingface-cli login` and accepted terms. `does not recognize this architecture` means `transformers` is too old: `pip install -U transformers`. |
+| `could not load <model>` | Check the model id and your network connection. A gated model, such as Llama, needs `huggingface-cli login` and accepted terms. `does not recognize this architecture` (or names `qwen3_5`) means `transformers` is too old: `pip install -U transformers`. |
 | `has no chat template` | `--model` is a base model. Use an instruction-tuned (chat) version. |
-| `out of memory` | Use a smaller `--model` (such as `Qwen/Qwen3-1.7B`), lower `--max_tokens`, or leave out `--thinking`. Or use `--backend server` with a server on a larger GPU. |
+| `out of memory` | The default needs about 60 GB. Serve `Qwen/Qwen3.8-27B-FP8` with vLLM and use `--backend server` (see [Running the default model on OSCAR](#running-the-default-model-on-oscar)), or use a smaller `--model` (such as `Qwen/Qwen3-1.7B`), a lower `--max_tokens`, or leave out `--thinking`. |
 | `could not reach a server at ...` | Start the server first, or check `--base_url`. It must end in `/v1`. |
 | `the server at ... answered 400` | Often the prompt plus `--max_tokens` is longer than the server's context. Lower `--max_tokens`, or restart vLLM with a larger `--max-model-len`. |
 | `the server at ... answered 401` | The server was started with an API key. Put it in `LLM_API_KEY`. |
