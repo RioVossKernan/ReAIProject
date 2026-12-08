@@ -2,7 +2,7 @@
 Rulebook Generation for SCALAR from Video Clip Summaries
 =========================================================
 
-Gives an open-weight LLM (by default Qwen/Qwen3-1.7B) text summaries of gameplay
+Gives an open-weight LLM (by default Qwen/Qwen3.8-27B) text summaries of gameplay
 clips and has it write a game rulebook for SCALAR (Self-supervised Composition
 and Learning of Skills with LLM Planning and RL, arXiv:2603.09036), in the form
 described in SCALAR/rulebooks/README.md: a plain Markdown file in
@@ -29,16 +29,21 @@ Summaries can be given as:
 
 No API key is needed. The model runs in one of two ways:
     hf      (default) in this process, with Hugging Face transformers. Needs
-            torch and transformers. The default model is a 4 GB download on
-            first use and needs about 5 GB of GPU (or Apple unified) memory.
+            torch and transformers. The default model is a 56 GB download on
+            first use and needs about 60 GB of GPU memory (an 80 GB GPU, or
+            two 48 GB GPUs with accelerate). On a laptop, pass a small --model
+            such as Qwen/Qwen3-1.7B.
     server  on an OpenAI-compatible server that is already running, such as
             vLLM (as SCALAR uses on OSCAR) or Ollama. Needs no extra packages.
+            On one 48 GB GPU, serve the default's FP8 build,
+            Qwen/Qwen3.8-27B-FP8.
 
 Usage:
     python generate_scalar_rulebook.py --summaries clip_summaries.json
     python generate_scalar_rulebook.py --summaries summaries/ --output SCALAR/rulebooks/vlm_run2.md
     python generate_scalar_rulebook.py --summaries clip_summaries.json --backend server \\
-        --base_url http://localhost:8000/v1 --model Qwen/Qwen3-4B-Instruct-2507
+        --base_url http://localhost:8000/v1 --model Qwen/Qwen3.8-27B-FP8
+    python generate_scalar_rulebook.py --summaries clip_summaries.json --model Qwen/Qwen3-1.7B
     python generate_scalar_rulebook.py --summaries clip_summaries.json --print_prompt  # no model
 """
 
@@ -83,14 +88,43 @@ SCALAR_DIR = find_scalar_dir()
 RULEBOOK_DIR = SCALAR_DIR / "rulebooks"
 INTERFACE_SPEC = SCALAR_DIR / "scalar" / "env" / "interface_spec.md"
 
-# Small, so the first download (4 GB) and each run are quick, and run without its
-# reasoning phase unless --thinking is given. Larger models write more careful
-# rules but take longer: Qwen/Qwen3-4B-Instruct-2507 (8 GB), or Qwen/Qwen3-8B
-# (16 GB) with --thinking
-DEFAULT_MODEL = "Qwen/Qwen3-1.7B"
+# Qwen3.8-27B (Apache 2.0, not gated), a hybrid reasoning model that runs without
+# its reasoning phase unless --thinking is given. Its bf16 weights are 56 GB, so
+# --backend hf needs an 80 GB GPU or two 48 GB ones; on one 48 GB GPU, serve the
+# official FP8 build (Qwen/Qwen3.8-27B-FP8) with vLLM and use --backend server.
+# Small models for a laptop: Qwen/Qwen3-1.7B (4 GB), Qwen/Qwen3-4B-Instruct-2507 (8 GB)
+DEFAULT_MODEL = "Qwen/Qwen3.8-27B"
 DEFAULT_BASE_URL = "http://localhost:8000/v1"  # SCALAR's llm.base_url (vLLM)
 API_KEY_ENV = "LLM_API_KEY"  # SCALAR's llm.api_key_env; only for servers started with a key
 SERVER_TIMEOUT_S = 3600  # one request returns the whole rulebook, which can take minutes
+
+# Sampling from a model card's recommendations, used when --temperature isn't given.
+# Matched against the lowercased model name, so the FP8 build is covered too. Only
+# for models whose shipped generation_config.json doesn't fit both modes: Qwen3.8's
+# holds its thinking settings, so without this a run without --thinking would sample
+# at temperature 1.0. presence_penalty only reaches a server; transformers has none.
+RECOMMENDED_SAMPLING: Dict[str, Dict[bool, Dict[str, float]]] = {
+    "qwen3.8-27b": {  # model card, "Best Practices"
+        True: {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.0,
+               "presence_penalty": 0.0},
+        False: {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0,
+                "presence_penalty": 1.5},
+    },
+}
+
+
+def sampling_settings(model: str, thinking: bool, temperature: Optional[float]) -> Dict[str, float]:
+    """
+    The sampling settings sent with each request: just --temperature if given,
+    else a model card's recommendation for this mode, else none (the model's own)
+    """
+    if temperature is not None:
+        return {"temperature": temperature}
+    name = model.lower()
+    for key, modes in RECOMMENDED_SAMPLING.items():
+        if key in name:
+            return dict(modes[thinking])
+    return {}
 
 
 # =============================================================================
@@ -443,16 +477,16 @@ class Reply:
 class HFBackend:
     """Runs an open-weight chat model in this process with Hugging Face transformers."""
 
-    def __init__(self, model_name: str, thinking: bool, temperature: Optional[float],
+    def __init__(self, model_name: str, thinking: bool, sampling: Dict[str, float],
                  seed: int):
         import torch
         import transformers
         from packaging import version
-        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from transformers import AutoConfig, AutoTokenizer
 
         transformers.set_seed(seed)
         self.thinking = thinking
-        self.temperature = temperature
+        self.sampling = sampling
 
         if torch.cuda.is_available():
             device = "cuda"
@@ -478,7 +512,14 @@ class HFBackend:
         if not self.tokenizer.chat_template:
             raise RuntimeError(f"{model_name} has no chat template; use an "
                                "instruction-tuned (chat) model")
-        self.model = AutoModelForCausalLM.from_pretrained(
+        # Checkpoints with a vision encoder, like Qwen3.8, load with their weights
+        # only through the image-text class (the text-only class leaves its layers
+        # uninitialised); the prompts here are text only
+        if hasattr(AutoConfig.from_pretrained(model_name), "vision_config"):
+            from transformers import AutoModelForImageTextToText as AutoModel
+        else:
+            from transformers import AutoModelForCausalLM as AutoModel
+        self.model = AutoModel.from_pretrained(
             model_name, **{dtype_arg: dtype}, **placement
         )
         if not placement:
@@ -498,12 +539,15 @@ class HFBackend:
         inputs = self.tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
         inputs = inputs.to(self.model.device)
 
-        # Without --temperature, use the sampling settings the model ships with
+        # Without sampling settings, use the ones the model ships with
         options: Dict[str, Any] = {"max_new_tokens": max_tokens}
-        if self.temperature is not None:
-            options["do_sample"] = self.temperature > 0
-            if self.temperature > 0:
-                options["temperature"] = self.temperature
+        temperature = self.sampling.get("temperature")
+        if temperature is not None:
+            options["do_sample"] = temperature > 0
+            if temperature > 0:
+                options["temperature"] = temperature
+                options.update({k: v for k, v in self.sampling.items()
+                                if k in ("top_p", "top_k", "min_p")})
         if self.tokenizer.pad_token_id is not None:
             options["pad_token_id"] = self.tokenizer.pad_token_id
 
@@ -530,11 +574,11 @@ class ServerBackend:
     """
 
     def __init__(self, base_url: str, model_name: str, thinking: bool,
-                 temperature: Optional[float], seed: int, schema: Dict[str, Any]):
+                 sampling: Dict[str, float], seed: int, schema: Dict[str, Any]):
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model_name = model_name
         self.thinking = thinking
-        self.temperature = temperature
+        self.sampling = sampling
         self.seed = seed
         self.schema = schema
 
@@ -549,9 +593,9 @@ class ServerBackend:
                 "json_schema": {"name": "rulebook", "schema": self.schema, "strict": True},
             },
         }
-        # Without --temperature, the server uses the model's own sampling settings
-        if self.temperature is not None:
-            body["temperature"] = self.temperature
+        # Without sampling settings, the server uses the model's own. vLLM takes
+        # top_k and min_p as extra fields of the request
+        body.update(self.sampling)
         if not self.thinking:
             body["chat_template_kwargs"] = {"enable_thinking": False}  # vLLM, Qwen3
 
@@ -842,14 +886,14 @@ def main():
     )
     parser.add_argument(
         "--thinking", action="store_true",
-        help="Let a hybrid reasoning model (such as Qwen/Qwen3-8B) reason before it "
+        help="Let a hybrid reasoning model (such as the default) reason before it "
              "answers: the rules may be more careful, but a run takes several times "
              "longer. Models without a reasoning phase ignore it"
     )
     parser.add_argument(
         "--temperature", type=float, default=None,
-        help="Sampling temperature; 0 for greedy decoding (default: the sampling "
-             "settings the model ships with)"
+        help="Sampling temperature; 0 for greedy decoding (default: the model "
+             "card's settings for Qwen3.8-27B, else those the model ships with)"
     )
     parser.add_argument(
         "--seed", type=int, default=0,
@@ -905,10 +949,13 @@ def main():
 
     thinking = args.thinking
     max_tokens = args.max_tokens or (16384 if thinking else 8192)
+    sampling = sampling_settings(args.model, thinking, args.temperature)
+    if sampling:
+        logger.info("Sampling: " + ", ".join(f"{k}={v}" for k, v in sampling.items()))
     if args.backend == "hf":
         logger.info(f"Loading {args.model} (downloaded from Hugging Face on first use)")
         try:
-            backend = HFBackend(args.model, thinking, args.temperature, args.seed)
+            backend = HFBackend(args.model, thinking, sampling, args.seed)
         except ImportError as e:
             sys.exit(f"ERROR: {e}. --backend hf needs torch and transformers "
                      "(pip install torch transformers), or use --backend server")
@@ -917,7 +964,7 @@ def main():
             # architecture this transformers version doesn't know
             sys.exit(f"ERROR: could not load {args.model}: {e}")
     else:
-        backend = ServerBackend(args.base_url, args.model, thinking, args.temperature,
+        backend = ServerBackend(args.base_url, args.model, thinking, sampling,
                                 args.seed, schema)
 
     logger.info(f"Asking {args.model} for a rulebook "
@@ -929,7 +976,8 @@ def main():
     except RuntimeError as e:
         hint = ""
         if "out of memory" in str(e).lower():
-            hint = (" (try a smaller --model such as Qwen/Qwen3-0.6B, a lower --max_tokens, "
+            hint = (" (serve Qwen/Qwen3.8-27B-FP8 with vLLM and use --backend server, "
+                    "try a smaller --model such as Qwen/Qwen3-1.7B, a lower --max_tokens, "
                     "or leave out --thinking)")
         sys.exit(f"ERROR: {e}{hint}")
 
@@ -966,6 +1014,7 @@ def main():
                 "thinking": thinking,
                 "max_tokens": max_tokens,
                 "temperature": args.temperature,
+                "sampling": sampling,
                 "seed": args.seed,
                 "use_prior_knowledge": args.use_prior_knowledge,
                 **stats,
