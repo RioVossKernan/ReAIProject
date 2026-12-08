@@ -116,7 +116,7 @@ Clip ids must be unique. Entries with an empty summary are skipped, with a warni
 | `--base_url` | `http://localhost:8000/v1` | Server address for `--backend server` (vLLM's default; Ollama uses `http://localhost:11434/v1`) |
 | `--max_tokens` | 8192 (16384 with `--thinking`) | Maximum answer length in tokens, including any reasoning |
 | `--thinking` | off | Let a hybrid reasoning model, such as the default, reason before it answers. The rules may be more careful, but a run takes several times longer. Models without a reasoning phase ignore it |
-| `--temperature` | the model card's | Sampling temperature; `0` for greedy decoding. Without it, Qwen3.8-27B uses its model card's settings for the mode (see [Model Choice and Speed](#model-choice-and-speed)), and other models the settings they ship with |
+| `--temperature` | the model's own | Sampling temperature; `0` for greedy decoding. By default the sampling settings the model ships with are used |
 | `--seed` | 0 | Random seed for sampling |
 | `--retries` | 2 | How many times to ask again when the answer isn't valid rulebook JSON |
 | `--use_prior_knowledge` | off | Let the model fill gaps from its own knowledge of Crafter (see the note under [How the Rules Are Written](#how-the-rules-are-written)) |
@@ -167,7 +167,7 @@ The `.json` has two parts:
   - `rulebook_file` and `rulebook_sha256`: the rulebook's file name and the SHA-256 of its bytes, so the record can be matched to SCALAR runs.
   - The summaries file and clip ids.
   - The backend, the model, and the server address (for `--backend server`).
-  - Whether the model reasoned first (`thinking`), the token limit (`max_tokens`), the temperature, the sampling settings sent (`sampling`) and seed, and whether prior knowledge was allowed.
+  - Whether the model reasoned first (`thinking`), the token limit (`max_tokens`), the temperature and seed, and whether prior knowledge was allowed.
   - How many attempts the model needed (`attempts`), token counts summed over all attempts, any warnings, the time of the run, and the full prompt.
 
 If the model writes no rules, the script saves only the `.json`, so you can inspect the response, and doesn't write a rulebook.
@@ -206,7 +206,6 @@ For that reason the script won't replace an existing rulebook unless you pass `-
 ## Model Choice and Speed
 
 - **Model:** the default is [`Qwen/Qwen3.8-27B`](https://huggingface.co/Qwen/Qwen3.8-27B): open-weight (Apache 2.0), not gated, a 27B hybrid reasoning model with a 262,144-token context. It replaced `Qwen/Qwen3-1.7B`, which was chosen for a short download rather than for careful rules. The checkpoint includes a vision encoder; the script loads it with the image-text model class, because only that class matches its weights, and sends text only. Its bf16 weights are 56 GB. The official FP8 build, `Qwen/Qwen3.8-27B-FP8`, has near-identical quality according to its card and fits one 48 GB GPU (L40S, A40, A6000) with vLLM. Any instruction-tuned chat model that `transformers` can load works with `--model`; on a laptop use `Qwen/Qwen3-1.7B` (4 GB) or `Qwen/Qwen3-4B-Instruct-2507` (8 GB). Check every rulebook against the evidence in the `.json`.
-- **Sampling:** Qwen3.8's shipped settings are for its reasoning mode (temperature 1.0). Without `--temperature`, the script uses the model card's recommendations for the mode it runs in: without reasoning, temperature 0.7, top_p 0.8, top_k 20, min_p 0 and presence_penalty 1.5; with `--thinking`, temperature 1.0, top_p 0.95, top_k 20, min_p 0 and presence_penalty 0. `presence_penalty` only reaches a server, because `transformers` has no such option. `--temperature` replaces all of these.
 - **Reasoning:** hybrid models such as the default can reason before they answer. That is off by default, because the reasoning usually takes most of the answer's tokens and makes a run several times longer; `--thinking` turns it on. With `--backend server`, vLLM keeps the reasoning only if it was started with `--reasoning-parser qwen3`. Otherwise the JSON schema it enforces starts the answer straight away.
 - **Context length:** the prompt grows with the number and length of the summaries. The prompt and `--max_tokens` together must fit the model's context (262,144 tokens for the default model and Qwen3-4B-Instruct-2507, 32,768 for Qwen3-1.7B, or the `--max-model-len` of a vLLM server). The `.json` records the token counts of each run.
 - **Speed:** the first run downloads the model once (56 GB for the default, about 30 GB for its FP8 build), and later runs load it from the cache. The default model's speed hasn't been measured yet. For comparison, `Qwen/Qwen3-1.7B` took 49 s on 15 clip summaries on an Apple M5 Pro, 44 s of it generating about 2,200 tokens; a 27B model is several times slower per token, and `--thinking` adds more. A vLLM server is faster than `--backend hf`.
