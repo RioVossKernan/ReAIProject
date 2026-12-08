@@ -37,12 +37,14 @@ No API key or account is needed. The model runs in one of two ways, chosen with 
 ```bash
 source oscar/env.sh
 oscar/vlm_download.sh Qwen/Qwen3.8-27B-FP8          # about 30 GB, CPU job
-REAI_BINDS=$vlm_binds VLM_MODEL=Qwen/Qwen3.8-27B-FP8 VLM_MAX_IMAGES=0 \
-  oscar/submit.sh -n rulebook-llm -g 1 --gpu-type l40s -c 8 -m 64G -t 01:00:00 \
-  --sif ~/reai/images/reai-vlm.sif -- bash oscar/vlm_job.sh bash -c \
+REAI_BINDS=$vlm_binds oscar/submit.sh -n rulebook-llm -g 1 --gpu-type l40s -c 8 -m 64G \
+  -t 01:00:00 --sif ~/reai/images/reai-vlm.sif -- \
+  env VLM_MODEL=Qwen/Qwen3.8-27B-FP8 VLM_MAX_IMAGES=0 bash oscar/vlm_job.sh bash -c \
   'python3 SCALAR_Rulebook_Generation/generate_scalar_rulebook.py --summaries clip_summaries.json \
      --backend server --base_url "$VLM_BASE_URL" --model "$VLM_MODEL"'
 ```
+
+Set `VLM_*` variables after `--`, with `env`, as above: the job starts the container with `--cleanenv`, so variables set before `oscar/submit.sh` don't reach it, and the job would serve the default VLM instead. The job runs in the repo checkout, so `--summaries` is relative to it (copy the summaries there first), and the rulebook is written to the checkout's `SCALAR/rulebooks/`.
 
 The server backend needs only Python's standard library, so the script runs in the vLLM image as is. This setup has not been run on OSCAR yet; the pinned image is vLLM 0.32.0, and if its log (`vllm.log` in the run directory) says the `Qwen3_5ForConditionalGeneration` architecture is unknown, that vLLM is too old for this model. For `--thinking`, add `VLM_SERVE_ARGS="--reasoning-parser qwen3"`.
 
