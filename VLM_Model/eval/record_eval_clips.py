@@ -18,6 +18,7 @@ so night clips play out differently at different sizes; specs do not change.
 
 import argparse
 import collections
+import json
 import pathlib
 import sys
 
@@ -72,3 +73,12 @@ if __name__ == "__main__":
     render_at(args.render_size)
   crafter_states.describe = describe  # record_state_clips.play looks it up at call time
   record_state_clips.main()
+  # Record the render size in batch.json too (the clip store keeps it with the batch).
+  out = argparse.ArgumentParser(add_help=False)
+  out.add_argument("--out")
+  batch = pathlib.Path(out.parse_known_args(rest)[0].out) / "batch.json"
+  if batch.exists():
+    info = json.loads(batch.read_text())
+    info["args"]["render_size"] = args.render_size or 64
+    info["args"]["ground_truth_view"] = True  # private/ frames carry "view"
+    batch.write_text(json.dumps(info, indent=1))

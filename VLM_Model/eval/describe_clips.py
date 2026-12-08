@@ -54,8 +54,8 @@ AGREE = """Below are {k} sets of notes written independently about the same clip
 {notes}
 
 Output, as short bullet points, only the observations that at least {m} of the sets state
-(in any wording), keeping the wording and numbers of one of them. Drop everything else.
-Output only the bullet points."""
+(in any wording), keeping the wording and numbers of one of them. Leave out everything else
+entirely: do not mention the sets, or which points were left out. Output only the bullet points."""
 
 VERIFY = """These {n} frames are evenly spaced, in order, from one clip of the game.
 Here are notes written about the clip:
