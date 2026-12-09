@@ -1,0 +1,33 @@
+{
+  "name": "m6_vlm_real128_s2",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/scalar/m6_vlm_real128_s2_20261208-141249_hZ09",
+  "git_commits": [
+    "a79a2fb"
+  ],
+  "slurm_jobs": [
+    "api:10294537",
+    "eval:10318969"
+  ],
+  "rulebook": {
+    "path": "rulebooks/vlm_real_frames128.md",
+    "sha256": "74ba992e496e0970f328e990ddb1d1c35bfba2fe6d081bcb8e6fa25807f4ae92",
+    "file": "rulebook/vlm_real_frames128.md",
+    "status": "copied"
+  },
+  "archived_at": "2026-12-08T19:38:26",
+  "archived_from_commit": "8054240",
+  "note": "M6, rulebook rulebooks/vlm_real_frames128.md, seed 2 (Sonnet 5.5)",
+  "files": [
+    "config.json",
+    "overrides.txt",
+    "config_file.txt",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "eval_seed123.json",
+    "slurm/slurm-api-10294537.out",
+    "slurm/slurm-eval-10318969.out",
+    "rulebook/vlm_real_frames128.md"
+  ]
+}

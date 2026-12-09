@@ -1,0 +1,4 @@
+run.goal_key=diamond
+training.goal_extra_frames=3e8
+run.seed=1
+run.rulebook=rulebooks/vlm_real_frames128.md
