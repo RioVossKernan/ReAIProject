@@ -28,6 +28,8 @@ on screen), non-Crafter words ("bottle", "dog"), and recall of salient things an
 | seed 3, DreamerV3 acting | 576 px | `00190ce8-2668-4857-b45e-4723fd42d5d3` | sampled states, agent policy (88% clean) |
 | seed 4, agent episodes | 576 px | `0d6be23e-54e8-484c-9d54-b8e63801159c` | agent play from reset (86% clean) |
 | seed 4, same windows | 64 px, paired | `c5fa270c-eb8c-4876-b116-cffe077477ec` | real 64 px (57%) and the world model's dreams (38%), linked as pairs |
+| seed 4, V2 agent episodes | 576 px | `168685c7-b3fc-4982-bd19-f5200559e830` | agent play from reset, world model V2 (trained at 144 px) acting |
+| seed 4, V2 same windows | 144 px, paired | `402552ac-0fcb-4c67-8f30-6a1e6da246d7` | real 144 px (82%) and V2's dreams (43%), linked as pairs |
 
 These are evaluation clips: the store's split puts them in `train` (the split is per Crafter world,
 and each set reuses a few worlds), so leave these batches out of any VLM fine-tuning data.
@@ -54,3 +56,16 @@ names per clip); agent episodes at 576 px 86% (0.19; 92% of inventory changes me
 at 64 px 57% (1.00); dreams of them 38% (1.13; 46% of inventory changes, and dreams invent some, e.g.
 saplings appearing). In agent play, the dark speckled screen at night or while asleep gets called "an
 underground area with coal".
+
+World model V2 (DreamerV3 trained at 144 px, the size where every 16 px sprite survives; same game
+score as V1) changes the 64 px rows above. Same seed, but V2's agent plays different windows:
+
+| 100 clips each | V1, 64 px | V2, 144 px |
+|---|---|---|
+| real clips: clean / wrong names per clip / salient recall | 57% / 1.00 / 62% | 82% / 0.30 / 81% |
+| dreams: clean / wrong names per clip / salient recall | 38% / 1.13 / 31% | 43% / 0.80 / 47% |
+| dreams: inventory changes mentioned | 46% | 56% |
+
+Real clips at 144 px come close to 576 px renders (86%). Dreams stay unreliable: their remaining
+errors (skeletons and cows the real game doesn't have) are the world model drifting from the real
+game, not the VLM misreading, so leave dreams out of rulebook input.

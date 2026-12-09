@@ -9,7 +9,8 @@ Outputs (each folder has batch.json, manifest.jsonl and private/, so clipstore
 ingest takes it as is; describe_clips.py takes a clips/ folder and score_vlm.py
 takes the folder holding private/):
   <out>/agent/clips/          the game rendered at --render_size (default 576)
-  <out>/paired/real/clips/    (--dreams) the same windows at the 64 px the agent sees, upscaled
+  <out>/paired/real/clips/    (--dreams) the same windows at the size the agent sees (64 px, or
+                              what the checkpoint was trained at), upscaled
   <out>/paired/dream/clips/   (--dreams) the world model's dream of each window: decoded start
                               frame, then imagined from the same actions. Both share
                               paired/private/, so dreams are scored against the real
@@ -46,7 +47,7 @@ def game_of(env):
 
 
 def play_episode(agent, env, render_size, snap_every, max_steps):
-  """One episode from reset: 64 px observations, renders, states, actions, policy snapshots."""
+  """One episode from reset: agent observations, renders, states, actions, policy snapshots."""
   carry = agent.init_policy(1)
   obs = env.step({"action": np.zeros((), np.int32), "reset": np.ones((), bool)})
   game = game_of(env)
@@ -131,7 +132,6 @@ def main():
     dream_fn = jax.jit(nj.pure(dc.make_dream_fn(agent.model)))
     reset_flag = jax.device_put(np.zeros((1,), bool))
     folders["paired"] = Folder(out / "paired", args, passthrough, ckpt.name)
-  up64 = args.render_size // 64  # show 64 px frames at about the same size as the renders
 
   written = 0
   for episode in range(args.episodes):
@@ -139,6 +139,8 @@ def main():
       break
     ep = play_episode(agent, env, args.render_size, length if args.dreams else 0, args.max_steps)
     n = len(ep["obs"])
+    obs_size = ep["obs"][0].shape[0]  # 64, or 144 for a model trained at 144 px
+    up = max(1, args.render_size // obs_size)  # show them at about the size of the renders
     print(f"episode {episode}: {n} steps", flush=True)
     for start in range(0, n - length + 1, length):
       if written >= args.clips:
@@ -154,20 +156,21 @@ def main():
       folders["agent"].write(clip_id, ep["render"][start:end], actions, private, "policy_rollout",
                              frame_size=args.render_size)
       if args.dreams:
-        folders["paired"].write(clip_id, [upscale(f, up64) for f in ep["obs"][start:end]],
+        folders["paired"].write(clip_id, [upscale(f, up) for f in ep["obs"][start:end]],
                                 actions, private, "policy_rollout", "real",
-                                {"paired_dream_clip_id": clip_id})
+                                {"paired_dream_clip_id": clip_id}, frame_size=obs_size)
         dyn_c, dec_c = (dc.batch_carry(c) for c in ep["snaps"][start])
         seed = args.seed * 100003 + episode * 10007 + start
         window = [a if a >= 0 else 0 for a in actions]  # a final no-op where the episode ended
         _, dream = dream_fn(agent.policy_params, dyn_c, dec_c,
                             jax.device_put(np.asarray(window, np.int32)), reset_flag,
                             seed=jax.device_put(np.array([seed, seed], np.uint32)))
-        folders["paired"].write(clip_id, [upscale(f, up64) for f in dc.to_uint8(dream)], actions,
+        folders["paired"].write(clip_id, [upscale(f, up) for f in dc.to_uint8(dream)], actions,
                                 private, "world_model_dream", "dream",
                                 {"paired_real_clip_id": clip_id,
                                  "frame_0": "decoded posterior of the real start frame",
-                                 "frames_1_on": "imagined from the same actions the real agent took"})
+                                 "frames_1_on": "imagined from the same actions the real agent took"},
+                                frame_size=obs_size)
       written += 1
   print(f"done: {written} windows -> {', '.join(str(f.path) for f in folders.values())}")
 
