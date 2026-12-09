@@ -134,7 +134,8 @@ def prepare(batch_id, clip: LocalClip) -> Prepared:
       "split": layout.split(group),
       "died": private["died"] if private else None,
   }
-  state = layout.state_row(clip_id, private) if private else None
+  # clip_states rows describe sampled-state clips; other clips' ground truth only goes to S3.
+  state = layout.state_row(clip_id, private) if private and "spec" in private else None
   return Prepared(row, state, objects, (clip_id, paired_id) if paired_id else None)
 
 
