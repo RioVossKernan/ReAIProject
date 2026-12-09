@@ -1,5 +1,7 @@
 """Contributor-owned service entry points."""
 import importlib
+import json
+from pathlib import Path
 
 
 def generate_rulebook(examples, settings):
@@ -76,3 +78,121 @@ def team_rulebook(*, examples, settings):
     client.params["max_tokens"] = settings.get("merge_max_tokens", 2048)
     rulebook = ask({"role": "user", "content": shared.MERGE.format(n=len(notes), notes=joined)}, "merge")
     return {"rulebook": rulebook, "calls": calls, "frames_consumed": frame_count, "usage": client.usage}
+
+
+def describe_archive(examples, settings):
+    """Describe consecutive chunks and resume at the last recorded response."""
+    import os
+
+    import numpy as np
+    from PIL import Image
+    from VLM_Model import write_rulebook as shared
+    from vlm_client import DEFAULT_BASE_URL, DEFAULT_MODEL, VLMClient
+
+    from .artifacts import read, save
+
+    directory = examples.parent.parent / "descriptions"
+    client = VLMClient(
+        base_url=os.environ.get("VLM_BASE_URL", DEFAULT_BASE_URL),
+        model=os.environ.get("VLM_MODEL", DEFAULT_MODEL),
+        max_tokens=settings["observation_tokens"],
+        cache_dir=directory / "cache",
+    )
+    size = settings["chunk_frames"]
+    if size < 1:
+        raise ValueError("chunk_frames must be positive")
+    client.check_server()
+    clips = []
+    for index, example in enumerate(read(examples)):
+        names = example["frames"]
+        notes = []
+        for start in range(0, len(names), size):
+            chunk = names[start:start + size]
+            path = directory / f"clip-{index:05d}-{start:04d}.json"
+            if path.exists():
+                record = read(path)
+            else:
+                images = []
+                for name in chunk:
+                    with Image.open(examples.parent / name) as image:
+                        images.append(np.asarray(image.convert("RGB")))
+                prompt = shared.OBSERVE.format(n=len(chunk))
+                text = client.describe_clip(images, prompt, system=shared.SYSTEM,
+                                            frame_size=settings["frame_size"], tag=path.stem)
+                if not text.strip():
+                    raise RuntimeError(f"No observation for {path.stem}")
+                record = {"frames": chunk, "prompt": prompt, "response": text}
+                save(path, record)
+            if record["frames"] != chunk:
+                raise ValueError(f"Saved description does not match the input for {path.stem}")
+            notes.append(record)
+        clips.append(notes)
+    return clips
+
+
+def consolidate_archive(evidence, clips, settings):
+    """Consolidate bounded batches using the upstream open-weight rulebook writer."""
+    import os
+    import subprocess
+    import sys
+
+    from .artifacts import digest, read, save
+
+    directory = evidence / "consolidation"
+    directory.mkdir(exist_ok=True)
+    script = (Path(__file__).resolve().parents[1] /
+              "SCALAR_Rulebook_Generation/generate_scalar_rulebook.py")
+    inputs = read(evidence / "manifest.json")["inputs"]
+    rows = [{"id": row["clip_id"], "summary": "\n".join(
+        f"Frames {chunk['frames'][0]} to {chunk['frames'][-1]}: {chunk['response']}"
+        for chunk in chunks
+    )} for row, chunks in zip(inputs, clips, strict=True)]
+    if not rows:
+        raise ValueError("No clip descriptions to consolidate")
+    frame_count = sum(len(chunk["frames"]) for chunks in clips for chunk in chunks)
+    trace = []
+    limit = settings["batch_input_bytes"]
+    for depth in range(12):
+        batches, batch, total = [], [], 0
+        for row in rows:
+            length = len(json.dumps(row, ensure_ascii=False).encode("utf-8")) + 100
+            if length > limit:
+                raise ValueError(f"Description {row['id']} exceeds the rulebook batch input limit")
+            if batch and total + length > limit:
+                batches.append(batch)
+                batch, total = [], 0
+            batch.append(row)
+            total += length
+        if batch:
+            batches.append(batch)
+        if depth and len(batches) >= len(rows):
+            raise ValueError("Rulebook consolidation cannot reduce the number of batches")
+        next_rows = []
+        for number, batch in enumerate(batches):
+            tag = f"level-{depth:02d}-batch-{number:04d}"
+            source = directory / f"{tag}-input.json"
+            output = directory / f"{tag}.md"
+            structured = output.with_suffix(".json")
+            complete = directory / f"{tag}-complete.json"
+            if not source.exists():
+                save(source, batch)
+            if read(source) != batch:
+                raise ValueError(f"Saved rulebook batch input changed: {tag}")
+            if not complete.exists():
+                subprocess.run([
+                    sys.executable, str(script), "--backend", "server", "--overwrite",
+                    "--model", settings["model"], "--base_url", os.environ["RULEBOOK_BASE_URL"],
+                    "--summaries", str(source), "--output", str(output),
+                    "--max_tokens", str(settings["final_tokens"] if len(batches) == 1
+                                        else settings["batch_output_tokens"]),
+                ], check=True)
+                save(complete, {"markdown": digest(output), "structured": digest(structured)})
+            if read(complete) != {"markdown": digest(output), "structured": digest(structured)}:
+                raise ValueError(f"Saved rulebook batch output changed: {tag}")
+            text = output.read_text()
+            trace.append({"batch": tag, "source": str(source.name), "response": structured.name})
+            next_rows.append({"id": tag, "summary": text})
+        if len(batches) == 1:
+            return {"rulebook": text, "frames_consumed": frame_count, "batches": trace}
+        rows = next_rows
+    raise RuntimeError("Rulebook consolidation exceeded its maximum batch depth")

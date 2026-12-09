@@ -70,3 +70,25 @@ Everything appears under `<experiment>/analysis/`. The report writes main and ma
 - PDF, SVG, and PNG figures, CSVs containing all plotted values, and LaTeX line-graph tables. `seed_status.csv` includes terminal reasons and early stopping. Missing evaluations stay blank.
 
 Mean achievements is the sum of SCALAR's per-achievement unlock rates expressed as fractions. This equals the mean number unlocked per evaluation episode. Milestone percentages use held-out episodes within each training seed and are then averaged across seeds. Heatmaps show only common scheduled steps. Unscheduled final observations retain their actual RL step in the line data and tables.
+
+### Full-resolution real archive run
+
+Set `evidence.frame_budgets` to `["all"]` and `evidence.conditions` to
+`["real"]` to keep every decoded frame in every selected real clip. For a
+fixed clip/frame budget, `evidence.consecutive_frames: true` takes consecutive
+frames starting at the first frame of each selected clip.
+
+An archive rulebook profile separates the `describe` and `rulebook` stages.
+Descriptions preserve order within each clip and use configurable consecutive
+chunks. Each response is saved before the next request. The rulebook stage
+invokes the upstream open-weight writer on bounded batches and keeps each
+batch’s inputs and structured result. It uses a conservative input byte budget
+and a separate output token limit. It stops with an error if the batches cannot
+be consolidated. Run the native SCALAR stage after the final rulebook exists.
+When trajectory revisions are enabled, the adapter keeps achievement flags out
+of the trajectory summaries as well as prompts and reward code.
+
+Run the prepared bundle’s two-clip OSCAR preflight before submitting all clips.
+It validates that the served models can process the configured image chunks and
+write a rulebook. The full bundle publishes `rulebook.md` before the dependent
+SCALAR job runs.

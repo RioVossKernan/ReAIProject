@@ -31,7 +31,7 @@ def settings(out, config):
 
 def run(args, cfg, out, plan):
     from .evidence import prepare
-    from .integrations import generate_rulebook
+    from .integrations import consolidate_archive, describe_archive, generate_rulebook
     from .scalar_runner import run_cell, scalar_identity
 
     chosen = [cell for cell in plan["cells"] if
@@ -57,13 +57,24 @@ def run(args, cfg, out, plan):
                 if args.cache is None:
                     raise ValueError("--cache is required to prepare archive evidence")
                 prepare(plan, cell, args.cache, evidence)
-            if args.stage in ("all", "rulebook"):
+            archive = cfg["rulebook"].get("archive")
+            if args.stage == "describe" and not archive:
+                raise ValueError("The describe stage requires rulebook.archive settings")
+            if args.stage == "all" and archive:
+                raise ValueError("Run separate describe, rulebook, and scalar stages for the archive configuration")
+            if args.stage in ("all", "describe", "rulebook"):
                 record = read(manifest)
                 public = evidence / "public"
                 if {path.name: digest(path) for path in public.iterdir()} != record["public_hashes"]:
                     raise ValueError("Prepared VLM inputs have changed")
+                if args.stage == "describe":
+                    descriptions = describe_archive(public / "examples.json", archive["vision"])
+                    save(evidence / "descriptions/complete.json", descriptions)
+                    continue
                 if not rulebook.exists():
-                    result = generate_rulebook(public / "examples.json", cfg["rulebook"])
+                    result = (consolidate_archive(evidence, read(evidence / "descriptions/complete.json"),
+                                                  archive["writer"]) if archive else
+                              generate_rulebook(public / "examples.json", cfg["rulebook"]))
                     consumed = result.get("frames_consumed")
                     if type(consumed) is not int or consumed != cell["vlm_frames"]:
                         raise ValueError("VLM adapter must confirm the exact number of frames it consumed")
@@ -81,7 +92,7 @@ def main():
     execute.add_argument("--cache", type=Path)
     execute.add_argument("--condition")
     execute.add_argument("--frames", type=int)
-    execute.add_argument("--stage", choices=("all", "evidence", "rulebook", "scalar"), default="all")
+    execute.add_argument("--stage", choices=("all", "evidence", "describe", "rulebook", "scalar"), default="all")
     execute.add_argument("--scalar-root", type=Path, default=ROOT / "SCALAR")
     report = sub.add_parser("report")
     report.add_argument("--line-frames", type=int, action="append")

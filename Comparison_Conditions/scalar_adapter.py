@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 
 def main(argv):
+    from scalar.analysis import trajectories
     from scalar.llm import stages
     from scalar import loop
     from flax import serialization
@@ -39,6 +40,13 @@ def main(argv):
             ) or (isinstance(node, ast.Constant) and node.value == "achievements"):
                 raise codegen.CodegenError("Achievement flags are reserved for evaluation")
         return tree
+
+    compact = trajectories._compact
+
+    def compact_without_achievements(state):
+        values = compact(state)
+        start = trajectories.NI + trajectories.NT
+        return values.at[start:start + trajectories.NA].set(0)
 
     native_train = loop.Run.do_train
     native_stage = loop.train_stage
@@ -87,6 +95,7 @@ def main(argv):
 
     with (
         patch.object(loop.Run, "do_train", do_train),
+        patch.object(trajectories, "_compact", compact_without_achievements),
         patch.object(stages, "render", render_without_achievements),
         patch.object(spec, "ACHIEVEMENT_NAMES", ()),
         patch.object(spec, "GAIN_TYPES", tuple(kind for kind in spec.GAIN_TYPES if kind != "achievement")),

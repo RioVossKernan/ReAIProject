@@ -14,17 +14,20 @@ SAFE_ID = re.compile(r"[A-Za-z0-9_-]+")
 
 def select(manifest, cfg):
     rows = {}
-    per_clip = cfg["frames_per_clip"]
+    per_clip = cfg.get("frames_per_clip", 1)
     budgets = cfg["frame_budgets"]
-    if type(per_clip) is not int or per_clip < 1 or not budgets or sorted(set(budgets)) != budgets or any(
+    full_clips = budgets == ["all"]
+    if not full_clips and (type(per_clip) is not int or per_clip < 1 or not budgets or any(
         type(n) is not int or n <= 0 or n % (2 * per_clip) for n in budgets
-    ):
+    ) or sorted(set(budgets)) != budgets):
         raise ValueError("Frame budgets must increase and be positive multiples of twice frames_per_clip")
     conditions = cfg.get("conditions", [*MAIN, *PAIRED])
     if not conditions or len(conditions) != len(set(conditions)) or set(conditions) - set(MAIN + PAIRED):
         raise ValueError("Choose unique supported conditions")
     if (set(conditions) & set(PAIRED)) not in (set(), set(PAIRED)):
         raise ValueError("Select both matched conditions together")
+    if full_clips and conditions != ["real"]:
+        raise ValueError("The all-frames archive run requires conditions=[real]")
     for line in manifest.read_text().splitlines():
         if not line.strip():
             continue
@@ -53,7 +56,12 @@ def select(manifest, cfg):
             paired.append((r["clip_id"], d))
 
     cells = []
-    for budget in budgets:
+    if full_clips:
+        if not real:
+            raise ValueError("No real videos meet the archive filters")
+        cells.append({"condition": "real", "vlm_frames": sum(rows[k]["n_frames"] for k in real),
+                      "clip_ids": real})
+    for budget in ([] if full_clips else budgets):
         count = budget // per_clip
         shared = real[:count // 2]
         real_twins = {rows[r]["paired_clip_id"] for r in shared}
@@ -110,8 +118,13 @@ def prepare(plan, cell, cache, directory):
     static = cell["condition"] == "static"
     for slot, key in enumerate(cell["clip_ids"]):
         row = plan["clips"][key]
-        count = plan["settings"]["frames_per_clip"]
-        indices = [i * (row["n_frames"] - 1) // max(1, count - 1) for i in range(count)]
+        settings = plan["settings"]
+        if settings["frame_budgets"] == ["all"]:
+            indices = list(range(row["n_frames"]))
+        else:
+            count = settings["frames_per_clip"]
+            indices = (list(range(count)) if settings.get("consecutive_frames") else
+                       [i * (row["n_frames"] - 1) // max(1, count - 1) for i in range(count)])
         path = cache / f"{key}.mp4"
         if not path.is_file():
             raise FileNotFoundError(f"Fetch selected archive video {key}.mp4 first")

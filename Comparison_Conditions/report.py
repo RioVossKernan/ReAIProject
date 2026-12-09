@@ -153,7 +153,7 @@ def report_experiment(out, line_frames=None):
         )
     csv_file(analysis / "metrics.csv", rows)
     csv_file(analysis / "seed_status.csv", statuses)
-    budgets = cfg["evidence"]["frame_budgets"]
+    budgets = sorted({cell["vlm_frames"] for cell in plan["cells"]})
     checkpoints = cfg["training"]["checkpoints"]
     slices = line_frames or [budgets[-1]]
     if set(slices) - set(budgets):

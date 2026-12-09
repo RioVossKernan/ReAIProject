@@ -92,6 +92,46 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual(infer.call_count, 2)
         self.assertEqual(read(job / "rulebook.json")["rulebook"], "fixture")
 
+    def test_full_archive_keeps_all_frames_of_each_real_clip(self):
+        cfg = {**self.cfg["evidence"], "frame_budgets": ["all"], "conditions": ["real"]}
+        plan = select(self.archive, cfg)
+        self.assertEqual(len(plan["clips"]), 6)
+        cell = plan["cells"][0]
+        self.assertEqual(cell["vlm_frames"], 24)
+        cache = self.root / "cache"
+        cache.mkdir()
+        for key in plan["clips"]:
+            (cache / f"{key}.mp4").touch()
+        with patch("Comparison_Conditions.evidence.decode",
+                   side_effect=lambda path, indices, count: [Image.new("RGB", (8, 8)) for _ in indices]) as decoder:
+            prepare(plan, cell, cache, self.root / "evidence")
+        self.assertEqual([call.args[1] for call in decoder.call_args_list], [[0, 1, 2, 3]] * 6)
+
+    def test_batched_rulebook_keeps_clip_provenance_and_resumes(self):
+        from .integrations import consolidate_archive
+
+        evidence = self.root / "evidence"
+        save(evidence / "manifest.json", {"inputs": [{"clip_id": f"real-{i}"} for i in range(4)]})
+        clips = [[{"frames": [f"frame-{i}"], "response": "a" * 500}] for i in range(4)]
+        settings = {"batch_input_bytes": 850, "batch_output_tokens": 64,
+                    "final_tokens": 128, "model": "writer"}
+
+        def write_output(args, check):
+            md = Path(args[args.index("--output") + 1])
+            md.write_text("A concise rule.")
+            save(md.with_suffix(".json"), {"rule": "fixture"})
+
+        with patch.dict("os.environ", {"RULEBOOK_BASE_URL": "http://test/v1"}), patch(
+            "subprocess.run", side_effect=write_output,
+        ) as writer:
+            result = consolidate_archive(evidence, clips, settings)
+            self.assertEqual(result["frames_consumed"], 4)
+            self.assertEqual(writer.call_count, 5)
+            self.assertEqual(consolidate_archive(evidence, clips, settings), result)
+            self.assertEqual(writer.call_count, 5)
+        first = read(evidence / "consolidation/level-00-batch-0000-input.json")
+        self.assertEqual(first[0]["id"], "real-0")
+
     def test_team_adapter_preserves_the_shared_pipeline_and_input_format(self):
         from .integrations import team_rulebook
 
