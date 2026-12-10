@@ -26,6 +26,13 @@ same Qwen2-7B LLaVA family in Hugging Face format. `Qwen/Qwen2.5-VL-7B-Instruct`
 is the main alternative; switch with `VLM_MODEL=... bash oscar/vlm_job.sh ...`
 (download it first with `oscar/vlm_download.sh Qwen/Qwen2.5-VL-7B-Instruct`).
 
+## Captioning the clip store
+
+`oscar/caption_clips.sh` captions every clip in the S3/Neon clip store that has no
+caption yet and saves one caption per clip in Neon, ready to export as rulebook
+summaries. How it works, where everything is, and how to run, rerun and use it:
+[CAPTIONING.md](CAPTIONING.md).
+
 ## Scripts
 
 | Script | What it does |

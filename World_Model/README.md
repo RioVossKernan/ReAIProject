@@ -159,6 +159,7 @@ skipped, so an interrupted ingest just continues.
 | `clip_batches` | recording run | recorder, args, seed, policy, checkpoint, git commit, action names |
 | `clips` | clip | S3 keys of the MP4, sidecar and ground truth; size, sha256, fps, frames, actions, dream/real pairing, `split` |
 | `clip_states` | sampled-state clip | private ground truth: stage, vitals, scene, daytime, stations, creature, achievements |
+| `clip_captions` | clip and captioning setup | the VLM's notes, the drafts it voted on, the setup (model, frames, prompt flags) |
 
 S3 layout (`clip_id` is a UUID, the same in Neon, S3 and the sidecar):
 ```
@@ -184,6 +185,23 @@ python -m World_Model.clipstore fetch train.jsonl --cache videos/
 Each `export` line is VLM-ready: `clip_id`, `video` (s3:// or presigned https),
 `actions`, `action_names`, `fps`, `n_frames`, size, split and pairing.
 `--with-ground-truth` adds the private state for evaluation only.
+
+**Captions.** `clip_captions` holds one caption per clip per captioning setup
+(`captions.CAPTIONER`, the Qwen3-VL-32B `sprites-vote` setup of
+`.claude/skills/caption-clips`). `oscar/caption_clips.sh` captions every clip
+that has none (guide: [`VLM_Model/CAPTIONING.md`](../VLM_Model/CAPTIONING.md)); the commands it
+uses also work alone:
+```bash
+python -m World_Model.clipstore caption-status                  # captioned / pending per source
+python -m World_Model.clipstore caption-prepare work/ [--shard-size 100] [--source S] [--limit N]
+python -m World_Model.clipstore caption-store work/shards       # every *.notes.json under it
+python -m World_Model.clipstore caption-export --out summaries.json [--source policy_rollout]
+```
+`caption-store` refuses notes made with another setup, and a clip keeps its
+first caption, so storing again is harmless. `caption-export` writes the
+`--summaries` input of `SCALAR_Rulebook_Generation/generate_scalar_rulebook.py`
+(hedged lines dropped). Notes named by recording name instead of `clip_id` (the
+files in `VLM_Model/eval/captions/`) are stored with `--batch <batch_id>`.
 
 At scale on OSCAR: submit CPU jobs with distinct seeds, each recording into its
 run dir and ingesting at the end (credentials via `REAI_ENV_FILE`, see

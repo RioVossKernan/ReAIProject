@@ -22,3 +22,8 @@ a larger `VLM_MAX_MODEL_LEN`.
 
 Known errors left in: stone or wood tools read as iron, zombies and skeletons swapped, path read as
 sand, and in agent play the dark screen at night or asleep called "an underground area with coal".
+
+These 500 captions are also in the clip store's `clip_captions` table (stored with
+`python -m World_Model.clipstore caption-store <file> --batch <batch id>`), along with captions
+of every other clip made by `oscar/caption_clips.sh`. For summaries of any set of stored clips:
+`python -m World_Model.clipstore caption-export --out clip_summaries.json [--source ...]`.

@@ -262,6 +262,45 @@ REAI_BINDS=$vlm_binds oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 
   and the `vlm` target: they use `python3`, check health with Python instead of
   curl, and `read_clip` falls back to OpenCV when imageio isn't installed.
 
+### Captioning every clip in the clip store
+
+Full guide: [`VLM_Model/CAPTIONING.md`](../VLM_Model/CAPTIONING.md).
+`oscar/caption_clips.sh` captions every clip in S3 that has no caption yet, with
+the best setup from `.claude/skills/caption-clips` (Qwen3-VL-32B-FP8,
+`sprites-vote`), and saves one caption per clip in Neon (`clip_captions`, see
+`World_Model/README.md`). Run it on a login node; it waits a few minutes for the
+first step, then submits the rest and returns:
+
+1. **prepare** (CPU job): lists clips with no caption, splits them into shards,
+   downloads each shard's videos to `<run dir>/shards/NNN/`.
+2. **caption** (one GPU job per shard): `vlm_job.sh` + `describe_clips.py`,
+   writing `shards/NNN.notes.json`.
+3. **store** (CPU job, after every caption job ends): saves the notes and prints
+   captioned / pending clips per source.
+
+```bash
+# One-time, besides the VLM image and torchcodec stub above:
+oscar/vlm_download.sh Qwen/Qwen3-VL-32B-Instruct-FP8      # ~35 GB, CPU job
+# Clip store credentials in a private file (see "Storing clips"), default ~/.reai.env
+oscar/caption_clips.sh --limit 40                         # pilot: one shard of 40 clips
+oscar/caption_clips.sh                                    # everything still uncaptioned
+python -m World_Model.clipstore caption-status            # progress (inside the dev image)
+```
+
+Re-run the script to caption new uploads or a shard that failed or ran out of
+time: captioned clips are skipped, and every VLM answer is cached in
+`$CAPTION_CACHE` (default `$REAI_SCRATCH/captions/cache`), so a redone shard
+only asks for what is missing. Don't start a second run before the first one's
+store job has finished, or both will caption the same clips.
+
+Settings are environment variables (`oscar/caption_clips.sh --help`). The
+defaults fit `gpu-debug`: H100s, 1-hour jobs, 4 at once, each with 2 CPUs and
+24 GB (the partition's per-user limit is 8 CPUs and 96 GB). Size
+`CAPTION_SHARD` from the pilot so a job ends well within the hour. On `gpu`
+instead (2 GPUs at once, long jobs), use e.g. `CAPTION_PARTITION=gpu
+CAPTION_GPU_TYPE=l40s CAPTION_TIME=08:00:00 CAPTION_SHARD=400`; the model's FP8
+weights need a 48 GB or larger card.
+
 ## Monitoring
 
 ```bash

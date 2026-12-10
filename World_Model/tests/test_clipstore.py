@@ -20,7 +20,7 @@ import pytest
 WORLD_MODEL = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WORLD_MODEL))
 sys.path.insert(0, str(WORLD_MODEL.parent))
-from World_Model.clipstore import config, export, ingest, layout  # noqa: E402
+from World_Model.clipstore import captions, config, export, ingest, layout  # noqa: E402
 
 boto3 = pytest.importorskip("boto3")
 moto = pytest.importorskip("moto")
@@ -94,7 +94,11 @@ class FakeDatabase:
   schema = "public"
 
   def __init__(self):
-    self.batches, self.clips, self.states = {}, {}, {}
+    self.batches, self.clips, self.states, self.captions = {}, {}, {}, {}
+
+  def insert_captions(self, rows):
+    for row in rows:
+      self.captions.setdefault((row["clip_id"], row["captioner"]), dict(row))
 
   def upsert_batch(self, batch):
     self.batches[batch["batch_id"]] = {**batch, "status": "ingesting"}
@@ -226,6 +230,59 @@ def test_ingest_delete_local_keeps_the_batch_record(rollout_dir, bucket):
   assert (rollout_dir / "batch.json").exists() and (rollout_dir / "manifest.jsonl").exists()
 
 
+
+def _notes(path, names, **setup):
+  header = {**captions.SETUP, "clips_dir": "x", **setup}
+  clips = [{"clip": f"{n}.mp4", "frames": 30, "samples": ["a", "b", "c"],
+            "notes": f"- notes for {n}\n- possibly a torch"} for n in names]
+  path.write_text(json.dumps({**header, "usage": {}, "clips": clips}))
+  return path
+
+
+def test_caption_rows_map_clip_ids(tmp_path):
+  ids = [uuid.uuid4() for _ in range(2)]
+  rows = captions.rows_from_notes(_notes(tmp_path / "000.notes.json", ids))
+  assert [r["clip_id"] for r in rows] == ids
+  assert rows[0]["captioner"] == captions.CAPTIONER and rows[0]["samples"] == ["a", "b", "c"]
+  assert "clips" not in rows[0]["settings"] and "usage" not in rows[0]["settings"]
+  # Files from before the clip store name clips by recording name: map through the batch.
+  batch = uuid.uuid4()
+  legacy = captions.rows_from_notes(_notes(tmp_path / "old.notes.json", ["run_s1_00000"]), batch)
+  assert legacy[0]["clip_id"] == layout.clip_id(batch, "clips/run_s1_00000")
+
+
+def test_caption_store_rejects_other_setups(tmp_path):
+  path = _notes(tmp_path / "x.notes.json", [uuid.uuid4()], samples=1)
+  with pytest.raises(ValueError, match="samples"):
+    captions.store(FakeDatabase(), [path])
+
+
+def test_caption_store_keeps_the_first_caption(tmp_path):
+  db, clip = FakeDatabase(), uuid.uuid4()
+  shards = tmp_path / "shards"
+  shards.mkdir()
+  _notes(shards / "000.notes.json", [clip])
+  assert captions.store(db, [shards]) == 1  # a directory means every notes file in it
+  first = dict(db.captions)
+  path = _notes(tmp_path / "again.notes.json", [clip])
+  assert captions.store(db, [path]) == 1
+  assert db.captions == first and len(db.captions) == 1
+
+
+def test_caption_prepare_splits_into_shards(tmp_path, monkeypatch):
+  def fake_export(db, bucket, out, **kw):
+    assert "clip_captions" in kw["where"]
+    pathlib.Path(out).write_text("".join(json.dumps({"clip_id": str(i)}) + "\n" for i in range(5)))
+    return 5
+  fetched = []
+  monkeypatch.setattr(captions.export_lib, "export", fake_export)
+  monkeypatch.setattr(captions.export_lib, "fetch",
+                      lambda bucket, part, folder, workers: fetched.append(folder.name))
+  assert captions.prepare(FakeDatabase(), None, tmp_path, shard_size=2) == 5
+  assert fetched == ["000", "001", "002"]
+  assert len((tmp_path / "shards/002.jsonl").read_text().splitlines()) == 1
+
+
 # ---------------------------------------------------------- live Neon test
 
 @pytest.mark.skipif(not os.environ.get("CLIPSTORE_TEST_DB"),
@@ -264,6 +321,19 @@ def test_neon_ingest_and_export(sampled_dir, dream_dir, bucket, tmp_path):
                     with_ground_truth=True)
       assert all("stage" in json.loads(l)["state"] for l in private.read_text().splitlines())
       assert export.fetch(bucket, dataset, tmp_path / "cache", workers=4) == 8
+
+      # Captions: pending clips, storing twice, coverage and summaries.
+      condition = f"{mine} and {captions.uncaptioned(cfg.schema)}"
+      assert export.export(db, bucket, tmp_path / "pending.jsonl", where=condition) == 8
+      clip_ids = [uuid.UUID(l["clip_id"]) for l in lines[:2]]
+      notes = _notes(tmp_path / "000.notes.json", clip_ids)
+      captions.store(db, [notes])
+      captions.store(db, [notes])
+      assert export.export(db, bucket, tmp_path / "pending.jsonl", where=condition) == 6
+      assert sum(done for _, _, done in captions.coverage(db)) >= 2
+      mine_ids = {str(c) for c in clip_ids}
+      rows = [r for r in captions.summaries(db) if r["id"] in mine_ids]
+      assert len(rows) == 2 and all("possibly" not in r["summary"] for r in rows)
     finally:
       db.conn.rollback()
       db.delete_batches(batches)
