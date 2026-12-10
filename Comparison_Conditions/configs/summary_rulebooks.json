@@ -16,7 +16,7 @@
     "model": "claude-sonnet-5-5",
     "effort": "high",
     "context_tokens": 1000000,
-    "max_output_tokens": 16384,
+    "max_output_tokens": 64000,
     "token_margin": 4096
   }
 }
