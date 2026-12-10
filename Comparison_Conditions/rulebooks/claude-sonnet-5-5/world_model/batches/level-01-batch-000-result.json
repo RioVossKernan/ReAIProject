@@ -1,0 +1,236 @@
+{
+  "rules": {
+    "overview": "A top-down, tile-based survival game in which the player walks over grass, sand, water and cave-like ground, watches health and other status bars, keeps a small inventory, and fights hostile creatures. The clips only weakly show gathering wood, placing blocks and possibly crafting, so the long-term goal is not established, and most recipes, requirements and quantities are unknown.",
+    "sections": {
+      "world": [
+        {
+          "rule": "The world is a top-down grid made mostly of grass, with scattered trees, bodies of water, dirt or path tiles and sand next to water.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Stone or rock formations and dark, textured cave-like areas appear in the world, often at the edge of grassland.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Some scenes are darker and noisier, as at night or underground; which of these causes the darkness is not confirmed.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Trees are changed in place or left as stumps after the player interacts with them, and small brown or gray blocks can end up on the ground.",
+          "basis": "inferred",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        }
+      ],
+      "survival": [
+        {
+          "rule": "The screen shows a health bar (red heart) and other status bars for food or hunger, drink and energy, drawn as small icons with numbers up to 9.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Health drops when hostile creatures attack the player.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "The hunger or food bar falls over time, sometimes together with health; the cause of the decline is not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Status bars stay unchanged while the player stands idle in safe conditions, with health and hunger usually full.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Low health (about 2) and low food (about 1 or 2) occur in some dark or night scenes.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000"
+          ]
+        },
+        {
+          "rule": "What restores health, food, drink or energy is not shown in any clip.",
+          "basis": "inferred",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        }
+      ],
+      "creatures": [
+        {
+          "rule": "Cows are brown and white animals that wander on grass and move away or stay still when the player approaches; they do not attack.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000"
+          ]
+        },
+        {
+          "rule": "Hostile small green or dark creatures approach the player on grass and reduce its health.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "The player can attack hostile creatures with the held item, a sword in some captions, and a defeated creature disappears; the number of hits and the damage dealt are unknown.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Small creatures described as bees, dogs, horses or insects appear near the player, but their behavior and the captions are unreliable.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "rule": "Interacting with a tree while facing it gives the player a brown wood-like item that appears in the inventory; the tool requirement and quantity per interaction are unknown.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "The player can stand at the edge of water and face it, and interacting with it may give drink; no clip shows this directly.",
+          "basis": "inferred",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Stone, coal, iron and diamond may be collected from blocks in dark or rocky areas, but no clip shows the collection, the required tools or the yields; some inventories are said to hold coal and iron.",
+          "basis": "inferred",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        }
+      ],
+      "crafting_and_placing": [
+        {
+          "rule": "The player can place a block (wooden plank-like or brown) on the ground in front of it, and the placed item leaves the inventory.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "A crafting table or station is mentioned as a place where items are combined into tools, but no recipe, requirement, consumption or product is shown, so all crafting inputs and outputs are unknown.",
+          "basis": "inferred",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        }
+      ],
+      "plants": [
+        {
+          "rule": "Seeds or saplings may be held and placed into the ground, but planting, growth and eating are not clearly shown.",
+          "basis": "inferred",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "rule": "The player moves in four directions over grass, sand and dirt and faces the direction of travel.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "Water and trees block the player, who can stand beside them; one caption describes the player in water, which conflicts with this.",
+          "basis": "inferred",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "The player can stand still for long periods with nothing changing, which is consistent with a do-nothing action.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        },
+        {
+          "rule": "An interact action acts on the faced tile or creature (tree, water, ground, block, creature), and the inventory, world or health often changes afterwards.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        }
+      ],
+      "achievements": [],
+      "episode_end": [
+        {
+          "rule": "The episode ends when health reaches zero; the player falls down and a game-over screen is shown.",
+          "basis": "observed",
+          "evidence": [
+            "level-00-batch-000",
+            "level-00-batch-001"
+          ]
+        }
+      ]
+    },
+    "open_questions": [
+      "What are the exact recipes (required nearby objects, inventory items, consumed items, products) for the table, furnace, pickaxes and swords?",
+      "Which tools are needed to collect stone, coal, iron and diamond, and what does each yield?",
+      "How do the player's food, drink and energy get restored, and what makes them fall?",
+      "Does the interact action on water give drink, and is water walkable or only an obstacle?",
+      "How are saplings obtained, and do planted saplings grow and become edible?",
+      "Do the dark scenes show night, caves or tunnels, and does darkness or sleeping affect gameplay?",
+      "How much damage do hostile creatures deal, how many hits does it take to defeat them, and is it only a held sword that works?",
+      "What are the small brown quadruped, insect-like, bee, dog and horse creatures? Captions may be wrong and some are said to cause damage.",
+      "Which events unlock achievements? None is shown."
+    ]
+  },
+  "input_tokens": 4378,
+  "output_tokens": 2413,
+  "warnings": []
+}

@@ -1,0 +1,254 @@
+{
+  "rules": {
+    "overview": "The clips show a top-down, tile-based survival game: a player moves over grass, water, trees and dark cave-like ground, has health and other status bars and a small inventory row at the bottom of the screen, and takes damage from creatures. The summaries are noisy, often describe a different game (potions, mana, fishing rods, farming tools), and say almost nothing concrete about crafting recipes, resource collection or achievements, so most mechanics are only weakly supported.",
+    "sections": {
+      "world": [
+        {
+          "rule": "The overworld is mostly grass tiles, with scattered trees, bodies of water, patches of dirt or path, and sometimes sand next to water.",
+          "basis": "observed",
+          "evidence": [
+            "1f11ccf4-163d-5132-b64c-9ed00c320faf",
+            "fbb294ba-1f67-53a7-89b8-945902f8e652",
+            "4d91113f-f518-5ca0-a9d1-614587b1edb0",
+            "dd0c9cb7-a402-5183-a3b1-a86e2c4ed128",
+            "49ae7a18-3259-5d22-9c2e-4b655a47ce6c"
+          ]
+        },
+        {
+          "rule": "Some areas are dark, textured, cave-like ground, and dark stone blocks and walls are present in places.",
+          "basis": "observed",
+          "evidence": [
+            "4afc12a8-eed3-5b53-a795-25ddf0942a5b",
+            "259fd973-085a-5916-97ef-8eb01aed2e24",
+            "fbb294ba-1f67-53a7-89b8-945902f8e652",
+            "54b40007-598a-5969-a2ef-37c96e3f697a"
+          ]
+        },
+        {
+          "rule": "Trees remain as stumps or are changed in place after the player interacts with them, and small brown or gray blocks (wood, stone or dirt) can end up on the ground.",
+          "basis": "inferred",
+          "evidence": [
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "d2feebee-c102-5edf-b1f3-f49a4e2fc456",
+            "4970806b-ce18-5a81-bdd3-654d5c12360d"
+          ]
+        },
+        {
+          "rule": "Some scenes are dark, as if at night or underground, with a darker, noisier view.",
+          "basis": "inferred",
+          "evidence": [
+            "097ec54c-f0ce-5555-aebc-ed9973924741",
+            "a8701561-0878-5b2f-be18-66cf7b44eace",
+            "ad0735d1-5bf1-542d-8dd3-8d4845ddf127"
+          ]
+        }
+      ],
+      "survival": [
+        {
+          "rule": "The screen shows a health bar (red heart) and other status bars for food or drink and energy, usually drawn as small icons with numbers up to 9.",
+          "basis": "observed",
+          "evidence": [
+            "69c6a83a-dd89-5bad-9d7d-76a563a2caa0",
+            "e9ed030e-d204-53dc-b455-8c11dfbcab5c",
+            "d44e8cb9-9e7c-52fe-a1e3-95f0b4d0eb4f"
+          ]
+        },
+        {
+          "rule": "Health drops when the player is attacked by creatures and stays low afterwards.",
+          "basis": "observed",
+          "evidence": [
+            "1f11ccf4-163d-5132-b64c-9ed00c320faf",
+            "25bfca24-0571-5dbe-95f1-dacb526fb67e",
+            "4a592a6a-836a-54cb-ae54-9255dcf32057",
+            "4afc12a8-eed3-5b53-a795-25ddf0942a5b"
+          ]
+        },
+        {
+          "rule": "Several clips show the hunger or food-like bar and the health bar falling together over time, but the cause of the decline is not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "1eeae7a8-3bd1-5752-ba3e-defb56ed755b",
+            "60913275-68a4-54af-ae5f-b9686f31f92b",
+            "a8c2bb08-ef99-5ee9-80ac-18ca0ee75c22"
+          ]
+        },
+        {
+          "rule": "Some clips show a low-health or low-food moment, for example health at 2 or a food-like stat at 1 or 2, in dark or night scenes.",
+          "basis": "observed",
+          "evidence": [
+            "097ec54c-f0ce-5555-aebc-ed9973924741",
+            "bdd6cde4-c461-5986-a1aa-5cd7939eceb3",
+            "0c20df54-8c93-5ce1-8557-5fe8b3d5198f"
+          ]
+        }
+      ],
+      "creatures": [
+        {
+          "rule": "Cows (brown and white animals) wander on grass and move away or stay still when the player approaches; they are not shown attacking.",
+          "basis": "observed",
+          "evidence": [
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "87170266-4115-5c17-88c3-f8aed380cc60",
+            "2515f678-8dce-5c9f-ac7c-0770585f0415",
+            "3413697b-8b07-5f2e-aa5a-b005d15dc6d9"
+          ]
+        },
+        {
+          "rule": "Hostile creatures (small green or dark figures, described variously as zombies, spiders or monsters) approach the player on grass and damage the player's health.",
+          "basis": "observed",
+          "evidence": [
+            "1d42a5ff-4e46-56b0-ab15-53eaf3186cbc",
+            "5300369e-2a83-5c04-9c6c-7f882efde933",
+            "b35798dd-3ca4-5505-afdf-715e0c53922b",
+            "1abc9e0d-2662-5c92-afe9-0e24718587c2"
+          ]
+        },
+        {
+          "rule": "The player can fight enemies with the held item (a sword in some summaries), and a defeated enemy disappears.",
+          "basis": "inferred",
+          "evidence": [
+            "b35798dd-3ca4-5505-afdf-715e0c53922b",
+            "1eeae7a8-3bd1-5752-ba3e-defb56ed755b",
+            "c788280a-1507-591b-ae2e-3d66baa74040"
+          ]
+        },
+        {
+          "rule": "Several clips show a small creature (called a bee, dog or horse) near the player; interactions are unclear and some captions may be wrong.",
+          "basis": "inferred",
+          "evidence": [
+            "2cefb995-8807-5492-89f4-8bfb07d06964",
+            "a00db902-4a1b-510d-98f8-01807b110535",
+            "7f986c74-12b5-5edb-84b2-8d33513b30dd"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "rule": "Interacting with a tree appears to give the player a brown wood-like item, which shows up in the inventory.",
+          "basis": "inferred",
+          "evidence": [
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "2e874c7f-6a90-565f-bbab-5c307a348d23",
+            "c32e62b5-5f01-5c01-b774-5208d02b9ea1"
+          ]
+        },
+        {
+          "rule": "The player can face water and stand beside it; drinking from it is only implied, not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "fbb294ba-1f67-53a7-89b8-945902f8e652",
+            "dd0c9cb7-a402-5183-a3b1-a86e2c4ed128",
+            "e623d4d5-8a40-553d-a767-73f0a4d75e05"
+          ]
+        },
+        {
+          "rule": "Stone, coal, iron or diamond collection is not clearly shown; only isolated captions mention blocks in dark areas, and the required tools and yields are unknown.",
+          "basis": "inferred",
+          "evidence": [
+            "259fd973-085a-5916-97ef-8eb01aed2e24",
+            "142103dd-bff7-56e0-813f-01708b20fbe6"
+          ]
+        }
+      ],
+      "crafting_and_placing": [
+        {
+          "rule": "The player can place blocks (wooden plank-like or brown blocks) on the ground, and the placed item leaves the inventory.",
+          "basis": "inferred",
+          "evidence": [
+            "213fd655-c53b-5fc2-9f86-5336d415ff08",
+            "2515f678-8dce-5c9f-ac7c-0770585f0415",
+            "ffc3e679-7c2b-5ed5-be27-9a02b4bb3597"
+          ]
+        },
+        {
+          "rule": "A few summaries mention a crafting table, but no recipe, requirement, consumption or product is shown; the inputs and outputs of any crafting are unknown.",
+          "basis": "inferred",
+          "evidence": [
+            "0af5a2f0-ac76-575c-99ad-c9dd2d7f62b0",
+            "a8c2bb08-ef99-5ee9-80ac-18ca0ee75c22",
+            "06e01deb-47d5-51f1-b915-c5b3d058c669"
+          ]
+        }
+      ],
+      "plants": [
+        {
+          "rule": "Seeds and saplings are described in some inventories and trees are said to be placed, but planting, growth and eating plants are not clearly shown.",
+          "basis": "inferred",
+          "evidence": [
+            "798f3914-15de-54d9-ab63-dedeadf909b6",
+            "a1940313-c2ca-5a0e-8e73-dc78a7399e0f"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "rule": "The player moves freely over grass, sand and dirt in a top-down view and appears to face the direction of travel; water and trees are obstacles that the player stands next to.",
+          "basis": "observed",
+          "evidence": [
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "1f11ccf4-163d-5132-b64c-9ed00c320faf"
+          ]
+        },
+        {
+          "rule": "Many clips show the player standing still with unchanged status bars and inventory, which is consistent with a do-nothing action.",
+          "basis": "observed",
+          "evidence": [
+            "2cefb995-8807-5492-89f4-8bfb07d06964",
+            "4db54fe0-d27f-567b-90e2-9c1735539768",
+            "dd0c9cb7-a402-5183-a3b1-a86e2c4ed128"
+          ]
+        },
+        {
+          "rule": "The player interacts with whatever it faces (a tree, ground, block or creature) and the result changes the inventory or world.",
+          "basis": "inferred",
+          "evidence": [
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "2515f678-8dce-5c9f-ac7c-0770585f0415"
+          ]
+        }
+      ],
+      "achievements": [
+        {
+          "rule": "No achievement unlocks are explicitly shown in the clips.",
+          "basis": "inferred",
+          "evidence": []
+        }
+      ],
+      "episode_end": [
+        {
+          "rule": "The episode ends when the player's health reaches zero; the player falls down and a game-over screen is shown.",
+          "basis": "observed",
+          "evidence": [
+            "c4119df9-9c5a-500e-b588-55b72ee516a9",
+            "1f11ccf4-163d-5132-b64c-9ed00c320faf",
+            "a837a5ed-6f39-5389-897e-a315564fc422",
+            "04498c4c-a027-5c6c-8faf-761836b6340f",
+            "5300369e-2a83-5c04-9c6c-7f882efde933"
+          ]
+        }
+      ]
+    },
+    "open_questions": [
+      "Many summaries describe potions, mana, fishing rods, shovels, watering cans and armor, which look like caption hallucinations; whether any of these exist is unknown.",
+      "What the bars show is unclear: summaries disagree on whether the status icons are health, hunger, thirst, energy, mana, armor or XP, and the number of status bars.",
+      "How wood, stone, coal, iron and diamond are collected, which tools they need and what crafting recipes exist are not shown.",
+      "Whether sleeping, waking up, night darkness and energy exist is not shown beyond dark scenes.",
+      "Whether planting a sapling, ripe plants and eating plants or cows restore food is not shown.",
+      "Whether enemies drop anything when defeated is unclear, and whether cows can be attacked or eaten is not shown."
+    ]
+  },
+  "input_tokens": 683195,
+  "output_tokens": 4031,
+  "warnings": [
+    "[survival] removed unknown clip ids ['6521de65-ba70-5ded-9e8f-33fe8e4eaa49']: Health drops when the player is attacked by creatures and stays low afterwards.",
+    "[creatures] removed unknown clip ids ['53609cc0-5bb8-590c-9946-5ff0d1e6b0a5']: Cows (brown and white animals) wander on grass and move away or stay still when the player approaches; they are not shown attacking.",
+    "[creatures] removed unknown clip ids ['6521de65-ba70-5ded-9e8f-33fe8e4eaa49']: Hostile creatures (small green or dark figures, described variously as zombies, spiders or monsters) approach the player on grass and damage the player's health.",
+    "[resources] removed unknown clip ids ['53609cc0-5bb8-590c-9946-5ff0d1e6b0a5']: Interacting with a tree appears to give the player a brown wood-like item, which shows up in the inventory.",
+    "[resources] removed unknown clip ids ['e7e35463-0c23-5f1e-9caa-b3a2f22b8b8e']: Stone, coal, iron or diamond collection is not clearly shown; only isolated captions mention blocks in dark areas, and the required tools and yields are unknown.",
+    "[crafting_and_placing] removed unknown clip ids ['64ffa938-5063-5d9c-9e35-4cd4c0e5b6a1']: The player can place blocks (wooden plank-like or brown blocks) on the ground, and the placed item leaves the inventory.",
+    "[crafting_and_placing] removed unknown clip ids ['56b?']: A few summaries mention a crafting table, but no recipe, requirement, consumption or product is shown; the inputs and outputs of any crafting are unknown.",
+    "[actions] removed unknown clip ids ['d3ae43df-8514-5ef7-a619-e0c3a50a1b8e']: The player moves freely over grass, sand and dirt in a top-down view and appears to face the direction of travel; water and trees are obstacles that the player stands next to.",
+    "[actions] removed unknown clip ids ['53609cc0-5bb8-590c-9946-5ff0d1e6b0a5']: The player interacts with whatever it faces (a tree, ground, block or creature) and the result changes the inventory or world.",
+    "[achievements] inferred rule cites no clips: No achievement unlocks are explicitly shown in the clips."
+  ]
+}

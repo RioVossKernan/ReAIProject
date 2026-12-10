@@ -1,0 +1,300 @@
+{
+  "rules": {
+    "overview": "The clips show a top-down, pixel-art survival game on a grid. A player character walks over grass, water, sand, dirt paths and dark cave-like areas, with health and other status bars and an item inventory shown at the bottom of the screen. Many captions are vague, repetitive or hallucinated, so only a few mechanics are directly supported: moving, chopping trees, placing wood or blocks, taking damage from creatures, fishing or planting, and dying when health runs out.",
+    "sections": {
+      "world": [
+        {
+          "rule": "The world is a top-down grid of terrain blocks: grass dominates, with bodies of water, sandy or dirt patches and paths, trees, stone blocks or rock walls, and darker textured areas that look like caves or tunnels.",
+          "basis": "observed",
+          "evidence": [
+            "fbb294ba-1f67-53a7-89b8-945902f8e652",
+            "1f8d5255-afb2-5da0-abf2-bee77fdb45b1",
+            "54b40007-598a-5969-a2ef-37c96e3f697a",
+            "4d91113f-f518-5ca0-a9d1-614587b1edb0",
+            "3756c1b1-a20f-5a18-bde8-8dbcc40d1f88"
+          ]
+        },
+        {
+          "rule": "Trees stand on grass and are visible obstacles; a short stump-like block is sometimes seen next to the player after interacting with a tree.",
+          "basis": "observed",
+          "evidence": [
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "4970806b-ce18-5a81-bdd3-654d5c12360d",
+            "b6033f24-cf39-5bed-92ea-15bfb53b5d5d",
+            "2cefb995-8807-5492-89f4-8bfb07d06964"
+          ]
+        },
+        {
+          "rule": "Some scenes are dark and dim, with a dark textured floor and sometimes mushroom-like or glowing objects. These look like caves or night, and the clips do not say which, or what the objects are.",
+          "basis": "inferred",
+          "evidence": [
+            "fbb294ba-1f67-53a7-89b8-945902f8e652",
+            "259fd973-085a-5916-97ef-8eb01aed2e24",
+            "d2384e6d-c4f3-5428-9beb-0f7c05c17d92",
+            "097ec54c-f0ce-5555-aebc-ed9973924741",
+            "a8701561-0878-5b2f-be18-66cf7b44eace"
+          ]
+        },
+        {
+          "rule": "Some captions describe stone blocks, a stone path or a rock wall beside grassy areas.",
+          "basis": "observed",
+          "evidence": [
+            "54b40007-598a-5969-a2ef-37c96e3f697a",
+            "3dbafaf8-0a2c-5c0f-8d20-19801b5f199c",
+            "d3ae43df-8514-5ef7-a619-711c57c8a5e1",
+            "b0e0b373-25f6-549e-9a47-23617846bb10"
+          ]
+        }
+      ],
+      "survival": [
+        {
+          "rule": "The screen shows a health bar (red, often a heart with a number up to 9) and additional bars or counters at the bottom. These are described as hunger, thirst, energy or mana, but which bar is which is never established.",
+          "basis": "observed",
+          "evidence": [
+            "1f8d5255-afb2-5da0-abf2-bee77fdb45b1",
+            "a00db902-4a1b-510d-98f8-01807b110535",
+            "49ae7a18-3259-5d22-9c2e-4b655a47ce6c",
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "2cefb995-8807-5492-89f4-8bfb07d06964"
+          ]
+        },
+        {
+          "rule": "Health goes down when creatures attack the player; many clips show the health bar dropping repeatedly while a creature is nearby.",
+          "basis": "observed",
+          "evidence": [
+            "4afc12a8-eed3-5b53-a795-25ddf0942a5b",
+            "54248713-3214-5901-bd1e-c26b604fb0ba",
+            "25bfca24-0571-5dbe-95f1-dacb526fb67e",
+            "a837a5ed-6f39-5389-897e-a315564fc422",
+            "4a592a6a-836a-54cb-ae54-9255dcf32057"
+          ]
+        },
+        {
+          "rule": "Status bars stay full during idle standing: with nothing happening, health and the other bars do not visibly change over a clip.",
+          "basis": "observed",
+          "evidence": [
+            "2cefb995-8807-5492-89f4-8bfb07d06964",
+            "4970806b-ce18-5a81-bdd3-654d5c12360d",
+            "3652cb83-e79c-5c88-aeee-332ab2678d52"
+          ]
+        },
+        {
+          "rule": "Some captions say health or hunger goes up after using an item (a potion) or eating, but the clips do not show what restores which bar, and the 'potion' reading is probably a misreading of the inventory icons.",
+          "basis": "inferred",
+          "evidence": [
+            "1924abf4-e087-5c34-afc6-ef86a0fff240",
+            "e7e35463-0c23-5f1e-9caa-7659404eac09",
+            "1d42a5ff-4e46-56b0-ab15-53eaf3186cbc"
+          ]
+        },
+        {
+          "rule": "One clip describes health 9 and hunger 2, and another low health and low hunger, so the secondary bars can run low; the clips do not show what drains them.",
+          "basis": "observed",
+          "evidence": [
+            "bdd6cde4-c461-5986-a1aa-5cd7939eceb3",
+            "1f8d5255-afb2-5da0-abf2-bee77fdb45b1",
+            "097ec54c-f0ce-5555-aebc-ed9973924741"
+          ]
+        }
+      ],
+      "creatures": [
+        {
+          "rule": "Small brown or dark creatures approach and attack the player, causing health loss; they appear on grass and in dark areas and several can be present at once.",
+          "basis": "observed",
+          "evidence": [
+            "4afc12a8-eed3-5b53-a795-25ddf0942a5b",
+            "25bfca24-0571-5dbe-95f1-dacb526fb67e",
+            "a837a5ed-6f39-5389-897e-a315564fc422",
+            "1924abf4-e087-5c34-afc6-ef86a0fff240",
+            "7711e36c-922d-587b-98b2-82ec03716a37"
+          ]
+        },
+        {
+          "rule": "Cows (brown and white) wander on grass and do not attack. One clip shows a cow moving away from the player.",
+          "basis": "observed",
+          "evidence": [
+            "53609cc0-5bb8-590c-9946-523f4c2fa585",
+            "2515f678-8dce-5c9f-ac7c-0770585f0415",
+            "87170266-4115-5c17-88c3-f8aed380cc60",
+            "c32e62b5-5f01-5c01-b774-5208d02b9ea1"
+          ]
+        },
+        {
+          "rule": "The player can fight with a sword; one clip shows an enemy being hit and defeated. Other clips show the player holding a sword while standing idle.",
+          "basis": "observed",
+          "evidence": [
+            "1d56ac38-698e-5c77-89af-7f5c5c6a427e",
+            "d3ae43df-8514-5ef7-a619-711c57c8a5e1"
+          ]
+        },
+        {
+          "rule": "Some captions mention a dog, a bee, a small creature near the player, and zombies. These may be mislabelled cows or hostile mobs, and are not reliable.",
+          "basis": "inferred",
+          "evidence": [
+            "87170266-4115-5c17-88c3-f8aed380cc60",
+            "54b40007-598a-5969-a2ef-37c96e3f697a",
+            "2104452c-582d-5f79-8eb3-32fdbacf2b33",
+            "5300369e-2a83-5c04-9c6c-7f882efde933"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "rule": "Standing next to a tree and interacting with it collects wood; the brown count in the inventory goes up and a stump-like block may remain.",
+          "basis": "inferred",
+          "evidence": [
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "53609cc0-5bb8-590c-9946-523f4c2fa585",
+            "2e874c7f-6a90-565f-bbab-5c307a348d23",
+            "c32e62b5-5f01-5c01-b774-5208d02b9ea1"
+          ]
+        },
+        {
+          "rule": "The player can interact with water while facing it; the clips do not say whether this restores a status bar.",
+          "basis": "inferred",
+          "evidence": [
+            "54248713-3214-5901-bd1e-c26b604fb0ba",
+            "1f11ccf4-163d-5132-b64c-9ed00c320faf",
+            "3756c1b1-a20f-5a18-bde8-8dbcc40d1f88"
+          ]
+        },
+        {
+          "rule": "Interacting with a stone-colored block with a pick-type tool appears to break it, and one clip shows the item list gaining a gray block. The tool and the yield are not stated.",
+          "basis": "inferred",
+          "evidence": [
+            "c32e62b5-5f01-5c01-b774-5208d02b9ea1",
+            "1924abf4-e087-5c34-afc6-ef86a0fff240",
+            "d3ae43df-8514-5ef7-a619-711c57c8a5e1",
+            "4a592a6a-836a-54cb-ae54-9255dcf32057"
+          ]
+        }
+      ],
+      "crafting_and_placing": [
+        {
+          "rule": "The player can place wood blocks or planks onto the ground, which uses up wood from the inventory; the placed block appears in the world in front of the player. The quantity used per placement is unknown.",
+          "basis": "inferred",
+          "evidence": [
+            "2e874c7f-6a90-565f-bbab-5c307a348d23",
+            "2515f678-8dce-5c9f-ac7c-0770585f0415",
+            "3dbafaf8-0a2c-5c0f-8d20-19801b5f199c"
+          ]
+        },
+        {
+          "rule": "Planks or wood can be placed next to water to make a path or bridge.",
+          "basis": "inferred",
+          "evidence": [
+            "614e6207-a121-58e2-8315-794f6031b082",
+            "a8ffee5f-b37f-5e96-92cd-edf15d9c7fbf"
+          ]
+        },
+        {
+          "rule": "A crafting table is mentioned as a place where items are combined to craft new items, but the recipes, requirements and outputs are never shown.",
+          "basis": "inferred",
+          "evidence": [
+            "0af5a2f0-ac76-575c-99ad-c9dd2d7f62b0",
+            "4228940e-9d6e-589f-88c7-bba9d04007cf",
+            "d2feebee-c102-5edf-b1f3-f49a4e2fc456"
+          ]
+        },
+        {
+          "rule": "Inventory items in the clips include tools (sword, pickaxe, shovel), a stack counter next to wood and plank icons, and several other unclear icons. No crafting rule is directly observed.",
+          "basis": "observed",
+          "evidence": [
+            "174483ff-be39-5670-bd81-cd15a39ae70d",
+            "7efc0033-2f55-5ed3-b16d-9d2079386e8f",
+            "2e874c7f-6a90-565f-bbab-5c307a348d23"
+          ]
+        }
+      ],
+      "plants": [
+        {
+          "rule": "Some clips mention a small plant or sapling next to the player, and the player appears to place a sapling or seed on grass; growth and eating are not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "54b40007-598a-5969-a2ef-37c96e3f697a",
+            "a00db902-4a1b-510d-98f8-01807b110535",
+            "83bebb7f-fca7-5f6b-9fbf-0288bb37db8e",
+            "d7991679-eb48-515b-8ba1-9df1e015629f"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "rule": "The player moves in the four grid directions across walkable terrain such as grass, dirt paths and sand, and faces the direction of movement; clips often show the player facing right.",
+          "basis": "inferred",
+          "evidence": [
+            "4d91113f-f518-5ca0-a9d1-614587b1edb0",
+            "6a240788-341f-5826-811b-74bbab49ba6a",
+            "1164c4a1-0200-5218-ae06-8a5e47b25ca7",
+            "2cefb995-8807-5492-89f4-8bfb07d06964"
+          ]
+        },
+        {
+          "rule": "A single interact action is used on whatever the player is facing (tree, water, creature, block, ground); many summaries describe the player doing this with no visible change.",
+          "basis": "inferred",
+          "evidence": [
+            "54248713-3214-5901-bd1e-c26b604fb0ba",
+            "3756c1b1-a20f-5a18-bde8-8dbcc40d1f88",
+            "f18b4d7b-269e-59c8-a528-f2c8111837fd"
+          ]
+        },
+        {
+          "rule": "The player can also stand idle, with no change to position, inventory or bars over a whole clip.",
+          "basis": "observed",
+          "evidence": [
+            "2cefb995-8807-5492-89f4-8bfb07d06964",
+            "4970806b-ce18-5a81-bdd3-654d5c12360d"
+          ]
+        },
+        {
+          "rule": "Trees, stone blocks and water appear to block walking, but this is not stated; some captions describe the player moving around or avoiding trees.",
+          "basis": "inferred",
+          "evidence": [
+            "cabfc9c4-8556-52b8-a0de-b97fe574ac9d",
+            "e7e35463-0c23-5f1e-9caa-7659404eac09",
+            "4d91113f-f518-5ca0-a9d1-614587b1edb0"
+          ]
+        }
+      ],
+      "achievements": [
+        {
+          "rule": "No clip shows an achievement being unlocked, or any achievement notice on screen.",
+          "basis": "observed",
+          "evidence": []
+        }
+      ],
+      "episode_end": [
+        {
+          "rule": "The episode ends when health reaches zero: two clips describe the health bar emptying while enemies attack and a game-over screen or a fallen player.",
+          "basis": "observed",
+          "evidence": [
+            "c4119df9-9c5a-500e-b588-55b72ee516a9",
+            "a837a5ed-6f39-5389-897e-a315564fc422",
+            "1f11ccf4-163d-5132-b64c-9ed00c320faf",
+            "0123699d-26c6-53c3-a1f5-160d16663eea"
+          ]
+        }
+      ]
+    },
+    "open_questions": [
+      "What do the additional bars (blue, brown, green, yellow) next to health represent: hunger, thirst, energy, mana, or inventory counts?",
+      "Is the character a Crafter-style agent with fixed items, or does it carry the tools, potions and fishing rods that many captions list? Those listings are inconsistent and likely hallucinated.",
+      "How does the player restore health, food, drink and energy? The clips never show eating, drinking or sleeping with a clear effect.",
+      "What are the crafting requirements and results for tools, a table or a furnace? The clips only mention a crafting table or planks vaguely.",
+      "Are the clips from different game versions? Some look like farming or fishing games with seeds, watering cans and fishing rods, which do not match the other clips.",
+      "Do saplings grow into plants that can be eaten? Nothing shows growth or eating.",
+      "Which resources exist beyond wood (stone, coal, iron, diamond are mentioned only vaguely)?",
+      "Is the day/night cycle real? Dark scenes may be night or caves, and the clips do not settle it."
+    ]
+  },
+  "input_tokens": 681275,
+  "output_tokens": 5078,
+  "warnings": [
+    "[creatures] removed unknown clip ids ['b35798dd-3ca4-5505-afdf-35d29a0f3ac7']: Small brown or dark creatures approach and attack the player, causing health loss; they appear on grass and in dark areas and several can be present at once.",
+    "[creatures] removed unknown clip ids ['b35798dd-3ca4-5505-afdf-35d29a0f3ac7', '1eeae7a8-eed3-5b53-a755-ff32fa06-bf55']: The player can fight with a sword; one clip shows an enemy being hit and defeated. Other clips show the player holding a sword while standing idle.",
+    "[crafting_and_placing] removed unknown clip ids ['64ffa938-5063-5d9c-9e35-71cb4d4cd5aa']: The player can place wood blocks or planks onto the ground, which uses up wood from the inventory; the placed block appears in the world in front of the player. The quantity used per placement is unknown.",
+    "[crafting_and_placing] removed unknown clip ids ['6e6529d0-ade5-5758-9525-4d1e7ac13f06']: A crafting table is mentioned as a place where items are combined to craft new items, but the recipes, requirements and outputs are never shown.",
+    "[actions] removed unknown clip ids ['dd0c9cb7-a402-5183-a3b1-668f8fbf3b6d']: The player can also stand idle, with no change to position, inventory or bars over a whole clip.",
+    "[achievements] observed rule cites no clips: No clip shows an achievement being unlocked, or any achievement notice on screen."
+  ]
+}

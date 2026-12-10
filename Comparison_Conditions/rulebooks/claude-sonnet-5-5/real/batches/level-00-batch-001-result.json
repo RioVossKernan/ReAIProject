@@ -1,0 +1,290 @@
+{
+  "rules": {
+    "overview": "The clips appear to show a top-down, pixel-art survival and crafting game on a grid. The player walks over grass, trees, water, sand and dark cave floors, gathers wood and other resources, meets cows and hostile creatures, and has health and other status counters and an inventory shown at the bottom of the screen. The summaries are noisy and often describe the same scene as a different game, so only a few mechanics are well supported.",
+    "sections": {
+      "world": [
+        {
+          "rule": "The world is a top-down grid of tiles: grassy ground with scattered trees, bodies of water, sandy patches next to water, and dirt or stone paths.",
+          "basis": "observed",
+          "evidence": [
+            "d2a265c7-cf71-5b0d-9265-34c29c41cdbd",
+            "3df299bc-03da-5a08-b0b4-e8888c1801f8",
+            "d73664d7-b84e-59f1-8a0c-37aebc40c793",
+            "e6a9e3ae-8d2f-5b2d-a152-9fefd1e013ea"
+          ]
+        },
+        {
+          "rule": "Some areas are dark underground or cave-like zones with a patterned stone floor and gray blocks, sometimes with staircases and small black mushroom-like or skull-like objects on the floor.",
+          "basis": "observed",
+          "evidence": [
+            "ac41f00e-7e13-5404-aed5-1f5abb1ad01a",
+            "83ec785d-6cb8-5ec9-b6f5-7aafb1382019",
+            "f4bc4ca1-20fb-5f5f-8d8f-744aafe4da96",
+            "6e8107ca-1303-5b12-89b2-2fb09616dd48"
+          ]
+        },
+        {
+          "rule": "Several clips show dark black objects lying on a gray stone or dirt path next to grass, which may be coal or ore deposits; what they are is not confirmed.",
+          "basis": "inferred",
+          "evidence": [
+            "f5bd4809-abd9-5918-b99d-3de08e130d17",
+            "f4b226f6-28d3-5244-b026-a48d3e95b814",
+            "5774f50c-c15c-508b-b415-6338653500eb"
+          ]
+        },
+        {
+          "rule": "Some clips show orange blocks next to dirt and grass that may be lava; the summaries do not say what they do.",
+          "basis": "inferred",
+          "evidence": [
+            "6810a322-398e-592c-a236-1522ede3b5c5",
+            "0a99a623-49f3-5428-bed4-7f1275d4cb55",
+            "7793a95c-c8b2-54dc-9601-c82f3d6f22d9",
+            "81a300d5-699d-57be-b35d-006aa82e0359"
+          ]
+        },
+        {
+          "rule": "Lighting changes at times, and some clips show a dark sky, which may be night.",
+          "basis": "inferred",
+          "evidence": [
+            "c16be355-975c-551c-95c4-e73337403335",
+            "bd990cff-8a17-57dd-ae0e-52bfbc095328"
+          ]
+        }
+      ],
+      "survival": [
+        {
+          "rule": "The player has a health counter shown as hearts, usually starting around 9, that drops when the player is attacked or hurt and stays full otherwise.",
+          "basis": "observed",
+          "evidence": [
+            "5a853966-d341-52e8-bbac-ab250ed62b06",
+            "8b53bd92-e84e-58b1-880b-53decb046add",
+            "49122b27-990f-58c8-a0f1-f008335bc42e"
+          ]
+        },
+        {
+          "rule": "Other counters are shown beside health and are reported as hunger, thirst and fatigue/energy, with values from about 1 to 9; clips show them at different levels, including low values like 1 to 4, so they change with time.",
+          "basis": "observed",
+          "evidence": [
+            "d2a265c7-cf71-5b0d-9265-34c29c41cdbd",
+            "8bf9e397-59e6-5d87-a8e8-8412aa57ee26",
+            "e6a9e3ae-8d2f-5b2d-a152-9fefd1e013ea",
+            "b5684bdd-b964-5eb0-976b-e3c991ac7823"
+          ]
+        },
+        {
+          "rule": "The meaning of each counter (food, drink, energy) and what raises or lowers it is not shown; it is plausible that eating, drinking and sleeping restore them, but that is inferred and unconfirmed.",
+          "basis": "inferred",
+          "evidence": [
+            "d2a265c7-cf71-5b0d-9265-34c29c41cdbd",
+            "fb4f7611-63df-51ca-8e91-1f8234420867"
+          ]
+        },
+        {
+          "rule": "Health at 1 to 3 hearts appears in some clips, so health can fall very low.",
+          "basis": "observed",
+          "evidence": [
+            "b5684bdd-b964-5eb0-976b-e3c991ac7823",
+            "ac41f00e-7e13-5404-aed5-1f5abb1ad01a"
+          ]
+        }
+      ],
+      "creatures": [
+        {
+          "rule": "Cows are brown-and-white creatures that wander on grass and often stand still; the player is shown next to them or interacting with them, but what the interaction yields is not clear.",
+          "basis": "observed",
+          "evidence": [
+            "3df299bc-03da-5a08-b0b4-e8888c1801f8",
+            "49122b27-990f-58c8-a0f1-f008335bc42e",
+            "c8aa5ce7-3385-5cac-9e46-f23cf0a80d27"
+          ]
+        },
+        {
+          "rule": "Skeleton-like creatures stand on grass, sometimes holding a sword or bow, and the player's health falls when they are near; the player holds a sword in some of those scenes.",
+          "basis": "observed",
+          "evidence": [
+            "0441a2ef-e00d-508f-beae-81296a192de3",
+            "ae41aa42-0104-55d1-96aa-d76e80e809a2",
+            "c8aa5ce7-3385-5cac-9e46-f23cf0a80d27"
+          ]
+        },
+        {
+          "rule": "Zombies appear as gray or green humanoid figures on grass and in dark areas, and the player's health drops around them; some clips show a zombie being fought and disappearing.",
+          "basis": "observed",
+          "evidence": [
+            "72a818ab-ec61-5d3a-b975-0a98b2770b53",
+            "fcca79fb-3b4f-5137-bcfc-256408f81069",
+            "ae41aa42-0104-55d1-96aa-d76e80e809a2",
+            "a8730b0f-a589-5f17-9e83-8d504360b14a"
+          ]
+        },
+        {
+          "rule": "Several clips show a brown-and-white dog-like creature that follows or stands near the player; it appears harmless in these clips.",
+          "basis": "observed",
+          "evidence": [
+            "a1515375-f48c-5961-a5a2-14af068a5f6a",
+            "98047b40-2985-5268-9fce-95b7f158597b"
+          ]
+        },
+        {
+          "rule": "Whether an attack at close range is made by pressing the do action while facing a creature, and how many hits a creature takes, is not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "0441a2ef-e00d-508f-beae-81296a192de3"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "rule": "Trees are interacted with by the player, who appears to collect wood from them; the player's inventory shows wood or wooden planks, and counts of brown items such as 8 or 9 appear after tree work.",
+          "basis": "inferred",
+          "evidence": [
+            "d73664d7-b84e-59f1-8a0c-37aebc40c793",
+            "d2a265c7-cf71-5b0d-9265-34c29c41cdbd",
+            "7f700b9f-7e54-5368-bd53-9e8526cdfe02",
+            "5f66f192-03cb-5498-91ca-ac34395972c3"
+          ]
+        },
+        {
+          "rule": "Gray stone blocks are broken or collected by the player in dark and rocky areas, and the player then places stone blocks on the ground; tool requirements are not stated.",
+          "basis": "inferred",
+          "evidence": [
+            "6810a322-398e-592c-a236-1522ede3b5c5",
+            "f4b226f6-28d3-5244-b026-a48d3e95b814",
+            "5d39c6bd-098d-55d4-ad52-33a956aa3140",
+            "c3193b15-7029-55d8-8a0c-3b943296f7d9"
+          ]
+        },
+        {
+          "rule": "Water is next to the player in many clips and the water counter is reported as rising or staying full there, so the player may drink by facing water; this is not directly shown.",
+          "basis": "inferred",
+          "evidence": [
+            "2a6f9dac-2ca4-56c1-a791-1e6af72a108f",
+            "ddb07b81-6cb0-5a1b-93de-539dec7cb093"
+          ]
+        }
+      ],
+      "crafting_and_placing": [
+        {
+          "rule": "The player places wooden planks or blocks on the ground, which is seen as new blocks appearing, including on or beside water to make paths; the exact cost per placement is not given.",
+          "basis": "observed",
+          "evidence": [
+            "8df21071-84a9-5e45-80ac-e4497baf54af",
+            "e502e33e-12fc-58bf-80d3-38eddba6e86a",
+            "c8cc6871-b6df-5375-bb17-61124a49236f",
+            "1ecd0201-fab9-5116-bb8f-0df4ce61affe",
+            "75c6ca23-5278-592b-8ecc-86fcebd959c7"
+          ]
+        },
+        {
+          "rule": "The player places stone blocks on the ground in cave areas to make paths or barriers.",
+          "basis": "observed",
+          "evidence": [
+            "f4b226f6-28d3-5244-b026-a48d3e95b814",
+            "6e8107ca-1303-5b12-89b2-2fb09616dd48",
+            "a8730b0f-a589-5f17-9e83-8d504360b14a"
+          ]
+        },
+        {
+          "rule": "A table-like crafting station of wood appears in several clips, and the player stands beside it holding or placing a sword or scissors-like item; recipes, costs and requirements are not determinable.",
+          "basis": "inferred",
+          "evidence": [
+            "05734aa3-e0bc-5e96-8fc0-8731dda0d672",
+            "5a853966-d341-52e8-bbac-ab250ed62b06",
+            "e502e33e-12fc-58bf-80d3-38eddba6e86a"
+          ]
+        },
+        {
+          "rule": "Several clips show a wooden crate or chest holding a blue item, a sword or scissors, and the player taking from it or putting items in it; this does not match any listed object and may be a captioning mistake.",
+          "basis": "inferred",
+          "evidence": [
+            "a2e1e21e-c4da-5bac-8b49-a52eeb16e8d0",
+            "a8730b0f-a589-5f17-9e83-8d504360b14a",
+            "1850a125-c23e-5853-972b-2e731ed4f0e2",
+            "5a853966-d341-52e8-bbac-ab250ed62b06"
+          ]
+        }
+      ],
+      "plants": [
+        {
+          "rule": "The player places a tree sapling or small tree into grass, and the sapling later appears as a tree; whether it can be eaten, and what it requires, is not stated.",
+          "basis": "inferred",
+          "evidence": [
+            "40b323cb-3e96-511a-a91e-eb63db1958e6",
+            "a6b6ffd5-d915-5168-bcbb-87f0f88ed3ee",
+            "5f66f192-03cb-5498-91ca-ac34395972c3"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "rule": "The player moves in four directions across open tiles such as grass, sand and paths, and in some clips walks on a built plank or sand path over water.",
+          "basis": "observed",
+          "evidence": [
+            "3df299bc-03da-5a08-b0b4-e8888c1801f8",
+            "e502e33e-12fc-58bf-80d3-38eddba6e86a",
+            "ae41aa42-0104-55d1-96aa-d76e80e809a2"
+          ]
+        },
+        {
+          "rule": "The player interacts with the tile or creature it is facing; this looks like chopping trees, breaking blocks and hitting creatures, but the action itself is never named.",
+          "basis": "inferred",
+          "evidence": [
+            "d73664d7-b84e-59f1-8a0c-37aebc40c793",
+            "74bad506-2203-5d8b-ba3a-025c281ebab6",
+            "8b53bd92-e84e-58b1-880b-53decb046add"
+          ]
+        },
+        {
+          "rule": "Trees, water and stone blocks appear to stop the player from walking through; this is inferred because several clips show the player routed around them.",
+          "basis": "inferred",
+          "evidence": [
+            "78c42d86-2315-5432-8f4a-9aa4714a3259",
+            "f151cc5e-4c7c-51bd-ad10-58ec5f2985ec"
+          ]
+        }
+      ],
+      "achievements": [
+        {
+          "rule": "The summaries do not show any achievement being unlocked, so no event-to-achievement mapping can be given.",
+          "basis": "inferred",
+          "evidence": []
+        }
+      ],
+      "episode_end": [
+        {
+          "rule": "The player can die when health reaches zero: one clip shows health dropping to a critical level and describes the game as likely ending, and another shows health at 0 and the game ending.",
+          "basis": "observed",
+          "evidence": [
+            "c05c97bd-7863-5db3-908d-08f86d995486"
+          ]
+        }
+      ]
+    },
+    "open_questions": [
+      "Many clips read as other games (shovel, watering can, fishing rod, torches, potions, armor, chests, dogs), so many inventory and tool descriptions are likely captioning errors.",
+      "Which items the brown, blue and green icons in the inventory really are, and what each count means, is inconsistent across clips.",
+      "Whether any tool, such as a pickaxe, sword or table, is needed to collect stone, coal or iron is never shown.",
+      "Whether cows can be eaten and how much food that restores, and whether water can be drunk, is not confirmed.",
+      "Whether sleeping, resting or a night cycle exists, and what restores the fatigue/energy counter, is unclear.",
+      "Whether saplings grow into ripe plants that can be eaten is unknown.",
+      "Which objects are lava, coal, iron, diamond and furnace is not established; only vague black and orange tiles are mentioned.",
+      "The summaries never show achievements or the exact point at which an episode ends."
+    ]
+  },
+  "input_tokens": 677530,
+  "output_tokens": 4833,
+  "warnings": [
+    "[world] removed unknown clip ids ['ec06cc80-913b-5b4b-9ec9-b6f5ad2c3dae']: Several clips show dark black objects lying on a gray stone or dirt path next to grass, which may be coal or ore deposits; what they are is not confirmed.",
+    "[survival] removed unknown clip ids ['47b6367a-3248-5f9a-825e-37aa7b6cff99']: The player has a health counter shown as hearts, usually starting around 9, that drops when the player is attacked or hurt and stays full otherwise.",
+    "[survival] removed unknown clip ids ['93e2fea1-e7f7-50ef-99c8-37e2f6e5d8e0']: Other counters are shown beside health and are reported as hunger, thirst and fatigue/energy, with values from about 1 to 9; clips show them at different levels, including low values like 1 to 4, so they change with time.",
+    "[survival] removed unknown clip ids ['ec06cc80-913b-5b4b-9ec9-b6f5ad2c3dae']: Health at 1 to 3 hearts appears in some clips, so health can fall very low.",
+    "[creatures] removed unknown clip ids ['81f6a9f5-7e84-5ebe-8c0d-36e5b8a1ce45']: Cows are brown-and-white creatures that wander on grass and often stand still; the player is shown next to them or interacting with them, but what the interaction yields is not clear.",
+    "[creatures] removed unknown clip ids ['47b6367a-3248-5f9a-825e-37aa7b6cff99']: Skeleton-like creatures stand on grass, sometimes holding a sword or bow, and the player's health falls when they are near; the player holds a sword in some of those scenes.",
+    "[creatures] removed unknown clip ids ['6f2c5575-3c93-57ce-a54a-215bcc9e41a7']: Several clips show a brown-and-white dog-like creature that follows or stands near the player; it appears harmless in these clips.",
+    "[creatures] removed unknown clip ids ['f6a9e3ae-8d2f-5b2d-a152-9fefd1e013ea']: Whether an attack at close range is made by pressing the do action while facing a creature, and how many hits a creature takes, is not shown.",
+    "[crafting_and_placing] removed unknown clip ids ['0d71d1de-0c9f-5a1c-9bd9-bd7d6e8a2f47']: A table-like crafting station of wood appears in several clips, and the player stands beside it holding or placing a sword or scissors-like item; recipes, costs and requirements are not determinable.",
+    "[plants] removed unknown clip ids ['08e357ce-3b49-5809-a279-c6691d2f7fc8']: The player places a tree sapling or small tree into grass, and the sapling later appears as a tree; whether it can be eaten, and what it requires, is not stated.",
+    "[achievements] inferred rule cites no clips: The summaries do not show any achievement being unlocked, so no event-to-achievement mapping can be given.",
+    "[episode_end] removed unknown clip ids ['5d93d57c-8a24-5d17-a55d-8f4e4d4d9a05']: The player can die when health reaches zero: one clip shows health dropping to a critical level and describes the game as likely ending, and another shows health at 0 and the game ending."
+  ]
+}
