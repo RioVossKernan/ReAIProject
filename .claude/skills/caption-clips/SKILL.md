@@ -21,8 +21,7 @@ results of other setups: `VLM_Model/eval/README.md`.
 Captions from this setup are stored per clip in Neon (`clip_captions`, captioner
 `qwen3-vl-32b-fp8/sprites-vote`); `python -m World_Model.clipstore caption-status` shows how
 many clips of each source have one. To caption clips already in the clip store, use
-`oscar/caption_clips.sh` (it skips captioned clips; `oscar/README.md`, "Captioning every
-clip") and get rulebook summaries with `python -m World_Model.clipstore caption-export --out
+`oscar/caption_clips.sh` (it skips captioned clips; guide: `VLM_Model/CAPTIONING.md`) and get rulebook summaries with `python -m World_Model.clipstore caption-export --out
 clip_summaries.json --source policy_rollout --source sampled_state_rollout`. The steps below
 are for new eval clips that need ground truth for scoring. The first 500 captions are also in
 `VLM_Model/eval/captions/`.

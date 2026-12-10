@@ -264,6 +264,7 @@ REAI_BINDS=$vlm_binds oscar/submit.sh -n vlm-rulebook -g 1 --gpu-type l40s -c 8 
 
 ### Captioning every clip in the clip store
 
+Full guide: [`VLM_Model/CAPTIONING.md`](../VLM_Model/CAPTIONING.md).
 `oscar/caption_clips.sh` captions every clip in S3 that has no caption yet, with
 the best setup from `.claude/skills/caption-clips` (Qwen3-VL-32B-FP8,
 `sprites-vote`), and saves one caption per clip in Neon (`clip_captions`, see

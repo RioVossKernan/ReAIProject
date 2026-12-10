@@ -189,7 +189,7 @@ Each `export` line is VLM-ready: `clip_id`, `video` (s3:// or presigned https),
 **Captions.** `clip_captions` holds one caption per clip per captioning setup
 (`captions.CAPTIONER`, the Qwen3-VL-32B `sprites-vote` setup of
 `.claude/skills/caption-clips`). `oscar/caption_clips.sh` captions every clip
-that has none (see `oscar/README.md`, "Captioning every clip"); the commands it
+that has none (guide: [`VLM_Model/CAPTIONING.md`](../VLM_Model/CAPTIONING.md)); the commands it
 uses also work alone:
 ```bash
 python -m World_Model.clipstore caption-status                  # captioned / pending per source
