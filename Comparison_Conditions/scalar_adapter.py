@@ -15,6 +15,9 @@ def main(argv):
     from flax import serialization
     from scalar.skills import codegen, spec
 
+    native = "--native-prompts" in argv
+    argv = [arg for arg in argv if arg != "--native-prompts"]
+
     render = stages.render
     static_check = codegen.static_check
     interface = re.sub(r"(?ms)^## Achievements\n.*?(?=^## |\Z)", "", stages.INTERFACE)
@@ -69,7 +72,8 @@ def main(argv):
             native_cfg["run"]["dir"] = str(target)
             save(target / "config.json", native_cfg)
             save(target / "library/latest.json", run.lib.to_dict())
-            save(target / "state.json", {"survival_ready": run.state.get("survival_ready", {})})
+            survival = run.survival_ready() if native else run.state.get("survival_ready", {})
+            save(target / "state.json", {"survival_ready": survival})
             atomic(target / "ckpt/params.msgpack",
                    lambda stream: stream.write(serialization.to_bytes(runner.params)))
             save(target / "ready.json", {"rl_steps": total})
@@ -93,6 +97,10 @@ def main(argv):
         with patch.object(loop, "train_stage", train_stage):
             return native_train(run)
 
+    if native:
+        with patch.object(loop.Run, "do_train", do_train):
+            return loop.main(argv)
+
     with (
         patch.object(loop.Run, "do_train", do_train),
         patch.object(trajectories, "_compact", compact_without_achievements),
@@ -106,4 +114,13 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--eval"]:
+        from scalar import eval as evaluator
+        from scalar.planner.planner import PlanError
+
+        try:
+            sys.exit(evaluator.main(sys.argv[2:]))
+        except PlanError as error:
+            print(f"Checkpoint has no evaluable goal plan: {error}", file=sys.stderr)
+            sys.exit(6)
     sys.exit(main(sys.argv[1:]))
