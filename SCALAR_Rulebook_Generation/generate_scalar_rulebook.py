@@ -2,7 +2,7 @@
 Rulebook Generation for SCALAR from Video Clip Summaries
 =========================================================
 
-Gives an open-weight LLM (by default Qwen/Qwen3.8-27B) text summaries of gameplay
+Gives an open-weight LLM (by default Qwen/Qwen3-14B-AWQ) text summaries of gameplay
 clips and has it write a game rulebook for SCALAR (Self-supervised Composition
 and Learning of Skills with LLM Planning and RL, arXiv:2603.09036), in the form
 described in SCALAR/rulebooks/README.md: a plain Markdown file in
@@ -29,20 +29,19 @@ Summaries can be given as:
 
 No API key is needed. The model runs in one of two ways:
     hf      (default) in this process, with Hugging Face transformers. Needs
-            torch and transformers. The default model is a 56 GB download on
-            first use and needs about 60 GB of GPU memory (an 80 GB GPU, or
-            two 48 GB GPUs with accelerate). On a laptop, pass a small --model
-            such as Qwen/Qwen3-1.7B.
+            torch and transformers. The default model is 4-bit (AWQ): a 10 GB
+            download on first use that needs a CUDA GPU and an AWQ kernel
+            package for transformers. On a laptop, pass a small --model such
+            as Qwen/Qwen3-1.7B.
     server  on an OpenAI-compatible server that is already running, such as
             vLLM (as SCALAR uses on OSCAR) or Ollama. Needs no extra packages.
-            On one 48 GB GPU, serve the default's FP8 build,
-            Qwen/Qwen3.8-27B-FP8.
+            vLLM serves the default on one 24 GB GPU.
 
 Usage:
     python generate_scalar_rulebook.py --summaries clip_summaries.json
     python generate_scalar_rulebook.py --summaries summaries/ --output SCALAR/rulebooks/vlm_run2.md
     python generate_scalar_rulebook.py --summaries clip_summaries.json --backend server \\
-        --base_url http://localhost:8000/v1 --model Qwen/Qwen3.8-27B-FP8
+        --base_url http://localhost:8000/v1 --model Qwen/Qwen3-14B-AWQ
     python generate_scalar_rulebook.py --summaries clip_summaries.json --model Qwen/Qwen3-1.7B
     python generate_scalar_rulebook.py --summaries clip_summaries.json --print_prompt  # no model
 """
@@ -88,12 +87,13 @@ SCALAR_DIR = find_scalar_dir()
 RULEBOOK_DIR = SCALAR_DIR / "rulebooks"
 INTERFACE_SPEC = SCALAR_DIR / "scalar" / "env" / "interface_spec.md"
 
-# Qwen3.8-27B (Apache 2.0, not gated), a hybrid reasoning model that runs without
-# its reasoning phase unless --thinking is given. Its bf16 weights are 56 GB, so
-# --backend hf needs an 80 GB GPU or two 48 GB ones; on one 48 GB GPU, serve the
-# official FP8 build (Qwen/Qwen3.8-27B-FP8) with vLLM and use --backend server.
+# Qwen3-14B in Qwen's official 4-bit AWQ build (Apache 2.0, not gated), a hybrid
+# reasoning model that runs without its reasoning phase unless --thinking is given.
+# Its weights are 10 GB, so vLLM serves it on one 24 GB GPU (--backend server), as
+# SCALAR's vLLM path does; its native context is 32,768 tokens.
+# Larger: Qwen/Qwen3.8-27B-FP8 (30 GB, one 48 GB GPU with vLLM).
 # Small models for a laptop: Qwen/Qwen3-1.7B (4 GB), Qwen/Qwen3-4B-Instruct-2507 (8 GB)
-DEFAULT_MODEL = "Qwen/Qwen3.8-27B"
+DEFAULT_MODEL = "Qwen/Qwen3-14B-AWQ"
 DEFAULT_BASE_URL = "http://localhost:8000/v1"  # SCALAR's llm.base_url (vLLM)
 API_KEY_ENV = "LLM_API_KEY"  # SCALAR's llm.api_key_env; only for servers started with a key
 SERVER_TIMEOUT_S = 3600  # one request returns the whole rulebook, which can take minutes
@@ -942,7 +942,7 @@ def main():
     except RuntimeError as e:
         hint = ""
         if "out of memory" in str(e).lower():
-            hint = (" (serve Qwen/Qwen3.8-27B-FP8 with vLLM and use --backend server, "
+            hint = (" (serve the model with vLLM and use --backend server, "
                     "try a smaller --model such as Qwen/Qwen3-1.7B, a lower --max_tokens, "
                     "or leave out --thinking)")
         sys.exit(f"ERROR: {e}{hint}")
