@@ -1,0 +1,362 @@
+{
+  "rules": {
+    "overview": "The clips show a top-down, tile-based survival-and-crafting game (rendered in different art styles) in which the player walks over grass, water, stone and cave terrain with a status bar and an inventory of counted items. The player collects wood, stone, coal, iron and diamonds, works at crafting tables and furnaces, and meets cows and hostile skeleton- or zombie-like creatures. The summaries are noisy and often disagree, so most rules below are low-confidence and few quantities or recipes are confirmed.",
+    "sections": {
+      "world": [
+        {
+          "rule": "The world is a grid of terrain tiles: grass with trees, water, sand beaches, dirt/path tiles, and gray stone areas. Dark cave-like regions with a patterned floor and some stone walls also appear.",
+          "basis": "observed",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "9c768993-010f-528a-a50e-e2a4bd58e785",
+            "2110a0c5-7eb7-5afb-ab7e-4f27cfb76f93",
+            "e07f3055-5252-5144-b6f3-dcf95710799c",
+            "6c1e76b1-4fa7-5b29-ac56-df78b8f42103",
+            "3a5db7f2-e9e9-582a-83ac-233931c3a87e",
+            "6fc46daa-3de3-594d-bd9a-ac4a39223073"
+          ]
+        },
+        {
+          "rule": "Coal appears as black blocks, typically in clusters of three, on dirt or stone ground. Diamonds appear as blue/white gem blocks, often near coal.",
+          "basis": "observed",
+          "evidence": [
+            "2110a0c5-7eb7-5afb-ab7e-4f27cfb76f93",
+            "54071900-8b2c-591b-843b-1f81277acbc3",
+            "ece0d707-81f0-52eb-9e04-cf1bc3d8b1ce",
+            "730aee5c-e1e7-5881-ac22-76fefea888ef",
+            "86242099-5a11-539e-9caf-bc556286df73"
+          ]
+        },
+        {
+          "rule": "Lava appears as orange tiles in or next to stone and cave areas. It is a hazard, and the summaries describe the player standing on or beside it.",
+          "basis": "observed",
+          "evidence": [
+            "97299275-f0ef-5c95-a5fd-495b74e3fa80",
+            "2ac91754-456c-51ef-89ee-83d1d0ca92b7"
+          ]
+        },
+        {
+          "rule": "Trees stand on grass. Some summaries show trees with red fruit or apples. Tree stumps are reported where trees were interacted with.",
+          "basis": "observed",
+          "evidence": [
+            "b3c4fae8-f1f8-5fdb-a374-e0a60e4f5c8d",
+            "3e155937-10d4-5d0c-a97b-e420fab58cba",
+            "91b8e7d3-a92d-58b4-8978-18fbdf547c3d",
+            "45c813c1-4994-5b70-8d6f-95015cb13ffa"
+          ]
+        },
+        {
+          "rule": "Some scenes contain crafting tables (wooden workbench-like blocks) and furnaces (stone block with fire), usually placed on grass or dirt near trees or water. Wooden chests, crates and doors also appear. The summaries do not establish whether chests, doors, lava buckets or similar objects belong to this game's rules.",
+          "basis": "inferred",
+          "evidence": [
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49",
+            "ed87bf1e-2342-5b87-9078-f9271c90397e",
+            "2991ed66-5d3e-5300-98d1-fff909c3d11b",
+            "4bcab51e-dbe8-5b69-b457-9130b5770655",
+            "51afee98-d4c2-56d6-adde-96f87c8a2a9c"
+          ]
+        },
+        {
+          "rule": "Water tiles border grass and sand. The player can stand next to water and can place objects (such as wood or stone) on it to make a platform or bridge.",
+          "basis": "inferred",
+          "evidence": [
+            "d3468967-dac2-5fde-b236-6b9b16cfb0fc",
+            "6bacdf7a-26d2-50e3-97ad-3ea94cea33be",
+            "3273cfe5-5306-5e22-9354-e0bb4b3308c8"
+          ]
+        }
+      ],
+      "survival": [
+        {
+          "rule": "The status bar shows health as hearts. Other resource bars, shown as numbered icons, include food/hunger, thirst/water and energy/fatigue. The values go up to 9 and are shown beside the inventory.",
+          "basis": "observed",
+          "evidence": [
+            "cb04dabe-8247-5c65-bdb1-986c7a72a560",
+            "0889eb63-d94f-577d-8439-700d66fd50d8",
+            "b3398f01-7b1a-5a20-9747-02278a04db7b",
+            "f8d8960c-926a-57ae-80aa-85c89c4ece0b"
+          ]
+        },
+        {
+          "rule": "Health drops when the player is attacked by hostile creatures such as skeleton- or zombie-like ones. Several summaries also show health falling through repeated frames while nothing is hitting the player, and the cause is not identified.",
+          "basis": "observed",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "e07f3055-5252-5144-b6f3-dcf95710799c",
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49"
+          ]
+        },
+        {
+          "rule": "Resource bars (food, drink, energy) are reported to change over time. Their decrease is shown only in a few summaries, and nothing here shows what restores them.",
+          "basis": "inferred",
+          "evidence": [
+            "cb04dabe-8247-5c65-bdb1-986c7a72a560",
+            "5e44ffd4-2db0-59e2-ac9d-61473a1b1f5e",
+            "d0025a8a-5893-5073-abf5-30dae5c22be2"
+          ]
+        },
+        {
+          "rule": "Summaries report water at some point being gained or the drink value rising from 4 to 7 while the player stood by water, suggesting drinking from water restores the drink bar. This is weakly supported.",
+          "basis": "inferred",
+          "evidence": [
+            "cb04dabe-8247-5c65-bdb1-986c7a72a560"
+          ]
+        },
+        {
+          "rule": "Interacting with a cow is described in some clips alongside health or hunger changes. The captions are unreliable and do not confirm that eating a cow restores food.",
+          "basis": "inferred",
+          "evidence": [
+            "96cfa214-3fd9-593c-b85b-1e8d0e169039",
+            "7a5879fe-2f51-5871-bca7-0484cd4410c7",
+            "ae7d4548-7a56-5918-805c-c954ad517ab5"
+          ]
+        }
+      ],
+      "creatures": [
+        {
+          "rule": "Cows are brown-and-white passive creatures on grass. They usually stand still and do not attack.",
+          "basis": "observed",
+          "evidence": [
+            "05d3012e-6588-5ab0-be87-411a112ad196",
+            "cb04dabe-8247-5c65-bdb1-986c7a72a560",
+            "6c1e76b1-4fa7-5b29-ac56-df78b8f42103",
+            "ae7d4548-7a56-5918-805c-c954ad517ab5",
+            "d28aea80-bf3d-593d-980b-b7950ced627a"
+          ]
+        },
+        {
+          "rule": "Skeleton-like gray skull creatures appear on stone, cliffs and paths. They sometimes stand beside the player and attack. The player fights them in melee.",
+          "basis": "observed",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "b49f1014-7b60-5915-bb11-d0b2ff81559d",
+            "62e5bffa-234c-5171-b181-4de1b5d50345",
+            "9d990039-56cd-5039-95ed-aa18a9d4c805"
+          ]
+        },
+        {
+          "rule": "Green humanoid creatures (zombie-like) appear on grass and dirt paths. They approach the player and are accompanied by health loss. They are described as hostile.",
+          "basis": "observed",
+          "evidence": [
+            "3273cfe5-5306-5e22-9354-e0bb4b3308c8",
+            "fab8b215-682a-54ce-8941-6eb8d10c4273",
+            "49122b27-990f-58c8-a0f1-f008335bc42e",
+            "d3468967-dac2-5fde-b236-6b9b16cfb0fc"
+          ]
+        },
+        {
+          "rule": "Other animals such as dogs, wolves and bees are reported on grass in some clips. They are probably mislabeled cows or zombies, and the summaries do not show them behaving differently.",
+          "basis": "inferred",
+          "evidence": [
+            "ece0d707-81f0-52eb-9e04-cf1bc3d8b1ce"
+          ]
+        },
+        {
+          "rule": "The player attacks a creature by facing it and using the interact action, likely holding a sword; defeated enemies disappear. Damage values and the number of hits needed are not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "d3468967-dac2-5fde-b236-6b9b16cfb0fc",
+            "62e5bffa-234c-5171-b181-4de1b5d50345"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "rule": "Wood is gathered from trees. Summaries show the player standing at a tree and the wood count rising to values such as 8, 9 and 11, but they do not state the per-action yield or a required tool.",
+          "basis": "inferred",
+          "evidence": [
+            "05d3012e-6588-5ab0-be87-411a112ad196",
+            "96cfa214-3fd9-593c-b85b-1e8d0e169039",
+            "f8fb79bd-9d5b-546e-b859-25a6d114e330",
+            "4dc552c5-dd15-5b13-bdd0-a0f872e8666f"
+          ]
+        },
+        {
+          "rule": "Coal is mined from black blocks on stone or dirt, and summaries show the player holding a pickaxe next to such blocks and carrying coal counts of 1 to 9 or more. The pickaxe tier needed is not stated.",
+          "basis": "inferred",
+          "evidence": [
+            "54071900-8b2c-591b-843b-1f81277acbc3",
+            "730aee5c-e1e7-5881-ac22-76fefea888ef",
+            "d4b1066b-ae49-5389-9eda-0e9d4437e519",
+            "31d6cf2d-4b91-55a8-8806-f95166c06d63"
+          ]
+        },
+        {
+          "rule": "Iron and diamonds appear in inventories alongside coal, often with iron counts around 4 to 9. Where they are mined and which pickaxe they need is not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "2110a0c5-7eb7-5afb-ab7e-4f27cfb76f93",
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49",
+            "30abc41c-64db-501d-acf3-0c13404c06e6"
+          ]
+        },
+        {
+          "rule": "Stone is mined from gray blocks and appears in inventories at counts such as 4, 6, 7 or 17. A tool requirement is not stated.",
+          "basis": "inferred",
+          "evidence": [
+            "f408f69c-7133-5b55-bb88-bf9469dc8ddd",
+            "b024bb18-e90c-5529-b53e-15a4f2812d11",
+            "7bca3cd1-5bc6-55f2-a76b-47d69d97811c"
+          ]
+        },
+        {
+          "rule": "Water is collected by interacting while facing a water tile; some summaries show water counts in the inventory rising and being spent.",
+          "basis": "inferred",
+          "evidence": [
+            "8df21071-84a9-5e45-80ac-e4497baf54af"
+          ]
+        }
+      ],
+      "crafting_and_placing": [
+        {
+          "rule": "Crafting is done at a crafting table, which the player stands next to; summaries describe tools or swords being made there from wood and other items. Exact recipes, costs and which tool needs which material are not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "2991ed66-5d3e-5300-98d1-fff909c3d11b",
+            "e3cebc74-d8d8-5c6b-bb97-69a23453cc20",
+            "30abc41c-64db-501d-acf3-0c13404c06e6",
+            "4bcab51e-dbe8-5b69-b457-9130b5770655",
+            "8a2fbc41-208c-5a0e-8bb2-9684986b8a77"
+          ]
+        },
+        {
+          "rule": "A furnace is used together with a crafting table nearby, and summaries show coal and iron ore being put into it. Whether iron tools need a furnace within reach is not confirmed.",
+          "basis": "inferred",
+          "evidence": [
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49",
+            "070ea6a7-245e-5500-a7b4-f937e20712b3",
+            "7bca3cd1-5bc6-55f2-a76b-47d69d97811c",
+            "5df66bdf-eb35-5dc8-b37a-b5c0d5c8c2c9"
+          ]
+        },
+        {
+          "rule": "The player places objects in the world, with wooden planks or blocks placed on the ground repeatedly and torches and stone also placed. Placing removes one item from the inventory per placement, but exact costs for crafting table or furnace are not given.",
+          "basis": "inferred",
+          "evidence": [
+            "96ee62a4-7154-5d4e-b94a-210fb4dd1d1d",
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4"
+          ]
+        },
+        {
+          "rule": "Pickaxes, swords, shovels and axes appear in inventories in wooden, iron and diamond versions. How each tier is made and what it can mine is not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49",
+            "ed87bf1e-2342-5b87-9078-f9271c90397e",
+            "7bca3cd1-5bc6-55f2-a76b-47d69d97811c",
+            "b024bb18-e90c-5529-b53e-15a4f2812d11"
+          ]
+        }
+      ],
+      "plants": [
+        {
+          "rule": "Saplings or seeds appear in inventories (counts such as 4, 7, 8, 24). Summaries describe the player planting a sapling or small tree into the ground on grass, and it may later become a full tree. Growth time, ripening and eating are not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "9f901237-2174-5ea0-bf41-b4db14f2ff0c",
+            "f8fb79bd-9d5b-546e-b859-25a6d114e330",
+            "21b6165b-3573-51ce-94cb-15104aa34436",
+            "f69d3903-97b3-5b90-a49d-1ce7c74d47d4",
+            "6f850015-8fa9-518c-880c-9b91c96e26a7"
+          ]
+        },
+        {
+          "rule": "Green plants with red berries or red fruit are seen on grass near the player, which may be mature plants that can be eaten. No clip confirms eating one.",
+          "basis": "inferred",
+          "evidence": [
+            "9c768993-010f-528a-a50e-e2a4bd58e785",
+            "9d990039-56cd-5039-95ed-aa18a9d4c805",
+            "1b996171-43ea-59ca-91cc-27d3dfad0fff",
+            "6221e80a-5586-5403-8729-524592059bb6"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "rule": "The player moves in four directions over walkable tiles such as grass, sand, dirt paths and stone paths, and stands next to objects, creatures and water to interact with them. Which tiles block movement is not stated.",
+          "basis": "inferred",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "d3468967-dac2-5fde-b236-6b9b16cfb0fc",
+            "2a6f9dac-2ca4-56c1-a791-1e6af72a108f",
+            "6bacdf7a-26d2-50e3-97ad-3ea94cea33be"
+          ]
+        },
+        {
+          "rule": "A single interact action is used on the faced target: chopping trees, mining ore blocks, fighting creatures, drinking from water and opening or using crafting tables, furnaces and chests as the summaries describe them. The summaries rarely separate which action does what.",
+          "basis": "inferred",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "e3cebc74-d8d8-5c6b-bb97-69a23453cc20",
+            "b3c4fae8-f1f8-5fdb-a374-e0a60e4f5c8d",
+            "df1c6558-739e-5f8c-ad25-d4461fff063a"
+          ]
+        },
+        {
+          "rule": "Frames often show the player not moving while holding the same item for long stretches, which suggests no-op frames occur.",
+          "basis": "inferred",
+          "evidence": [
+            "f4b226f6-28d3-5244-b026-a48d3e95b814",
+            "d3468967-dac2-5fde-b236-6b9b16cfb0fc",
+            "6e8107ca-1303-5b12-89b2-2fb09616dd48"
+          ]
+        }
+      ],
+      "achievements": [
+        {
+          "rule": "The summaries do not describe achievement unlock events directly. Events they show include gathering wood and coal, placing a crafting table and furnace, crafting tools, collecting diamonds, drinking water, fighting skeletons and zombies, and planting saplings.",
+          "basis": "inferred",
+          "evidence": [
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49",
+            "ed87bf1e-2342-5b87-9078-f9271c90397e",
+            "2110a0c5-7eb7-5afb-ab7e-4f27cfb76f93",
+            "9d990039-56cd-5039-95ed-aa18a9d4c805"
+          ]
+        }
+      ],
+      "episode_end": [
+        {
+          "rule": "Many clips end with health at 1 or 2 hearts, and one clip describes health falling to the critical level and the game likely ending. Whether health reaching zero ends the episode is likely but not directly shown.",
+          "basis": "inferred",
+          "evidence": [
+            "1301b553-1cf4-5c4a-a94c-0d291d8f1352",
+            "c05c97bd-7863-5db3-908d-08f86d995486"
+          ]
+        }
+      ]
+    },
+    "open_questions": [
+      "The summaries often describe a different game: chests and crates, flint and steel, bows and arrows, armor, mana, emeralds, fishing rods and watering cans. The rules above only cover what is consistent across clips.",
+      "No clip gives a reliable recipe, such as costs for a crafting table, furnace or tools, or which tool tier mines stone, coal, iron or diamond.",
+      "It is unknown whether the player has a sleep/rest action, whether energy ever matters, and what restores food, drink and energy.",
+      "The summaries disagree about hostile creatures: green zombie-like creatures, gray skeletons, wolves, spiders and bats are all mentioned, and some are probably misidentified.",
+      "Quantities of health, food and drink and their maximum values vary widely (1 to 9, and larger numbers like 24 or 588), so the true scale is unclear.",
+      "Whether saplings can be collected from grass, how long plants take to ripen, and what eating them gives are not shown.",
+      "The clips do not show what happens at death or whether episodes have a time limit, or whether there is a day/night cycle beyond occasional mentions of dark scenes."
+    ]
+  },
+  "input_tokens": 648780,
+  "output_tokens": 7670,
+  "warnings": [
+    "[world] removed unknown clip ids ['506a14b1-4f9c-5b29-ac56-df78b8f42103']: Coal appears as black blocks, typically in clusters of three, on dirt or stone ground. Diamonds appear as blue/white gem blocks, often near coal.",
+    "[world] removed unknown clip ids ['506a14b1-4f9c-5b29-ac56-df78b8f42103', '06574232-fca7-5bcd-a519-c88b8d8f1cc6']: Lava appears as orange tiles in or next to stone and cave areas. It is a hazard, and the summaries describe the player standing on or beside it.",
+    "[world] removed unknown clip ids ['ec06cc80-913b-5b4b-9af4-595aa6525c85']: Water tiles border grass and sand. The player can stand next to water and can place objects (such as wood or stone) on it to make a platform or bridge.",
+    "[survival] removed unknown clip ids ['85c68a3b-75d3-5cd6-9663-b24d44b1f2b6', 'd2a265c7-cf71-5b0d-9265-e0bb4b3308c8']: The status bar shows health as hearts. Other resource bars, shown as numbered icons, include food/hunger, thirst/water and energy/fatigue. The values go up to 9 and are shown beside the inventory.",
+    "[survival] removed unknown clip ids ['52571f5b-b92c-5468-9c1d-7acf01307f0f', 'cd7f2793-80dd-5154-8131-8c0c0e5f9ac6']: Health drops when the player is attacked by hostile creatures such as skeleton- or zombie-like ones. Several summaries also show health falling through repeated frames while nothing is hitting the player, and the cause is not identified.",
+    "[survival] removed unknown clip ids ['85c68a3b-75d3-5cd6-9663-b24d44b1f2b6']: Resource bars (food, drink, energy) are reported to change over time. Their decrease is shown only in a few summaries, and nothing here shows what restores them.",
+    "[creatures] removed unknown clip ids ['2aab49ab-e241-5b13-bc70-df78b8f42103']: Skeleton-like gray skull creatures appear on stone, cliffs and paths. They sometimes stand beside the player and attack. The player fights them in melee.",
+    "[creatures] removed unknown clip ids ['52571f5b-b92c-5468-9c1d-7acf01307f0f']: Green humanoid creatures (zombie-like) appear on grass and dirt paths. They approach the player and are accompanied by health loss. They are described as hostile.",
+    "[creatures] removed unknown clip ids ['17326d49-1685-5682-91ce-9959ba1ae3a7', '3537d34b-64f3-5836-a44f-853d35e70f2a']: Other animals such as dogs, wolves and bees are reported on grass in some clips. They are probably mislabeled cows or zombies, and the summaries do not show them behaving differently.",
+    "[creatures] removed unknown clip ids ['52571f5b-b92c-5468-9c1d-7acf01307f0f']: The player attacks a creature by facing it and using the interact action, likely holding a sword; defeated enemies disappear. Damage values and the number of hits needed are not shown.",
+    "[resources] removed unknown clip ids ['168493a0-8630-5cae-b02a-77b9cf1d6f5a']: Coal is mined from black blocks on stone or dirt, and summaries show the player holding a pickaxe next to such blocks and carrying coal counts of 1 to 9 or more. The pickaxe tier needed is not stated.",
+    "[resources] removed unknown clip ids ['a40807d1-86b6-5bfe-bdb1-cc3d5aa8d3b0']: Iron and diamonds appear in inventories alongside coal, often with iron counts around 4 to 9. Where they are mined and which pickaxe they need is not shown.",
+    "[resources] removed unknown clip ids ['3c336c1b-75d3-5cd6-b0d6-4c9c4c1f3ab1']: Stone is mined from gray blocks and appears in inventories at counts such as 4, 6, 7 or 17. A tool requirement is not stated.",
+    "[resources] removed unknown clip ids ['cd7f2793-80dd-5154-8131-8c0c0e5f9ac6', 'd2a265c7-cf71-5b0d-9265-e0bb4b3308c8']: Water is collected by interacting while facing a water tile; some summaries show water counts in the inventory rising and being spent.",
+    "[crafting_and_placing] removed unknown clip ids ['5c1d9c45-5e25-5c0c-8f3c-1a2b3c4d5e6f']: A furnace is used together with a crafting table nearby, and summaries show coal and iron ore being put into it. Whether iron tools need a furnace within reach is not confirmed.",
+    "[crafting_and_placing] removed unknown clip ids ['168493a0-8630-5cae-b02a-77b9cf1d6f5a', '7ff5cf3f-9a3e-5abf-8f1f-4d4d4d4d4d4d']: The player places objects in the world, with wooden planks or blocks placed on the ground repeatedly and torches and stone also placed. Placing removes one item from the inventory per placement, but exact costs for crafting table or furnace are not given.",
+    "[crafting_and_placing] removed unknown clip ids ['a40807d1-86b6-5bfe-bdb1-cc3d5aa8d3b0']: Pickaxes, swords, shovels and axes appear in inventories in wooden, iron and diamond versions. How each tier is made and what it can mine is not shown.",
+    "[actions] removed unknown clip ids ['2882d1ad-c85d-550e-b1a5-ff1b9e8dd6b0']: Frames often show the player not moving while holding the same item for long stretches, which suggests no-op frames occur.",
+    "[episode_end] removed unknown clip ids ['bd5bf51e-dbe8-5b69-b457-9130b5770655', 'ac5529c1-02e8-5ad0-b0b5-e32c3d0e2f1d']: Many clips end with health at 1 or 2 hearts, and one clip describes health falling to the critical level and the game likely ending. Whether health reaching zero ends the episode is likely but not directly shown."
+  ]
+}

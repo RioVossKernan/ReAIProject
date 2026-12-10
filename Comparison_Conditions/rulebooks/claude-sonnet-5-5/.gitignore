@@ -1,0 +1,4 @@
+# Left out of git (large and reproducible): level-0 prompts repeat each batch of captions;
+# summaries.json repeats selection.json. Recreate both with summary_rulebooks.py prepare/generate.
+*/batches/level-00-batch-*-prompt.json
+*/summaries.json

@@ -1,0 +1,260 @@
+{
+  "rules": {
+    "overview": "The clips are noisy, low-confidence captions of a top-down, pixel-art survival and crafting game. They show a player on a grid with grass, trees, water, stone, coal, iron, diamond and lava, who collects resources, uses a crafting table and furnace, makes tools, and fights hostile creatures such as zombies and skeletons. A status bar shows health and other counters. The clips give almost no exact recipes, quantities or achievement triggers, so most rules below are tentative.",
+    "sections": {
+      "world": [
+        {
+          "rule": "The world is a top-down grid of blocks: grass with trees, bodies of water, sand next to water, dirt or gray stone paths, dark cave or tunnel floors, and orange lava.",
+          "basis": "observed",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "2110a0c5-7eb7-5afb-ab7e-4f27cfb76f93",
+            "ece0d707-81f0-52eb-9e04-cf1bc3d8b1ce",
+            "b81fe80b-8a71-55fb-80c1-c79539bb1147",
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49"
+          ]
+        },
+        {
+          "rule": "Coal appears as black blocks, usually in clusters of about three, on stone or dirt areas and in caves. Diamonds appear as white or blue gem blocks near coal, and iron appears in the same stone and cave areas.",
+          "basis": "observed",
+          "evidence": [
+            "2110a0c5-7eb7-5afb-ab7e-4f27cfb76f93",
+            "730aee5c-e1e7-5881-ac22-76fefea888ef",
+            "506a14b1-9a38-5c50-a678-1e8d479e4cfc"
+          ]
+        },
+        {
+          "rule": "Lava is an orange block found in cave and stone areas and next to paths, and it is shown as a hazard to stand on or beside.",
+          "basis": "observed",
+          "evidence": [
+            "97299275-f0ef-5c95-a5fd-495b74e3fa80",
+            "535a66f8-e51b-5071-8990-64d1595f4ae0"
+          ]
+        },
+        {
+          "rule": "A crafting table and a furnace are objects that sit in the world. The player stands next to them and interacts with them.",
+          "basis": "observed",
+          "evidence": [
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49",
+            "2991ed66-5d3e-5300-98d1-fff909c3d11b",
+            "51afee98-d4c2-56d6-adde-96f87c8a2a9c",
+            "ec4ae11f-2258-5455-87c7-ce790121e8fe"
+          ]
+        },
+        {
+          "rule": "Dark, cave-like areas contain scattered small dark objects described as mushroom-like.",
+          "basis": "observed",
+          "evidence": [
+            "2d59e632-a572-5f09-ba78-96b913626afb",
+            "c296a90c-48b7-5fc9-8699-022ccadd3d59"
+          ]
+        }
+      ],
+      "survival": [
+        {
+          "rule": "The status bar shows health as hearts and further counters labelled with food-like, water-like and energy-like icons, which are often described as hunger, thirst and fatigue. The exact bars and their scales are uncertain.",
+          "basis": "observed",
+          "evidence": [
+            "85c68a3b-75d3-5cd6-9663-75f9a9e8b9df",
+            "e07f3055-5252-5144-b6f3-dcf95710799c",
+            "bb086f0c-9bb2-5f46-aabc-eba956c23a16",
+            "cb04dabe-8247-5c65-bdb1-986c7a72a560"
+          ]
+        },
+        {
+          "rule": "Health goes down when the player is attacked by hostile creatures. Several clips show health falling during fights with skeletons or zombies.",
+          "basis": "inferred",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "52571f5b-b92c-5468-9c1d-735e6d8b8370",
+            "e07f3055-5252-5144-b6f3-dcf95710799c",
+            "16b165d9-102d-5bdb-9450-facbef3654f7"
+          ]
+        },
+        {
+          "rule": "Health is often shown as a low number such as 1 to 3 hearts, and in some clips the counters differ between frames. What restores health, food, drink or energy is not shown clearly.",
+          "basis": "inferred",
+          "evidence": [
+            "3537d34b-64f3-5836-a44f-edcc7f2b0f21",
+            "1301b553-1cf4-5c4a-a94c-0d291d8f1352",
+            "4145aa36-2f28-55dd-a638-f029810a2356",
+            "cb04dabe-8247-5c65-bdb1-986c7a72a560"
+          ]
+        }
+      ],
+      "creatures": [
+        {
+          "rule": "Skeletons are gray, skull-like creatures that appear in dark or stone areas and near cave entrances. The clips show the player taking damage near them.",
+          "basis": "observed",
+          "evidence": [
+            "c7d94e4f-1bd6-5ba0-b72f-859d745c8ab4",
+            "e07f3055-5252-5144-b6f3-dcf95710799c",
+            "3273cfe5-5306-5e22-9354-e0bb4b3308c8",
+            "ac0583cf-356b-5446-8adb-e82f64656ad1"
+          ]
+        },
+        {
+          "rule": "Zombies are green humanoid creatures that walk on grass and paths. They approach the player and are described as hostile.",
+          "basis": "observed",
+          "evidence": [
+            "52571f5b-b92c-5468-9c1d-735e6d8b8370",
+            "fab8b215-682a-54ce-8941-6eb8d10c4273",
+            "3273cfe5-5306-5e22-9354-e0bb4b3308c8",
+            "1b7c1801-6536-5a95-97b6-d4951e93c535"
+          ]
+        },
+        {
+          "rule": "Cows are brown-and-white animals found on grass. They stand or wander near the player and are not hostile.",
+          "basis": "observed",
+          "evidence": [
+            "17326d49-1685-5682-91ce-9b22ab0cdac4",
+            "cb04dabe-8247-5c65-bdb1-986c7a72a560",
+            "6c1e76b1-4fa7-5b29-ac56-df78b8f42103",
+            "24a82538-b927-5ee3-a509-bb51e17c16ea"
+          ]
+        },
+        {
+          "rule": "Enemies can be fought with a sword or tool held in hand, and in some clips they vanish after being hit. The damage dealt and the number of hits needed are not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "52571f5b-b92c-5468-9c1d-735e6d8b8370",
+            "3273cfe5-5306-5e22-9354-e0bb4b3308c8",
+            "fab8b215-682a-54ce-8941-6eb8d10c4273"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "rule": "Coal blocks are mined with a pickaxe, and the clips show the player standing next to and facing coal while holding a pickaxe.",
+          "basis": "inferred",
+          "evidence": [
+            "730aee5c-e1e7-5881-ac22-76fefea888ef",
+            "54071900-8b2c-591b-843b-1f81277acbc3",
+            "2110a0c5-7eb7-5afb-ab7e-4f27cfb76f93"
+          ]
+        },
+        {
+          "rule": "Trees are interacted with while standing beside them in order to gather wood, and the player is often shown holding a tool next to a tree.",
+          "basis": "inferred",
+          "evidence": [
+            "3a0f886b-6372-58b0-a442-01b39e730404",
+            "c58dd20e-b5c9-5232-a069-5b781ef1b8cb"
+          ]
+        },
+        {
+          "rule": "Water is collected or drunk by standing next to a water block and facing it.",
+          "basis": "inferred",
+          "evidence": [
+            "9d655412-6b6b-5e5c-90ae-4886019ddfff",
+            "1b996171-43ea-59ca-91cc-27d3dfad0fff",
+            "352fd17c-8f50-56f6-8249-e65a9e9cda69"
+          ]
+        }
+      ],
+      "crafting_and_placing": [
+        {
+          "rule": "The player stands next to a crafting table to make items such as swords, tools and torches. Exact recipes and quantities are not known.",
+          "basis": "inferred",
+          "evidence": [
+            "2991ed66-5d3e-5300-98d1-fff909c3d11b",
+            "3859d79f-d4ee-53bb-a5e4-5e8d382a99b0",
+            "30abc41c-64db-501d-acf3-0c13404c06e6"
+          ]
+        },
+        {
+          "rule": "The player stands next to a furnace and uses it together with coal and iron, and it is shown lit with a glowing fire.",
+          "basis": "observed",
+          "evidence": [
+            "ed87bf1e-2342-5b87-9078-f9271c90397e",
+            "a50c3fc5-b386-5e61-b508-ff7a5098705b"
+          ]
+        },
+        {
+          "rule": "Wood planks and torches are shown being placed on the ground. Wood planks are used to build platforms or bridges over water or lava, and torches are placed to light dark areas.",
+          "basis": "observed",
+          "evidence": [
+            "c88b8a02-9c03-5753-83a0-e48a04afc853",
+            "468af7c5-de95-5c24-815f-5f2482ed0969",
+            "535a66f8-e51b-5071-8990-64d1595f4ae0"
+          ]
+        },
+        {
+          "rule": "The clips show the player holding wooden, stone, iron and diamond pickaxes and swords. Which tool tier is needed for each resource is not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49",
+            "7bca3cd1-5bc6-55f2-a76b-47d69d97811c",
+            "fab8b215-682a-54ce-8941-6eb8d10c4273"
+          ]
+        }
+      ],
+      "plants": [
+        {
+          "rule": "A small green sapling or plant with red berries is shown on grass, and the player is shown planting or tending saplings and seeds with a shovel or hand. Whether the player plants a collected sapling, how it grows, and whether it can be eaten are not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "16b165d9-102d-5bdb-9450-facbef3654f7",
+            "5da5a3d1-e697-5fea-ad34-f592c8088b36",
+            "4145aa36-2f28-55dd-a638-f029810a2356",
+            "98310604-3b50-5ed0-ab43-6748750f92d2",
+            "7c607d50-8b11-58ee-b40a-c00439798d20"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "rule": "The player moves through the world and interacts with the block or creature in front of them, which means facing the object before using the interact action. This applies to trees, chests, doors, tables, furnaces and creatures.",
+          "basis": "inferred",
+          "evidence": [
+            "52571f5b-b92c-5468-9c1d-735e6d8b8370",
+            "2f43e693-c6ca-5c89-b4db-a9941ee4afb8",
+            "96cfa214-3fd9-593c-b85b-1e8d0e169039"
+          ]
+        }
+      ],
+      "achievements": [
+        {
+          "rule": "The clips show no direct achievement triggers. Events such as collecting resources, making tools, placing objects and defeating enemies appear to be the basis of any progress, but no unlock is confirmed.",
+          "basis": "inferred",
+          "evidence": [
+            "6fe353c4-3a99-5af9-83d9-d9a195d07d49",
+            "2991ed66-5d3e-5300-98d1-fff909c3d11b",
+            "fab8b215-682a-54ce-8941-6eb8d10c4273"
+          ]
+        }
+      ],
+      "episode_end": [
+        {
+          "rule": "Some clips with very low health, around 1 heart, or described as dying suggest that the episode can end when health runs out. This is not confirmed.",
+          "basis": "inferred",
+          "evidence": [
+            "5d7a6a6d-83b2-5659-bf4e-17270e07f346",
+            "2d59e632-a572-5f09-ba78-96b913626afb",
+            "3537d34b-64f3-5836-a44f-edcc7f2b0f21"
+          ]
+        }
+      ]
+    },
+    "open_questions": [
+      "Many captions describe Minecraft-like items such as chests, potions, shovels, emeralds, lapis lazuli, armor, doors and fishing rods, and they invent huge repeated inventories. These are probably captioning errors and are mostly left out of the rules.",
+      "The exact recipes, quantities and tool requirements for crafting, mining and placing are not shown in the clips.",
+      "What restores health, food, drink and energy is unclear, and the clips do not show eating, drinking or sleeping with reliable results.",
+      "How plants and saplings are collected, placed, grown and eaten is unknown.",
+      "Whether and how day, night and darkness affect the game is unknown, although many clips show dark scenes.",
+      "The conditions that end an episode and the achievement triggers are not directly shown."
+    ]
+  },
+  "input_tokens": 617316,
+  "output_tokens": 4516,
+  "warnings": [
+    "[world] removed unknown clip ids ['9c768993-010f-528a-a50e-e48a04afc853', '2ac91754-456c-51ef-89ea-ebcdcaf9c3d1']: The world is a top-down grid of blocks: grass with trees, bodies of water, sand next to water, dirt or gray stone paths, dark cave or tunnel floors, and orange lava.",
+    "[world] removed unknown clip ids ['a40807d1-86b6-5bfe-bfa6-a8ba5ed6-3015']: Coal appears as black blocks, usually in clusters of about three, on stone or dirt areas and in caves. Diamonds appear as white or blue gem blocks near coal, and iron appears in the same stone and cave areas.",
+    "[world] removed unknown clip ids ['2ac91754-456c-51ef-89ea-ebcdcaf9c3d1', 'a40807d1-86b6-5bfe-bfa6-a8ba5ed6-3015']: Lava is an orange block found in cave and stone areas and next to paths, and it is shown as a hazard to stand on or beside.",
+    "[world] removed unknown clip ids ['d5f240de-a532-57c8-9c5f-ff0e3c3aaa09']: Dark, cave-like areas contain scattered small dark objects described as mushroom-like.",
+    "[resources] removed unknown clip ids ['91b8e7d3-a92d-58b4-8978-ce05af1c5e63']: Trees are interacted with while standing beside them in order to gather wood, and the player is often shown holding a tool next to a tree.",
+    "[crafting_and_placing] removed unknown clip ids ['fc873fef-54f3-5c26-9674-4fe1ad4c3cc8', '714fe02f-1bd6-5ba0-b72f-859d745c8ab4']: The player stands next to a furnace and uses it together with coal and iron, and it is shown lit with a glowing fire.",
+    "[crafting_and_placing] removed unknown clip ids ['2ac91754-456c-51ef-89ea-ebcdcaf9c3d1', '06574232-fca7-5bcd-b72f-859d745c8ab4']: Wood planks and torches are shown being placed on the ground. Wood planks are used to build platforms or bridges over water or lava, and torches are placed to light dark areas.",
+    "[crafting_and_placing] removed unknown clip ids ['9c768993-010f-528a-a50e-e48a04afc853']: The clips show the player holding wooden, stone, iron and diamond pickaxes and swords. Which tool tier is needed for each resource is not shown.",
+    "[actions] removed unknown clip ids ['91b8e7d3-a92d-58b4-8978-ce05af1c5e63']: The player moves through the world and interacts with the block or creature in front of them, which means facing the object before using the interact action. This applies to trees, chests, doors, tables, furnaces and creatures."
+  ]
+}

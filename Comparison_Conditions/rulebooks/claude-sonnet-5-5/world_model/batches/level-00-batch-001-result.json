@@ -1,0 +1,255 @@
+{
+  "rules": {
+    "overview": "The clips show a top-down, pixel-art survival game on a grid of grass, water, sand and dirt paths, with trees, stone and dark cave-like areas. The player has health and hunger bars and an inventory bar along the bottom of the screen, and the clips suggest gathering resources, fighting small creatures and interacting with water and plants. Most captions are vague or contradict each other, so very few precise mechanics can be confirmed.",
+    "sections": {
+      "world": [
+        {
+          "rule": "The world is a top-down pixel grid made mostly of green grass, with blue water bodies, dirt or sand paths and trees scattered through it.",
+          "basis": "observed",
+          "evidence": [
+            "99ef967c-6e33-52f6-8d9a-ee0c2812fba0",
+            "e394b2fd-2c1a-5080-bdeb-cd001befa880",
+            "6dac3018-4e71-522c-8f20-9a7a5789030a",
+            "f3212969-ac46-5899-bb34-d2e7f0dc7898",
+            "5c17623b-ce57-5b35-93d0-b1e183ba52e7"
+          ]
+        },
+        {
+          "rule": "Stone or rock walls and gray rock formations appear next to grassland, usually at the edge of the visible area.",
+          "basis": "observed",
+          "evidence": [
+            "b0e0b373-25f6-549e-9a47-23617846bb10",
+            "652e67a6-65eb-5309-91ad-3d509546bcac",
+            "5f66bdb8-6819-55a2-a440-f652ed9f00b5"
+          ]
+        },
+        {
+          "rule": "Some scenes are dark, textured, cave-like or underground-looking areas, and some are dark water-like areas. Whether the darkness is night, caves or tunnels is not confirmed.",
+          "basis": "inferred",
+          "evidence": [
+            "58e767d9-2027-507b-a88d-2ae98d3093c5",
+            "d7991679-eb48-515b-8ba1-9df1e015629f",
+            "8ceab5ce-4cf9-5f07-b6cd-6222783ca9ff"
+          ]
+        },
+        {
+          "rule": "A tree stump or a brown block is sometimes seen next to the player, and brown blocks are said to be placed or removed at times. What these objects are is not clear.",
+          "basis": "inferred",
+          "evidence": [
+            "5c13e865-9cd1-58d0-b5bd-761e685ad08a",
+            "e394b2fd-2c1a-5080-bdeb-cd001befa880",
+            "5d12b9fc-8ebd-5ae3-9f4b-792c3363f283"
+          ]
+        }
+      ],
+      "survival": [
+        {
+          "rule": "The screen shows a health bar, usually drawn as a red heart bar, and a hunger bar, and these are almost always shown as full while the player is idle.",
+          "basis": "observed",
+          "evidence": [
+            "6ded8eb4-3b82-5056-ac78-67d9e0812511",
+            "d65dbe5c-9863-5b59-a8e2-87a8c0c12782",
+            "c92884b4-4f07-5853-aff9-a3f3a9eb50c3"
+          ]
+        },
+        {
+          "rule": "Health drops during encounters with creatures, and the captions often describe it falling during forest or tree-chopping sequences.",
+          "basis": "observed",
+          "evidence": [
+            "78e849ce-2265-5f31-bf23-e5e458632589",
+            "d1a5fdd6-cb0c-5df2-b542-6d7f8f24dc1e",
+            "c5e465db-fcda-534e-b729-06bdd56fc8e7",
+            "95371a53-7141-5628-9b1c-f7368ddf60ea",
+            "50b66065-6c44-5487-95a7-e336df6a9875"
+          ]
+        },
+        {
+          "rule": "Hunger appears to fall over time and, in some clips, together with health, but the cause is unclear and no clip shows what restores it.",
+          "basis": "inferred",
+          "evidence": [
+            "50b66065-6c44-5487-95a7-e336df6a9875",
+            "d9d279ba-b5b6-5c89-bf59-a9ef99938681",
+            "7ca1b407-0f11-5d49-9f11-e57deeede9e2",
+            "031159e3-9a3c-5c29-8f1d-38db31fe93a6"
+          ]
+        },
+        {
+          "rule": "A drink or thirst bar is described in some clips, usually as full, and the player stands next to water in many of them. No clip shows drinking directly.",
+          "basis": "inferred",
+          "evidence": [
+            "4deea0d1-f6c8-5c36-9e29-7cbb6606c3cb",
+            "0e9922f8-dbba-57c0-b124-0c7cbce30da4",
+            "6dac3018-4e71-522c-8f20-9a7a5789030a",
+            "dbe27b50-f876-5887-8841-50103ffd6f98",
+            "7a6bdc77-1ad1-5bfe-984b-488cb0491cc8"
+          ]
+        }
+      ],
+      "creatures": [
+        {
+          "rule": "Small creatures (green or brown, sometimes described as hostile) approach the player, and health falls during these encounters.",
+          "basis": "observed",
+          "evidence": [
+            "2359a6af-0354-5683-85d6-f3ded9760bd7",
+            "c5e465db-fcda-534e-b729-06bdd56fc8e7",
+            "78e849ce-2265-5f31-bf23-e5e458632589",
+            "12ac25c4-da2d-5016-9f04-9ff09b9818a1",
+            "af8423ea-1c0b-54ca-949f-b4cad4d82150"
+          ]
+        },
+        {
+          "rule": "Groups of small dark or brown enemy figures are seen standing on grass, sometimes close to the player.",
+          "basis": "observed",
+          "evidence": [
+            "c5e465db-fcda-534e-b729-06bdd56fc8e7",
+            "b0e0b373-25f6-549e-9a47-23617846bb10",
+            "af8423ea-1c0b-54ca-949f-b4cad4d82150"
+          ]
+        },
+        {
+          "rule": "The player seems to fight with a sword-like weapon, and defeated creatures are said to fall away. How many hits or how much damage this takes is unknown.",
+          "basis": "inferred",
+          "evidence": [
+            "c5e465db-fcda-534e-b729-06bdd56fc8e7",
+            "af8423ea-1c0b-54ca-949f-b4cad4d82150",
+            "9fc5a645-89bd-50d6-b84a-887fd2c39283"
+          ]
+        },
+        {
+          "rule": "Small brown quadruped or insect-like creatures near the player move away or fly off, and some captions say they cause damage.",
+          "basis": "inferred",
+          "evidence": [
+            "b546bc61-45c9-530c-b93c-caa9c4e45534",
+            "d19010ff-a534-5fef-9653-05e67c854354",
+            "51c5e0ad-a796-563a-bfda-a643ce5e658e"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "rule": "The player interacts with trees and is said to chop them down, collecting items, and a brown item (read as wood) appears in the inventory. Tool requirements and quantities are unknown.",
+          "basis": "inferred",
+          "evidence": [
+            "78e849ce-2265-5f31-bf23-e5e458632589",
+            "c5e465db-fcda-534e-b729-06bdd56fc8e7",
+            "d65dbe5c-9863-5b59-a8e2-87a8c0c12782",
+            "031159e3-9a3c-5c29-8f1d-38db31fe93a6"
+          ]
+        },
+        {
+          "rule": "Water appears to be a resource the player can interact with while standing at its edge, and one summary says a player is seen in water. Drink gain and any requirements are not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "a0b091cb-e66e-5bc8-8fff-73b82971d257",
+            "83f5eca6-fc32-5334-8c0f-fb8354b02d87"
+          ]
+        },
+        {
+          "rule": "Some inventories are described as containing coal and iron, and a pickaxe is said to be present near stone-like terrain. No clip shows mining or what it yields.",
+          "basis": "inferred",
+          "evidence": [
+            "209cf36c-66e0-5a77-b1e9-8710cf6949bf",
+            "ed5ff5f3-ee05-5d92-bb49-9546f87b73a7"
+          ]
+        }
+      ],
+      "crafting_and_placing": [
+        {
+          "rule": "The player places blocks or objects on the ground, and the terrain changes afterwards. Which items are consumed or what is required nearby is not clear.",
+          "basis": "inferred",
+          "evidence": [
+            "78e849ce-2265-5f31-bf23-e5e458632589",
+            "7c59de8d-1285-583c-a32d-d968651e388e",
+            "95371a53-7141-5628-9b1c-f7368ddf60ea",
+            "d482dcb1-c99a-5e07-84af-f0d0e50aece6"
+          ]
+        },
+        {
+          "rule": "Some clips describe a crafting table or station where items are combined to make a new tool, but the vague captions give no recipes, requirements or consumption.",
+          "basis": "inferred",
+          "evidence": [
+            "cdd469b9-5576-54b9-bbd9-469ba1ed485f",
+            "50b66065-6c44-5487-95a7-e336df6a9875",
+            "7d0b8147-1028-59e6-ad63-13c31ea949ab",
+            "4e4fae69-6469-5997-ad29-40dabd343a8a"
+          ]
+        }
+      ],
+      "plants": [
+        {
+          "rule": "The player seems to place small brown or green objects in the ground. Some summaries read these as saplings or seeds, and one mentions a flower or plant being tended, but growth and eating are not shown.",
+          "basis": "inferred",
+          "evidence": [
+            "51c5e0ad-a796-563a-bfda-a643ce5e658e",
+            "255dc52f-84d1-5409-a608-8d5683445961",
+            "5ca9916b-d4c3-57b0-b63b-07b9bab7c50d"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "rule": "The player moves across the grid in the four directions, and the character is shown walking over grass, dirt, sand and into water.",
+          "basis": "observed",
+          "evidence": [
+            "99ef967c-6e33-52f6-8d9a-ee0c2812fba0",
+            "aa4d2563-8458-5a7d-8b0d-516d8751b804",
+            "6dac3018-4e71-522c-8f20-9a7a5789030a",
+            "082c9737-6001-54ac-9628-b21e61826b0d"
+          ]
+        },
+        {
+          "rule": "The player can stand still facing a direction for long stretches with no change to the screen, so there is a no-op or idle behavior.",
+          "basis": "observed",
+          "evidence": [
+            "13e1786b-f624-5461-ab44-a733f761ba5a",
+            "5e4403ca-9613-5aa0-88b0-b68d8b51d7ab"
+          ]
+        },
+        {
+          "rule": "The player interacts with whatever it is facing (trees, water, small objects on the ground, creatures), and the inventory or health bar often changes afterwards.",
+          "basis": "inferred",
+          "evidence": [
+            "99ef967c-6e33-52f6-8d9a-ee0c2812fba0",
+            "78e849ce-2265-5f31-bf23-e5e458632589",
+            "a0b091cb-e66e-5bc8-8fff-73b82971d257",
+            "2359a6af-0354-5683-85d6-f3ded9760bd7"
+          ]
+        }
+      ],
+      "achievements": [],
+      "episode_end": [
+        {
+          "rule": "One caption describes the player collapsing onto the ground after the health bar empties, which suggests the episode ends at zero health.",
+          "basis": "inferred",
+          "evidence": [
+            "4deea0d1-f6c8-5c36-9e29-7cbb6606c3cb",
+            "b4f9f4a5-f880-57d8-b0a9-f9234c9df3a8"
+          ]
+        }
+      ]
+    },
+    "open_questions": [
+      "The captions are often generic, repeat themselves and contradict each other, and many describe items as potions, mana bars or fishing rods. The inventory icons cannot be identified reliably, so the real item set is unknown.",
+      "No clip clearly shows making tools, placing a table or furnace, mining stone, coal, iron or diamond, eating cows, drinking water, or planting and eating saplings, so achievements and recipes cannot be confirmed.",
+      "It is unclear what causes health and hunger to fall, how they are restored, and whether the drink and energy bars exist or only appear in some captions.",
+      "Several clips are dark with a torch-like light, and others are underwater-looking, so whether there is a day and night cycle, sleeping, or separate cave and water zones is unknown.",
+      "It is not clear whether the brown blocks and stumps the player places are saplings, wood, tables or stones.",
+      "It is not known how many hits creatures take, how much damage they deal, or whether fights reward the player."
+    ]
+  },
+  "input_tokens": 677524,
+  "output_tokens": 4857,
+  "warnings": [
+    "[world] removed unknown clip ids ['b4386aca-cf66-59e4-8b38-d2e7f0dc7898']: Stone or rock walls and gray rock formations appear next to grassland, usually at the edge of the visible area.",
+    "[world] removed unknown clip ids ['be223682-5f56-5bb2-b8ee-ec2aeb8a7a29', 'eb3aca6c-272c-5835-bdeb-cd001befa880']: Some scenes are dark, textured, cave-like or underground-looking areas, and some are dark water-like areas. Whether the darkness is night, caves or tunnels is not confirmed.",
+    "[survival] removed unknown clip ids ['f81f6f31-7752-5dfa-b0de-d6f45b1d7a5e']: The screen shows a health bar, usually drawn as a red heart bar, and a hunger bar, and these are almost always shown as full while the player is idle.",
+    "[creatures] removed unknown clip ids ['863c13f9-bcca-5b36-84fb-cd0172ae5d9a']: Groups of small dark or brown enemy figures are seen standing on grass, sometimes close to the player.",
+    "[creatures] removed unknown clip ids ['b319951e-d8e9-5282-aa44-3558f8d9a9d2', 'b319951e-d8e9-5282-8d4e-3558f8d9a9d2']: Small brown quadruped or insect-like creatures near the player move away or fly off, and some captions say they cause damage.",
+    "[resources] removed unknown clip ids ['9d0e0b373-25f6-549e-9a47-23617846bb10']: The player interacts with trees and is said to chop them down, collecting items, and a brown item (read as wood) appears in the inventory. Tool requirements and quantities are unknown.",
+    "[resources] removed unknown clip ids ['2a3ccdb3-0e8c-4b6c-a3d6-6f9f4f5b6d56']: Water appears to be a resource the player can interact with while standing at its edge, and one summary says a player is seen in water. Drink gain and any requirements are not shown.",
+    "[resources] removed unknown clip ids ['75b0b65a-f911-56d0-ba96-d4e37f5b6c5a']: Some inventories are described as containing coal and iron, and a pickaxe is said to be present near stone-like terrain. No clip shows mining or what it yields.",
+    "[plants] removed unknown clip ids ['d19a89f3-b210-58b7-be94-89c9a17cb44a']: The player seems to place small brown or green objects in the ground. Some summaries read these as saplings or seeds, and one mentions a flower or plant being tended, but growth and eating are not shown.",
+    "[actions] removed unknown clip ids ['f81f6f31-7752-5dfa-b0de-d6f45b1d7a5e']: The player can stand still facing a direction for long stretches with no change to the screen, so there is a no-op or idle behavior.",
+    "[episode_end] removed unknown clip ids ['ccfa77df-37dc-5e3b-8c05-eeb756eb952d']: One caption describes the player collapsing onto the ground after the health bar empties, which suggests the episode ends at zero health."
+  ]
+}
