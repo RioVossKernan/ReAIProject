@@ -154,3 +154,58 @@ Job logs and JSON summaries are stored under
 `CAPTION_WORK_ROOT` overrides the parent directory. The default is one L40S
 GPU per person for up to 12 hours. `CAPTION_GPU_TYPE` and `CAPTION_TIME`
 override those settings.
+
+## Generate rulebooks from stored captions with Claude
+
+Use a checkout containing the comparison code and
+`SCALAR_Rulebook_Generation/generate_scalar_rulebook.py` from `main`.
+This runs on a machine with database and API access. It does not require an
+OSCAR GPU or rerun captioning.
+
+```bash
+python -m pip install 'psycopg[binary]>=3.2,<4' anthropic
+config=Comparison_Conditions/configs/summary_rulebooks.json
+out=Comparison_Conditions/runs/summary-rulebooks
+
+python -m Comparison_Conditions.summary_rulebooks prepare \
+  --config "$config" --out "$out" --env-file .env
+
+# Set ANTHROPIC_API_KEY in your environment before this command.
+python -m Comparison_Conditions.summary_rulebooks generate \
+  --config "$config" --out "$out"
+```
+
+The example config selects 600 training captions labeled `2-7B` for each
+condition. Real uses 300 sampled-state and 300 policy clips. World model uses
+300 dreams and 300 probes. Mixed uses 150 from each category, drawn as subsets
+of the pure conditions. Edit the quotas and seed in the JSON to change the
+selection. The prepare command freezes the exact clip IDs and summary text.
+Use a fresh output directory when changing settings or drawing a new sample.
+
+Generation uses Claude Sonnet 5.5 at high effort. It checks each complete
+prompt with Claude's token-count API and reserves space for the response
+and a token margin. If any condition exceeds that budget, it chooses a
+common number of balanced batches that fits all conditions. Each condition
+uses only its own summaries and, if needed, its own intermediate rulebooks.
+If a merge does not fit, all conditions use another common merge level when
+it can reduce the number of batches. The run stops if further consolidation
+cannot reduce them. Completed requests are reused when rerunning the same
+command with the same configuration.
+
+Find the prompt and JSON response for each batch under
+`$out/<condition>/batches/`, token counts and clip IDs in
+`$out/batch_plan.json`, and the final SCALAR-ready rulebook in
+`$out/<condition>/rulebook.md`. The JSON sidecar retains structured rules and
+citations. Merged rules cite intermediate batch identifiers that can be traced
+through the batch plan and intermediate JSON.
+
+The Claude path uses the repository's stock system and user prompt text,
+including its state-name vocabulary. To inspect that same prompt or use the
+existing open-weight writer, give the upstream command one of the prepared
+summary files. The open-weight model must have enough context for the file
+you pass to it.
+
+```bash
+python SCALAR_Rulebook_Generation/generate_scalar_rulebook.py \
+  --summaries "$out/real/summaries.json" --print_prompt
+```

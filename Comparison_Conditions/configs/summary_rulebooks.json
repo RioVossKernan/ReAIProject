@@ -1,0 +1,22 @@
+{
+  "captioner": "2-7B",
+  "split": "train",
+  "seed": 42,
+  "quotas": {
+    "real": {"sampled_state_rollout": 300, "policy_rollout": 300},
+    "world_model": {"world_model_dream": 300, "world_model_probe": 300},
+    "mixed": {
+      "sampled_state_rollout": 150,
+      "policy_rollout": 150,
+      "world_model_dream": 150,
+      "world_model_probe": 150
+    }
+  },
+  "anthropic": {
+    "model": "claude-sonnet-5-5",
+    "effort": "high",
+    "context_tokens": 1000000,
+    "max_output_tokens": 16384,
+    "token_margin": 4096
+  }
+}
