@@ -1,0 +1,70 @@
+{
+  "evidence": {
+    "split": "train",
+    "seed": 42,
+    "frames_per_clip": 8,
+    "frame_budgets": [
+      32,
+      64,
+      128,
+      256
+    ]
+  },
+  "rulebook": {
+    "adapter": "Comparison_Conditions.integrations:team_rulebook",
+    "inference": {
+      "temperature": 0,
+      "max_tokens": 2048
+    }
+  },
+  "scalar": {
+    "llm": {
+      "model": "SET_SHARED_TEXT_MODEL",
+      "base_url": "http://127.0.0.1:8000/v1",
+      "api_key_env": "SCALAR_API_KEY",
+      "temperature": 0,
+      "max_tokens": 2048,
+      "timeout_s": 120,
+      "cache": true,
+      "max_retries": 2
+    },
+    "ppo": {
+      "num_envs": 32,
+      "num_steps": 16,
+      "num_minibatches": 8,
+      "update_epochs": 4
+    },
+    "training": {
+      "min_attempts": 64,
+      "skill_timeout": 256,
+      "frames_per_skill": 256000,
+      "goal_extra_frames": 0
+    },
+    "analysis": {
+      "enabled": false
+    },
+    "frontier": {
+      "enabled": false
+    },
+    "survival": {
+      "enabled": false
+    }
+  },
+  "training": {
+    "seeds": [
+      201,
+      202,
+      203
+    ],
+    "evaluation_seed": 301,
+    "evaluation_episodes": 64,
+    "evaluation_max_steps": 2048,
+    "checkpoints": [
+      25600,
+      102400,
+      256000,
+      512000,
+      1024000
+    ]
+  }
+}
