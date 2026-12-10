@@ -92,3 +92,65 @@ Run the prepared bundle’s two-clip OSCAR preflight before submitting all clips
 It validates that the served models can process the configured image chunks and
 write a rulebook. The full bundle publishes `rulebook.md` before the dependent
 SCALAR job runs.
+
+## Two-worker 2-7B caption backfill on OSCAR
+
+Run one launcher per person from the same version of the comparison code.
+The launchers share `caption_300_plan.json`, a frozen training-split assignment.
+They alternate entries within each category. Keep the plan file identical across
+both accounts, including when retrying.
+
+| Archive category | Already stored | Worker 1 | Worker 2 | Total after both jobs |
+|---|---:|---:|---:|---:|
+| Sampled real state rollouts | 347 | 0 | 0 | 347 |
+| Real policy rollouts | 87 | 107 | 106 | 300 |
+| World-model dreams | 0 | 150 | 150 | 300 |
+| World-model probes | 0 | 150 | 150 | 300 |
+
+The plan preserves existing work, prioritizes higher native resolution within
+each category, and uses a fixed clip-ID hash to sample within a resolution.
+All new real clips are native 576×576. Dreams include all 83 available native
+144×144 training clips plus 217 native 64×64 clips. The selected probes are
+native 64×64. The VLM preprocessing and caption settings match the existing
+2-7B export.
+
+```bash
+# Person 1, from the repository root on OSCAR
+bash Comparison_Conditions/caption_worker_1.sh --check
+bash Comparison_Conditions/caption_worker_1.sh
+
+# Person 2, from their copy of the same repository and plan on OSCAR
+bash Comparison_Conditions/caption_worker_2.sh --check
+bash Comparison_Conditions/caption_worker_2.sh
+```
+
+The launchers serve only `llava-hf/llava-onevision-qwen2-7b-ov-hf`. They check
+for the existing Python environment, required packages, pinned vLLM image,
+and LLaVA weights. If anything is missing, the launcher submits a CPU setup
+job to install or download it in scratch. The GPU job waits for setup to
+succeed. `--check` reports what is missing without submitting either job.
+If the runtime is ready, it also checks database and S3 access.
+
+The comparison runtime defaults to
+`/oscar/scratch/$USER/reai/comparison-runtime`. `PILOT_RUNTIME`,
+`CAPTION_HF_HOME` and `CAPTION_VLLM_SIF` can point to compatible existing
+assets. A fresh setup needs scratch space for the vLLM image and the 7B
+weights. The checkout also needs the shared VLM and OSCAR helpers from
+`main`. The launcher can use the previously deployed native576 bundle via
+`CAPTION_NATIVE_BUNDLE`.
+
+Each user can set `REAI_ENV_FILE` to their own credential file. The default
+search checks `/oscar/scratch/$USER/reai/private/.reai.env` and then
+`$HOME/.reai.env`. The file needs Neon read/insert credentials and S3 read
+credentials. The read-only preflight checks the clip IDs, PostgreSQL insert
+privilege and S3 access to the first missing clip.
+
+Both launchers save one caption per clip under the `2-7B` label as soon as
+the clip is processed. Existing rows are skipped, and retries can use
+summaries already saved on scratch if the database write failed. Use the same
+worker launcher to resume. For a one-clip run, pass `--limit 1`.
+Job logs and JSON summaries are stored under
+`/oscar/scratch/$USER/reai/caption-300/worker-1` or `worker-2`.
+`CAPTION_WORK_ROOT` overrides the parent directory. The default is one L40S
+GPU per person for up to 12 hours. `CAPTION_GPU_TYPE` and `CAPTION_TIME`
+override those settings.
