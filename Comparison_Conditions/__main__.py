@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def settings(out, config):
-    cfg = read(config)
+    cfg = config if isinstance(config, dict) else read(config)
     training = cfg["training"]
     batch = cfg["scalar"]["ppo"]["num_envs"] * cfg["scalar"]["ppo"]["num_steps"]
     points = training["checkpoints"]
