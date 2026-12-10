@@ -83,3 +83,16 @@ create table if not exists {schema}.clip_states (
   achievements_gained text[] not null         -- unlocked during the clip
 );
 create index if not exists clip_states_stage_scene on {schema}.clip_states (stage, scene);
+
+-- VLM captions (captions.py): one per clip per captioning setup, so a rerun
+-- captions only the clips that have none.
+create table if not exists {schema}.clip_captions (
+  clip_id    uuid not null references {schema}.clips on delete cascade,
+  captioner  text not null,                  -- captioning setup, captions.CAPTIONER
+  notes      text not null,                  -- the VLM's notes; summaries drop hedged lines
+  samples    text[],                         -- the drafts the vote merged
+  settings   jsonb not null,                 -- notes-file header: model, frames, prompt flags
+  source_run text,                           -- the notes file it came from
+  created_at timestamptz not null default now(),
+  primary key (clip_id, captioner)
+);

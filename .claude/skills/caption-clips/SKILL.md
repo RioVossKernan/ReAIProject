@@ -18,9 +18,14 @@ results of other setups: `VLM_Model/eval/README.md`.
 | `sprites-vote` variant | Legend + strict prompt, the labeled `sprite_sheet.png` shown before the frames, 3 samples at temperature 0.7 merged by an agreement call. |
 | Hedged lines dropped | "possibly a torch", "resembles a skeleton" lines are mostly wrong. |
 
-Captions for 500 clips from this setup are already in `VLM_Model/eval/captions/`, with
-`clip_summaries.json` ready for the rulebook generator: use them instead of re-captioning
-unless new clips are needed.
+Captions from this setup are stored per clip in Neon (`clip_captions`, captioner
+`qwen3-vl-32b-fp8/sprites-vote`); `python -m World_Model.clipstore caption-status` shows how
+many clips of each source have one. To caption clips already in the clip store, use
+`oscar/caption_clips.sh` (it skips captioned clips; `oscar/README.md`, "Captioning every
+clip") and get rulebook summaries with `python -m World_Model.clipstore caption-export --out
+clip_summaries.json --source policy_rollout --source sampled_state_rollout`. The steps below
+are for new eval clips that need ground truth for scoring. The first 500 captions are also in
+`VLM_Model/eval/captions/`.
 
 Before running anything on OSCAR, show the user the exact command and wait for their OK.
 

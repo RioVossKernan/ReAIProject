@@ -82,6 +82,9 @@ def main(argv=None) -> int:
     p.add_argument("--verify", action="store_true",
                    help="second pass: show the frames and notes, delete what the frames do not show")
     p.add_argument("--workers", type=int, default=8, help="concurrent requests (vLLM batches them)")
+    p.add_argument("--keep_going", action="store_true",
+                   help="leave out clips that fail (unreadable video, failed call) instead of stopping; "
+                        "the notes file is still written and the exit status is 1")
     add_client_args(p)
     args = p.parse_args(argv)
 
@@ -133,11 +136,23 @@ def main(argv=None) -> int:
             text = ask(client, frames, VERIFY.format(n=n, notes=text), f"verify:{clip.name}")
         return {**out, "notes": text}
 
+    def attempt(clip):
+        try:
+            return describe(clip)
+        except (VLMError, OSError, ValueError) as e:
+            if not args.keep_going:
+                raise
+            print(f"skipped {clip.name}: {e}", file=sys.stderr, flush=True)
+            return None
+
     try:
         client.check_server()
         with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
-            notes = []
-            for i, n in enumerate(pool.map(describe, clips)):
+            notes, failed = [], 0
+            for i, n in enumerate(pool.map(attempt, clips)):
+                if n is None:
+                    failed += 1
+                    continue
                 notes.append(n)
                 print(f"[{i + 1}/{len(clips)}] {n['clip']}: {len(n['notes'])} chars", flush=True)
     except VLMError as e:
@@ -152,7 +167,9 @@ def main(argv=None) -> int:
          "samples": args.samples, "verify": args.verify, "sprites": args.sprites,
          "usage": {k: sum(c.usage[k] for c in [client, *samplers]) for k in client.usage}, "clips": notes}, indent=1))
     print(f"wrote {out}  (usage: {client.usage})")
-    return 0
+    if failed:
+        print(f"{failed} of {len(clips)} clips failed and were left out", file=sys.stderr)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

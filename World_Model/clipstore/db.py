@@ -21,6 +21,7 @@ STATE_COLUMNS = (
     "clip_id", "stage", "health", "food", "drink", "energy", "daytime", "scene",
     "stations", "creature", "facing", "started_asleep", "crafter_seed",
     "crafter_episode", "start_step", "achievements_start", "achievements_gained")
+CAPTION_COLUMNS = ("clip_id", "captioner", "notes", "samples", "settings", "source_run")
 
 
 def _insert(schema, table, columns):
@@ -109,3 +110,11 @@ class Database:
           f"(select count(*) from {self.schema}.clips where batch_id = %s) "
           f"where batch_id = %s returning n_clips", (batch_id, batch_id)).fetchone()[0]
     return n
+
+  def insert_captions(self, rows):
+    """Insert caption rows; a clip that already has one for the captioner keeps it."""
+    with self.conn.transaction(), self.conn.cursor() as cur:
+      cur.executemany(
+          _insert(self.schema, "clip_captions", CAPTION_COLUMNS) + " on conflict do nothing",
+          [{**{c: row[c] for c in CAPTION_COLUMNS}, "settings": Jsonb(row["settings"])}
+           for row in rows])
