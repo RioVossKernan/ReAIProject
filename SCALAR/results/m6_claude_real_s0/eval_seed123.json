@@ -1,0 +1,85 @@
+{
+  "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_stone(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)",
+  "episodes": 256,
+  "greedy": false,
+  "stalled_with_achievement": {
+    "5:place_furnace": 0.00390625,
+    "11:collect_coal": 0.00390625,
+    "12:collect_iron": 0.0078125
+  },
+  "goal_success": 0.68359375,
+  "deaths": 0.3203125,
+  "timeouts": 0.0,
+  "unfinished": 0.0,
+  "mean_length": 148.25,
+  "survival_skills": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_and_wake_up"
+  },
+  "mean_interrupts": 0.8359375,
+  "completed": {
+    "0:collect_wood(2)": 1.0,
+    "1:place_table(1)": 1.0,
+    "2:collect_wood(1)": 1.0,
+    "3:make_wood_pickaxe(1)": 1.0,
+    "4:collect_stone(1)": 0.99609375,
+    "5:place_furnace(1)": 0.9921875,
+    "6:collect_wood(1)": 0.9765625,
+    "7:collect_stone(1)": 0.9453125,
+    "8:make_stone_pickaxe(1)": 0.9375,
+    "9:collect_wood(1)": 0.9375,
+    "10:collect_stone(1)": 0.91796875,
+    "11:collect_coal(1)": 0.87109375,
+    "12:collect_iron(1)": 0.8359375,
+    "13:make_iron_pickaxe(1)": 0.78125,
+    "14:collect_diamond(1)": 0.68359375
+  },
+  "death_causes": {
+    "causes": {
+      "lava": 0.0,
+      "zombie": 0.9634146341463414,
+      "skeleton": 0.024390243902439025,
+      "starvation": 0.0,
+      "other": 0.012195121951219513
+    },
+    "at_step": {
+      "4:collect_stone": 0.012195121951219513,
+      "5:place_furnace": 0.012195121951219513,
+      "6:collect_wood": 0.04878048780487805,
+      "7:collect_stone": 0.0975609756097561,
+      "8:make_stone_pickaxe": 0.024390243902439025,
+      "10:collect_stone": 0.06097560975609756,
+      "11:collect_coal": 0.14634146341463414,
+      "12:collect_iron": 0.10975609756097561,
+      "13:make_iron_pickaxe": 0.17073170731707318,
+      "14:collect_diamond": 0.3170731707317073
+    },
+    "during_survival_interrupt": 0.5609756097560976
+  },
+  "achievements": {
+    "collect_wood": 100.0,
+    "place_table": 100.0,
+    "eat_cow": 41.015625,
+    "collect_sapling": 3.90625,
+    "collect_drink": 61.71875,
+    "make_wood_pickaxe": 100.0,
+    "make_wood_sword": 14.0625,
+    "place_plant": 0.0,
+    "defeat_zombie": 0.390625,
+    "collect_stone": 99.609375,
+    "place_stone": 25.78125,
+    "eat_plant": 0.0,
+    "defeat_skeleton": 0.78125,
+    "make_stone_pickaxe": 93.75,
+    "make_stone_sword": 0.0,
+    "wake_up": 25.390625,
+    "place_furnace": 99.609375,
+    "collect_coal": 88.671875,
+    "collect_iron": 84.765625,
+    "collect_diamond": 68.359375,
+    "make_iron_pickaxe": 78.125,
+    "make_iron_sword": 0.0
+  },
+  "crafter_score": 18.040411036571765
+}

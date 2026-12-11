@@ -1,0 +1,24 @@
+{
+  "name": "m6_claude_real_s1",
+  "source_run": "/oscar/scratch/rvossker/reai/runs/claude-rulebook-benchmark/real/clips-600/seed-1",
+  "git_commits": [],
+  "slurm_jobs": [],
+  "rulebook": {
+    "path": "/oscar/scratch/rvossker/reai/runs/claude-rulebook-benchmark/real/clips-600/scalar_rulebook.md",
+    "sha256": "953279ac0372476c636e34a9bd68f30772c3bd4f82be0202d5ae3c5aa3c30689",
+    "file": "rulebook/scalar_rulebook.md",
+    "status": "copied"
+  },
+  "archived_at": "2026-12-11T09:13:19",
+  "archived_from_commit": "c0969e5",
+  "note": "M6 native, Claude Sonnet 5.5 rulebook (real, 600 clips), seed 1",
+  "files": [
+    "config.json",
+    "state.json",
+    "logs/events.jsonl",
+    "logs/metrics.jsonl",
+    "library/latest.json",
+    "eval_seed123.json",
+    "rulebook/scalar_rulebook.md"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "status": "done",
+  "reason": null,
+  "last_rl_steps": 346750976,
+  "ended_early": false,
+  "unevaluable_steps": [],
+  "evaluations": [
+    {
+      "rl_steps": 65536,
+      "episodes": 256,
+      "mean_achievements": 2.359375,
+      "goal_success": 0.0,
+      "collect_wood": 0.4609375,
+      "collect_stone": 0.0,
+      "collect_iron": 0.0,
+      "collect_diamond": 0.0
+    },
+    {
+      "rl_steps": 524288,
+      "episodes": 256,
+      "mean_achievements": 2.4609375,
+      "goal_success": 0.0,
+      "collect_wood": 0.46484375,
+      "collect_stone": 0.00390625,
+      "collect_iron": 0.0,
+      "collect_diamond": 0.0
+    },
+    {
+      "rl_steps": 2097152,
+      "episodes": 256,
+      "mean_achievements": 2.46484375,
+      "goal_success": 0.0,
+      "collect_wood": 0.46875,
+      "collect_stone": 0.00390625,
+      "collect_iron": 0.0,
+      "collect_diamond": 0.0
+    },
+    {
+      "rl_steps": 8388608,
+      "episodes": 256,
+      "mean_achievements": 8.37890625,
+      "goal_success": 0.0,
+      "collect_wood": 1.0,
+      "collect_stone": 0.95703125,
+      "collect_iron": 0.06640625,
+      "collect_diamond": 0.0
+    },
+    {
+      "rl_steps": 16777216,
+      "episodes": 256,
+      "mean_achievements": 9.31640625,
+      "goal_success": 0.0,
+      "collect_wood": 1.0,
+      "collect_stone": 0.95703125,
+      "collect_iron": 0.40234375,
+      "collect_diamond": 0.0
+    },
+    {
+      "rl_steps": 33554432,
+      "episodes": 256,
+      "mean_achievements": 10.6640625,
+      "goal_success": 0.0,
+      "collect_wood": 1.0,
+      "collect_stone": 0.99609375,
+      "collect_iron": 0.73828125,
+      "collect_diamond": 0.0
+    },
+    {
+      "rl_steps": 67108864,
+      "episodes": 256,
+      "mean_achievements": 10.71875,
+      "goal_success": 0.015625,
+      "collect_wood": 1.0,
+      "collect_stone": 1.0,
+      "collect_iron": 0.66015625,
+      "collect_diamond": 0.015625
+    },
+    {
+      "rl_steps": 134217728,
+      "episodes": 256,
+      "mean_achievements": 10.93359375,
+      "goal_success": 0.06640625,
+      "collect_wood": 1.0,
+      "collect_stone": 0.99609375,
+      "collect_iron": 0.70703125,
+      "collect_diamond": 0.06640625
+    },
+    {
+      "rl_steps": 268435456,
+      "episodes": 256,
+      "mean_achievements": 10.23828125,
+      "goal_success": 0.02734375,
+      "collect_wood": 1.0,
+      "collect_stone": 1.0,
+      "collect_iron": 0.796875,
+      "collect_diamond": 0.02734375
+    },
+    {
+      "rl_steps": 343932928,
+      "episodes": 256,
+      "mean_achievements": 9.9609375,
+      "goal_success": 0.0234375,
+      "collect_wood": 1.0,
+      "collect_stone": 0.99609375,
+      "collect_iron": 0.796875,
+      "collect_diamond": 0.0234375
+    },
+    {
+      "rl_steps": 346750976,
+      "episodes": 256,
+      "mean_achievements": 10.1171875,
+      "goal_success": 0.0234375,
+      "collect_wood": 1.0,
+      "collect_stone": 0.99609375,
+      "collect_iron": 0.78125,
+      "collect_diamond": 0.0234375
+    }
+  ]
+}

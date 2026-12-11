@@ -1,0 +1,326 @@
+{"t": "2026-12-11T00:44:35", "event": "llm_call", "tag": "extract#0", "prompt_tokens": 3269, "completion_tokens": 2422, "finish_reason": "stop", "seconds": 24.0}
+{"t": "2026-12-11T00:44:35", "event": "extracted", "skills": ["collect_wood", "place_table", "make_wood_pickaxe", "make_wood_sword", "collect_sapling", "place_plant", "eat_plant", "collect_drink", "eat_cow", "defeat_zombie", "defeat_skeleton", "collect_stone", "place_stone", "make_stone_pickaxe", "make_stone_sword", "collect_coal", "place_furnace", "collect_iron", "make_iron_pickaxe", "make_iron_sword", "collect_diamond", "sleep_and_wake_up"]}
+{"t": "2026-12-11T00:44:36", "event": "library_saved", "version": 1, "why": "extract", "path": "v001.json"}
+{"t": "2026-12-11T00:44:38", "event": "llm_call", "tag": "prereqs:collect_wood#0", "prompt_tokens": 4539, "completion_tokens": 324, "finish_reason": "stop", "seconds": 2.7}
+{"t": "2026-12-11T00:44:38", "event": "prereqs", "skill": "collect_wood", "requirements": {}, "consumption": {}}
+{"t": "2026-12-11T00:44:38", "event": "library_saved", "version": 2, "why": "prereqs collect_wood", "path": "v002.json"}
+{"t": "2026-12-11T00:44:41", "event": "llm_call", "tag": "prereqs:place_table#0", "prompt_tokens": 4542, "completion_tokens": 329, "finish_reason": "stop", "seconds": 2.8}
+{"t": "2026-12-11T00:44:41", "event": "prereqs", "skill": "place_table", "requirements": {"wood": "lambda n: n"}, "consumption": {"wood": "lambda n: n"}}
+{"t": "2026-12-11T00:44:41", "event": "library_saved", "version": 3, "why": "prereqs place_table", "path": "v003.json"}
+{"t": "2026-12-11T00:44:42", "event": "llm_call", "tag": "prereqs:make_wood_pickaxe#0", "prompt_tokens": 4561, "completion_tokens": 171, "finish_reason": "stop", "seconds": 1.4}
+{"t": "2026-12-11T00:44:42", "event": "prereqs", "skill": "make_wood_pickaxe", "requirements": {"wood": "lambda n: n", "crafting_table": "lambda n: 1"}, "consumption": {"wood": "lambda n: n"}}
+{"t": "2026-12-11T00:44:43", "event": "library_saved", "version": 4, "why": "prereqs make_wood_pickaxe", "path": "v004.json"}
+{"t": "2026-12-11T00:44:45", "event": "llm_call", "tag": "prereqs:make_wood_sword#0", "prompt_tokens": 4546, "completion_tokens": 240, "finish_reason": "stop", "seconds": 2.0}
+{"t": "2026-12-11T00:44:45", "event": "prereqs", "skill": "make_wood_sword", "requirements": {"crafting_table": "lambda n: 1", "wood": "lambda n: n"}, "consumption": {"wood": "lambda n: n"}}
+{"t": "2026-12-11T00:44:45", "event": "library_saved", "version": 5, "why": "prereqs make_wood_sword", "path": "v005.json"}
+{"t": "2026-12-11T00:44:47", "event": "llm_call", "tag": "prereqs:collect_sapling#0", "prompt_tokens": 4546, "completion_tokens": 171, "finish_reason": "stop", "seconds": 1.9}
+{"t": "2026-12-11T00:44:47", "event": "prereqs", "skill": "collect_sapling", "requirements": {}, "consumption": {}}
+{"t": "2026-12-11T00:44:47", "event": "library_saved", "version": 6, "why": "prereqs collect_sapling", "path": "v006.json"}
+{"t": "2026-12-11T00:44:49", "event": "llm_call", "tag": "prereqs:place_plant#0", "prompt_tokens": 4538, "completion_tokens": 263, "finish_reason": "stop", "seconds": 2.5}
+{"t": "2026-12-11T00:44:49", "event": "prereqs", "skill": "place_plant", "requirements": {"sapling": "lambda n: n"}, "consumption": {"sapling": "lambda n: n"}}
+{"t": "2026-12-11T00:44:49", "event": "library_saved", "version": 7, "why": "prereqs place_plant", "path": "v007.json"}
+{"t": "2026-12-11T00:44:51", "event": "llm_call", "tag": "prereqs:eat_plant#0", "prompt_tokens": 4543, "completion_tokens": 190, "finish_reason": "stop", "seconds": 1.7}
+{"t": "2026-12-11T00:44:52", "event": "llm_call", "tag": "prereqs:eat_plant#1", "prompt_tokens": 4841, "completion_tokens": 153, "finish_reason": "stop", "seconds": 1.2}
+{"t": "2026-12-11T00:44:52", "event": "prereqs", "skill": "eat_plant", "requirements": {"plant": "lambda n: n"}, "consumption": {}}
+{"t": "2026-12-11T00:44:52", "event": "library_saved", "version": 8, "why": "prereqs eat_plant", "path": "v008.json"}
+{"t": "2026-12-11T00:44:53", "event": "llm_call", "tag": "prereqs:collect_drink#0", "prompt_tokens": 4548, "completion_tokens": 132, "finish_reason": "stop", "seconds": 1.2}
+{"t": "2026-12-11T00:44:53", "event": "prereqs", "skill": "collect_drink", "requirements": {}, "consumption": {}}
+{"t": "2026-12-11T00:44:53", "event": "library_saved", "version": 9, "why": "prereqs collect_drink", "path": "v009.json"}
+{"t": "2026-12-11T00:44:54", "event": "llm_call", "tag": "prereqs:eat_cow#0", "prompt_tokens": 4550, "completion_tokens": 122, "finish_reason": "stop", "seconds": 1.2}
+{"t": "2026-12-11T00:44:54", "event": "prereqs", "skill": "eat_cow", "requirements": {}, "consumption": {}}
+{"t": "2026-12-11T00:44:55", "event": "library_saved", "version": 10, "why": "prereqs eat_cow", "path": "v010.json"}
+{"t": "2026-12-11T00:44:56", "event": "llm_call", "tag": "prereqs:defeat_zombie#0", "prompt_tokens": 4522, "completion_tokens": 114, "finish_reason": "stop", "seconds": 1.8}
+{"t": "2026-12-11T00:44:56", "event": "prereqs", "skill": "defeat_zombie", "requirements": {}, "consumption": {}}
+{"t": "2026-12-11T00:44:56", "event": "library_saved", "version": 11, "why": "prereqs defeat_zombie", "path": "v011.json"}
+{"t": "2026-12-11T00:44:58", "event": "llm_call", "tag": "prereqs:defeat_skeleton#0", "prompt_tokens": 4526, "completion_tokens": 170, "finish_reason": "stop", "seconds": 1.7}
+{"t": "2026-12-11T00:44:58", "event": "prereqs", "skill": "defeat_skeleton", "requirements": {"wood_sword": "lambda n: 1"}, "consumption": {}}
+{"t": "2026-12-11T00:44:58", "event": "library_saved", "version": 12, "why": "prereqs defeat_skeleton", "path": "v012.json"}
+{"t": "2026-12-11T00:44:59", "event": "llm_call", "tag": "prereqs:collect_stone#0", "prompt_tokens": 4539, "completion_tokens": 162, "finish_reason": "stop", "seconds": 1.3}
+{"t": "2026-12-11T00:44:59", "event": "prereqs", "skill": "collect_stone", "requirements": {"wood_pickaxe": "lambda n: 1"}, "consumption": {}}
+{"t": "2026-12-11T00:44:59", "event": "library_saved", "version": 13, "why": "prereqs collect_stone", "path": "v013.json"}
+{"t": "2026-12-11T00:45:02", "event": "llm_call", "tag": "prereqs:place_stone#0", "prompt_tokens": 4530, "completion_tokens": 280, "finish_reason": "stop", "seconds": 2.7}
+{"t": "2026-12-11T00:45:02", "event": "prereqs", "skill": "place_stone", "requirements": {"stone": "lambda n: n"}, "consumption": {"stone": "lambda n: n"}}
+{"t": "2026-12-11T00:45:02", "event": "library_saved", "version": 14, "why": "prereqs place_stone", "path": "v014.json"}
+{"t": "2026-12-11T00:45:04", "event": "llm_call", "tag": "prereqs:make_stone_pickaxe#0", "prompt_tokens": 4561, "completion_tokens": 239, "finish_reason": "stop", "seconds": 2.1}
+{"t": "2026-12-11T00:45:04", "event": "prereqs", "skill": "make_stone_pickaxe", "requirements": {"crafting_table": "lambda n: 1", "wood": "lambda n: n", "stone": "lambda n: n"}, "consumption": {"wood": "lambda n: n", "stone": "lambda n: n"}}
+{"t": "2026-12-11T00:45:04", "event": "library_saved", "version": 15, "why": "prereqs make_stone_pickaxe", "path": "v015.json"}
+{"t": "2026-12-11T00:45:06", "event": "llm_call", "tag": "prereqs:make_stone_sword#0", "prompt_tokens": 4546, "completion_tokens": 287, "finish_reason": "stop", "seconds": 2.1}
+{"t": "2026-12-11T00:45:06", "event": "prereqs", "skill": "make_stone_sword", "requirements": {"crafting_table": "lambda n: 1", "wood": "lambda n: n", "stone": "lambda n: n"}, "consumption": {"wood": "lambda n: n", "stone": "lambda n: n"}}
+{"t": "2026-12-11T00:45:06", "event": "library_saved", "version": 16, "why": "prereqs make_stone_sword", "path": "v016.json"}
+{"t": "2026-12-11T00:45:08", "event": "llm_call", "tag": "prereqs:collect_coal#0", "prompt_tokens": 4542, "completion_tokens": 156, "finish_reason": "stop", "seconds": 1.8}
+{"t": "2026-12-11T00:45:08", "event": "prereqs", "skill": "collect_coal", "requirements": {"wood_pickaxe": "lambda n: 1"}, "consumption": {}}
+{"t": "2026-12-11T00:45:08", "event": "library_saved", "version": 17, "why": "prereqs collect_coal", "path": "v017.json"}
+{"t": "2026-12-11T00:45:11", "event": "llm_call", "tag": "prereqs:place_furnace#0", "prompt_tokens": 4541, "completion_tokens": 316, "finish_reason": "stop", "seconds": 2.7}
+{"t": "2026-12-11T00:45:11", "event": "prereqs", "skill": "place_furnace", "requirements": {"stone": "lambda n: n", "crafting_table": "lambda n: 1"}, "consumption": {"stone": "lambda n: n"}}
+{"t": "2026-12-11T00:45:11", "event": "library_saved", "version": 18, "why": "prereqs place_furnace", "path": "v018.json"}
+{"t": "2026-12-11T00:45:13", "event": "llm_call", "tag": "prereqs:collect_iron#0", "prompt_tokens": 4542, "completion_tokens": 166, "finish_reason": "stop", "seconds": 1.8}
+{"t": "2026-12-11T00:45:13", "event": "prereqs", "skill": "collect_iron", "requirements": {"stone_pickaxe": "lambda n: 1"}, "consumption": {}}
+{"t": "2026-12-11T00:45:13", "event": "library_saved", "version": 19, "why": "prereqs collect_iron", "path": "v019.json"}
+{"t": "2026-12-11T00:45:16", "event": "llm_call", "tag": "prereqs:make_iron_pickaxe#0", "prompt_tokens": 4562, "completion_tokens": 431, "finish_reason": "stop", "seconds": 3.4}
+{"t": "2026-12-11T00:45:16", "event": "prereqs", "skill": "make_iron_pickaxe", "requirements": {"wood": "lambda n: n", "coal": "lambda n: n", "iron": "lambda n: n", "crafting_table": "lambda n: 1", "furnace": "lambda n: 1"}, "consumption": {"wood": "lambda n: n", "coal": "lambda n: n", "iron": "lambda n: n"}}
+{"t": "2026-12-11T00:45:16", "event": "library_saved", "version": 20, "why": "prereqs make_iron_pickaxe", "path": "v020.json"}
+{"t": "2026-12-11T00:45:19", "event": "llm_call", "tag": "prereqs:make_iron_sword#0", "prompt_tokens": 4547, "completion_tokens": 397, "finish_reason": "stop", "seconds": 2.7}
+{"t": "2026-12-11T00:45:19", "event": "prereqs", "skill": "make_iron_sword", "requirements": {"crafting_table": "lambda n: 1", "furnace": "lambda n: 1", "wood": "lambda n: n", "coal": "lambda n: n", "iron": "lambda n: n"}, "consumption": {"wood": "lambda n: n", "coal": "lambda n: n", "iron": "lambda n: n"}}
+{"t": "2026-12-11T00:45:19", "event": "library_saved", "version": 21, "why": "prereqs make_iron_sword", "path": "v021.json"}
+{"t": "2026-12-11T00:45:20", "event": "llm_call", "tag": "prereqs:collect_diamond#0", "prompt_tokens": 4546, "completion_tokens": 136, "finish_reason": "stop", "seconds": 1.4}
+{"t": "2026-12-11T00:45:20", "event": "prereqs", "skill": "collect_diamond", "requirements": {"iron_pickaxe": "lambda n: 1"}, "consumption": {}}
+{"t": "2026-12-11T00:45:20", "event": "library_saved", "version": 22, "why": "prereqs collect_diamond", "path": "v022.json"}
+{"t": "2026-12-11T00:45:23", "event": "llm_call", "tag": "prereqs:sleep_and_wake_up#0", "prompt_tokens": 4545, "completion_tokens": 164, "finish_reason": "stop", "seconds": 2.5}
+{"t": "2026-12-11T00:45:23", "event": "prereqs", "skill": "sleep_and_wake_up", "requirements": {}, "consumption": {}}
+{"t": "2026-12-11T00:45:23", "event": "library_saved", "version": 23, "why": "prereqs sleep_and_wake_up", "path": "v023.json"}
+{"t": "2026-12-11T00:45:26", "event": "llm_call", "tag": "reward_design:collect_wood#0", "prompt_tokens": 1959, "completion_tokens": 481, "finish_reason": "stop", "seconds": 3.2}
+{"t": "2026-12-11T00:45:30", "event": "llm_call", "tag": "reward_code:collect_wood#0", "prompt_tokens": 2362, "completion_tokens": 607, "finish_reason": "stop", "seconds": 4.0}
+{"t": "2026-12-11T00:45:48", "event": "reward_code", "skill": "collect_wood"}
+{"t": "2026-12-11T00:45:48", "event": "library_saved", "version": 24, "why": "reward collect_wood", "path": "v024.json"}
+{"t": "2026-12-11T00:45:56", "event": "llm_call", "tag": "reward_design:place_table#0", "prompt_tokens": 1996, "completion_tokens": 997, "finish_reason": "stop", "seconds": 8.0}
+{"t": "2026-12-11T00:46:06", "event": "llm_call", "tag": "reward_code:place_table#0", "prompt_tokens": 2453, "completion_tokens": 1353, "finish_reason": "stop", "seconds": 9.7}
+{"t": "2026-12-11T00:46:07", "event": "reward_code", "skill": "place_table"}
+{"t": "2026-12-11T00:46:07", "event": "library_saved", "version": 25, "why": "reward place_table", "path": "v025.json"}
+{"t": "2026-12-11T00:46:14", "event": "llm_call", "tag": "reward_design:make_wood_pickaxe#0", "prompt_tokens": 2026, "completion_tokens": 964, "finish_reason": "stop", "seconds": 7.1}
+{"t": "2026-12-11T00:46:22", "event": "llm_call", "tag": "reward_code:make_wood_pickaxe#0", "prompt_tokens": 2544, "completion_tokens": 1374, "finish_reason": "stop", "seconds": 8.0}
+{"t": "2026-12-11T00:46:23", "event": "reward_code", "skill": "make_wood_pickaxe"}
+{"t": "2026-12-11T00:46:23", "event": "library_saved", "version": 26, "why": "reward make_wood_pickaxe", "path": "v026.json"}
+{"t": "2026-12-11T00:46:31", "event": "llm_call", "tag": "reward_design:make_wood_sword#0", "prompt_tokens": 2014, "completion_tokens": 993, "finish_reason": "stop", "seconds": 8.0}
+{"t": "2026-12-11T00:46:37", "event": "llm_call", "tag": "reward_code:make_wood_sword#0", "prompt_tokens": 2520, "completion_tokens": 949, "finish_reason": "stop", "seconds": 6.2}
+{"t": "2026-12-11T00:46:37", "event": "reward_code", "skill": "make_wood_sword"}
+{"t": "2026-12-11T00:46:38", "event": "library_saved", "version": 27, "why": "reward make_wood_sword", "path": "v027.json"}
+{"t": "2026-12-11T00:46:43", "event": "llm_call", "tag": "reward_design:collect_sapling#0", "prompt_tokens": 1965, "completion_tokens": 652, "finish_reason": "stop", "seconds": 5.4}
+{"t": "2026-12-11T00:46:46", "event": "llm_call", "tag": "reward_code:collect_sapling#0", "prompt_tokens": 2393, "completion_tokens": 514, "finish_reason": "stop", "seconds": 3.4}
+{"t": "2026-12-11T00:46:47", "event": "reward_code", "skill": "collect_sapling"}
+{"t": "2026-12-11T00:46:47", "event": "library_saved", "version": 28, "why": "reward collect_sapling", "path": "v028.json"}
+{"t": "2026-12-11T00:46:52", "event": "llm_call", "tag": "reward_design:place_plant#0", "prompt_tokens": 1993, "completion_tokens": 666, "finish_reason": "stop", "seconds": 4.9}
+{"t": "2026-12-11T00:47:00", "event": "llm_call", "tag": "reward_code:place_plant#0", "prompt_tokens": 2452, "completion_tokens": 1110, "finish_reason": "stop", "seconds": 7.9}
+{"t": "2026-12-11T00:47:00", "event": "reward_code", "skill": "place_plant"}
+{"t": "2026-12-11T00:47:00", "event": "library_saved", "version": 29, "why": "reward place_plant", "path": "v029.json"}
+{"t": "2026-12-11T00:47:09", "event": "llm_call", "tag": "reward_design:eat_plant#0", "prompt_tokens": 1979, "completion_tokens": 1110, "finish_reason": "stop", "seconds": 8.3}
+{"t": "2026-12-11T00:47:14", "event": "llm_call", "tag": "reward_code:eat_plant#0", "prompt_tokens": 2551, "completion_tokens": 756, "finish_reason": "stop", "seconds": 5.1}
+{"t": "2026-12-11T00:47:14", "event": "reward_code", "skill": "eat_plant"}
+{"t": "2026-12-11T00:47:15", "event": "library_saved", "version": 30, "why": "reward eat_plant", "path": "v030.json"}
+{"t": "2026-12-11T00:47:23", "event": "llm_call", "tag": "reward_design:collect_drink#0", "prompt_tokens": 1968, "completion_tokens": 1176, "finish_reason": "stop", "seconds": 8.5}
+{"t": "2026-12-11T00:47:28", "event": "llm_call", "tag": "reward_code:collect_drink#0", "prompt_tokens": 2456, "completion_tokens": 747, "finish_reason": "stop", "seconds": 5.2}
+{"t": "2026-12-11T00:47:29", "event": "reward_code", "skill": "collect_drink"}
+{"t": "2026-12-11T00:47:29", "event": "library_saved", "version": 31, "why": "reward collect_drink", "path": "v031.json"}
+{"t": "2026-12-11T00:47:37", "event": "llm_call", "tag": "reward_design:eat_cow#0", "prompt_tokens": 1970, "completion_tokens": 1006, "finish_reason": "stop", "seconds": 8.2}
+{"t": "2026-12-11T00:47:41", "event": "llm_call", "tag": "reward_code:eat_cow#0", "prompt_tokens": 2510, "completion_tokens": 544, "finish_reason": "stop", "seconds": 3.8}
+{"t": "2026-12-11T00:47:51", "event": "llm_call", "tag": "reward_code:eat_cow#1", "prompt_tokens": 3091, "completion_tokens": 1208, "finish_reason": "stop", "seconds": 9.4}
+{"t": "2026-12-11T00:47:52", "event": "reward_code", "skill": "eat_cow"}
+{"t": "2026-12-11T00:47:52", "event": "library_saved", "version": 32, "why": "reward eat_cow", "path": "v032.json"}
+{"t": "2026-12-11T00:47:56", "event": "llm_call", "tag": "reward_design:defeat_zombie#0", "prompt_tokens": 1940, "completion_tokens": 633, "finish_reason": "stop", "seconds": 4.3}
+{"t": "2026-12-11T00:48:00", "event": "llm_call", "tag": "reward_code:defeat_zombie#0", "prompt_tokens": 2385, "completion_tokens": 669, "finish_reason": "stop", "seconds": 4.4}
+{"t": "2026-12-11T00:48:01", "event": "reward_code", "skill": "defeat_zombie"}
+{"t": "2026-12-11T00:48:01", "event": "library_saved", "version": 33, "why": "reward defeat_zombie", "path": "v033.json"}
+{"t": "2026-12-11T00:48:05", "event": "llm_call", "tag": "reward_design:defeat_skeleton#0", "prompt_tokens": 1963, "completion_tokens": 567, "finish_reason": "stop", "seconds": 4.1}
+{"t": "2026-12-11T00:48:07", "event": "llm_call", "tag": "reward_code:defeat_skeleton#0", "prompt_tokens": 2393, "completion_tokens": 387, "finish_reason": "stop", "seconds": 2.4}
+{"t": "2026-12-11T00:48:08", "event": "reward_code", "skill": "defeat_skeleton"}
+{"t": "2026-12-11T00:48:08", "event": "library_saved", "version": 34, "why": "reward defeat_skeleton", "path": "v034.json"}
+{"t": "2026-12-11T00:48:13", "event": "llm_call", "tag": "reward_design:collect_stone#0", "prompt_tokens": 1982, "completion_tokens": 638, "finish_reason": "stop", "seconds": 4.7}
+{"t": "2026-12-11T00:48:15", "event": "llm_call", "tag": "reward_code:collect_stone#0", "prompt_tokens": 2450, "completion_tokens": 298, "finish_reason": "stop", "seconds": 1.9}
+{"t": "2026-12-11T00:48:15", "event": "reward_code", "skill": "collect_stone"}
+{"t": "2026-12-11T00:48:15", "event": "library_saved", "version": 35, "why": "reward collect_stone", "path": "v035.json"}
+{"t": "2026-12-11T00:48:25", "event": "llm_call", "tag": "reward_design:place_stone#0", "prompt_tokens": 1983, "completion_tokens": 1236, "finish_reason": "stop", "seconds": 9.7}
+{"t": "2026-12-11T00:48:34", "event": "llm_call", "tag": "reward_code:place_stone#0", "prompt_tokens": 2575, "completion_tokens": 1322, "finish_reason": "stop", "seconds": 9.5}
+{"t": "2026-12-11T00:48:45", "event": "llm_call", "tag": "reward_code:place_stone#1", "prompt_tokens": 3673, "completion_tokens": 1492, "finish_reason": "stop", "seconds": 10.0}
+{"t": "2026-12-11T00:49:05", "event": "llm_call", "tag": "reward_code:place_stone#2", "prompt_tokens": 4868, "completion_tokens": 2594, "finish_reason": "stop", "seconds": 19.1}
+{"t": "2026-12-11T00:49:21", "event": "llm_call", "tag": "reward_code:place_stone#3", "prompt_tokens": 5812, "completion_tokens": 1963, "finish_reason": "stop", "seconds": 14.1}
+{"t": "2026-12-11T00:49:21", "event": "reward_codegen_failed_dropping_skill", "skill": "place_stone", "errors": ["(n=2) task_is_done is False in a state where the declared gain was obtained (place_stone +1, from its gain expression `lambda n: 1` at n=2, stone +2, from its gain expression `lambda n: n` at n=2); it must be True", "(n=2) task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead."]}
+{"t": "2026-12-11T00:49:21", "event": "library_saved", "version": 36, "why": "reward place_stone", "path": "v036.json"}
+{"t": "2026-12-11T00:49:28", "event": "llm_call", "tag": "reward_design:make_stone_pickaxe#0", "prompt_tokens": 2054, "completion_tokens": 1027, "finish_reason": "stop", "seconds": 6.8}
+{"t": "2026-12-11T00:49:33", "event": "llm_call", "tag": "reward_code:make_stone_pickaxe#0", "prompt_tokens": 2647, "completion_tokens": 775, "finish_reason": "stop", "seconds": 5.2}
+{"t": "2026-12-11T00:49:34", "event": "reward_code", "skill": "make_stone_pickaxe"}
+{"t": "2026-12-11T00:49:34", "event": "library_saved", "version": 37, "why": "reward make_stone_pickaxe", "path": "v037.json"}
+{"t": "2026-12-11T00:49:40", "event": "llm_call", "tag": "reward_design:make_stone_sword#0", "prompt_tokens": 2042, "completion_tokens": 753, "finish_reason": "stop", "seconds": 5.5}
+{"t": "2026-12-11T00:49:42", "event": "llm_call", "tag": "reward_code:make_stone_sword#0", "prompt_tokens": 2586, "completion_tokens": 368, "finish_reason": "stop", "seconds": 2.1}
+{"t": "2026-12-11T00:49:42", "event": "reward_code", "skill": "make_stone_sword"}
+{"t": "2026-12-11T00:49:42", "event": "library_saved", "version": 38, "why": "reward make_stone_sword", "path": "v038.json"}
+{"t": "2026-12-11T00:49:47", "event": "llm_call", "tag": "reward_design:collect_coal#0", "prompt_tokens": 1985, "completion_tokens": 590, "finish_reason": "stop", "seconds": 4.6}
+{"t": "2026-12-11T00:49:50", "event": "llm_call", "tag": "reward_code:collect_coal#0", "prompt_tokens": 2429, "completion_tokens": 294, "finish_reason": "stop", "seconds": 3.0}
+{"t": "2026-12-11T00:49:50", "event": "reward_code", "skill": "collect_coal"}
+{"t": "2026-12-11T00:49:50", "event": "library_saved", "version": 39, "why": "reward collect_coal", "path": "v039.json"}
+{"t": "2026-12-11T00:49:58", "event": "llm_call", "tag": "reward_design:place_furnace#0", "prompt_tokens": 2011, "completion_tokens": 1056, "finish_reason": "stop", "seconds": 7.5}
+{"t": "2026-12-11T00:50:04", "event": "llm_call", "tag": "reward_code:place_furnace#0", "prompt_tokens": 2518, "completion_tokens": 897, "finish_reason": "stop", "seconds": 6.3}
+{"t": "2026-12-11T00:50:05", "event": "reward_code", "skill": "place_furnace"}
+{"t": "2026-12-11T00:50:05", "event": "library_saved", "version": 40, "why": "reward place_furnace", "path": "v040.json"}
+{"t": "2026-12-11T00:50:06", "event": "llm_call", "tag": "reward_design:collect_iron#0", "prompt_tokens": 1985, "completion_tokens": 197, "finish_reason": "stop", "seconds": 1.5}
+{"t": "2026-12-11T00:50:08", "event": "llm_call", "tag": "reward_code:collect_iron#0", "prompt_tokens": 2450, "completion_tokens": 312, "finish_reason": "stop", "seconds": 2.2}
+{"t": "2026-12-11T00:50:09", "event": "reward_code", "skill": "collect_iron"}
+{"t": "2026-12-11T00:50:09", "event": "library_saved", "version": 41, "why": "reward collect_iron", "path": "v041.json"}
+{"t": "2026-12-11T00:50:16", "event": "llm_call", "tag": "reward_design:make_iron_pickaxe#0", "prompt_tokens": 2099, "completion_tokens": 1097, "finish_reason": "stop", "seconds": 7.4}
+{"t": "2026-12-11T00:50:27", "event": "llm_call", "tag": "reward_code:make_iron_pickaxe#0", "prompt_tokens": 2803, "completion_tokens": 2098, "finish_reason": "stop", "seconds": 10.7}
+{"t": "2026-12-11T00:50:28", "event": "reward_code", "skill": "make_iron_pickaxe"}
+{"t": "2026-12-11T00:50:28", "event": "library_saved", "version": 42, "why": "reward make_iron_pickaxe", "path": "v042.json"}
+{"t": "2026-12-11T00:50:34", "event": "llm_call", "tag": "reward_design:make_iron_sword#0", "prompt_tokens": 2087, "completion_tokens": 906, "finish_reason": "stop", "seconds": 6.1}
+{"t": "2026-12-11T00:50:37", "event": "llm_call", "tag": "reward_code:make_iron_sword#0", "prompt_tokens": 2733, "completion_tokens": 507, "finish_reason": "stop", "seconds": 3.0}
+{"t": "2026-12-11T00:50:38", "event": "reward_code", "skill": "make_iron_sword"}
+{"t": "2026-12-11T00:50:38", "event": "library_saved", "version": 43, "why": "reward make_iron_sword", "path": "v043.json"}
+{"t": "2026-12-11T00:50:43", "event": "llm_call", "tag": "reward_design:collect_diamond#0", "prompt_tokens": 1988, "completion_tokens": 631, "finish_reason": "stop", "seconds": 5.0}
+{"t": "2026-12-11T00:50:45", "event": "llm_call", "tag": "reward_code:collect_diamond#0", "prompt_tokens": 2474, "completion_tokens": 318, "finish_reason": "stop", "seconds": 2.0}
+{"t": "2026-12-11T00:50:45", "event": "reward_code", "skill": "collect_diamond"}
+{"t": "2026-12-11T00:50:45", "event": "library_saved", "version": 44, "why": "reward collect_diamond", "path": "v044.json"}
+{"t": "2026-12-11T00:50:52", "event": "llm_call", "tag": "reward_design:sleep_and_wake_up#0", "prompt_tokens": 1960, "completion_tokens": 854, "finish_reason": "stop", "seconds": 6.6}
+{"t": "2026-12-11T00:50:55", "event": "llm_call", "tag": "reward_code:sleep_and_wake_up#0", "prompt_tokens": 2400, "completion_tokens": 513, "finish_reason": "stop", "seconds": 3.7}
+{"t": "2026-12-11T00:50:56", "event": "reward_code", "skill": "sleep_and_wake_up"}
+{"t": "2026-12-11T00:50:56", "event": "library_saved", "version": 45, "why": "reward sleep_and_wake_up", "path": "v045.json"}
+{"t": "2026-12-11T00:50:56", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T00:51:00", "event": "train_start", "skill": "collect_drink", "prefix": "collect_drink(1)", "budget": 10000000, "survival_training": "drink", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T00:52:08", "event": "train_end", "skill": "collect_drink", "status": "first_success", "success_rate": 0.002, "frames": 131072}
+{"t": "2026-12-11T00:52:38", "event": "trajectories", "skill": "collect_drink", "kind": "success", "segments": 3539, "successes": 65, "from_frontier": false}
+{"t": "2026-12-11T00:52:41", "event": "llm_call", "tag": "traj_success:collect_drink#0", "prompt_tokens": 6484, "completion_tokens": 239, "finish_reason": "stop", "seconds": 2.9}
+{"t": "2026-12-11T00:52:41", "event": "spec_confirmed", "skill": "collect_drink", "why": "success analysis"}
+{"t": "2026-12-11T00:52:41", "event": "library_saved", "version": 46, "why": "verify collect_drink", "path": "v046.json"}
+{"t": "2026-12-11T00:52:41", "event": "train_start", "skill": "collect_drink", "prefix": "collect_drink(1)", "budget": 10000000, "survival_training": "drink", "interrupts": [], "threshold": 0.3, "resume_frames": 131072, "verified": true}
+{"t": "2026-12-11T00:53:24", "event": "train_end", "skill": "collect_drink", "status": "graduated", "success_rate": 0.3075, "frames": 524288}
+{"t": "2026-12-11T00:53:24", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T00:53:24", "event": "train_start", "skill": "eat_plant", "prefix": "eat_plant(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T00:54:21", "event": "train_end", "skill": "eat_plant", "status": "first_success", "success_rate": 0.0005, "frames": 2818048}
+{"t": "2026-12-11T00:54:51", "event": "trajectories", "skill": "eat_plant", "kind": "success", "segments": 3282, "successes": 0, "from_frontier": false}
+{"t": "2026-12-11T00:54:51", "event": "library_saved", "version": 47, "why": "verify eat_plant (no samples)", "path": "v047.json"}
+{"t": "2026-12-11T00:54:51", "event": "train_start", "skill": "eat_plant", "prefix": "eat_plant(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 2818048, "verified": true}
+{"t": "2026-12-11T00:56:07", "event": "train_end", "skill": "eat_plant", "status": "budget", "success_rate": 0.0, "frames": 10027008}
+{"t": "2026-12-11T00:56:35", "event": "trajectories", "skill": "eat_plant", "kind": "failure", "segments": 3444, "successes": 0, "from_frontier": false}
+{"t": "2026-12-11T00:56:39", "event": "llm_call", "tag": "traj_failure:eat_plant#0", "prompt_tokens": 8185, "completion_tokens": 481, "finish_reason": "stop", "seconds": 4.4}
+{"t": "2026-12-11T00:56:43", "event": "llm_call", "tag": "traj_failure:eat_plant#1", "prompt_tokens": 8775, "completion_tokens": 343, "finish_reason": "stop", "seconds": 3.4}
+{"t": "2026-12-11T00:56:43", "event": "spec_revised", "skill": "eat_plant", "why": "failure analysis", "diff": ["requirements.sapling: - -> lambda n: n", "requirements.wood_sword: - -> lambda n: 1"], "gain_changed": false}
+{"t": "2026-12-11T00:56:43", "event": "library_saved", "version": 48, "why": "revise eat_plant", "path": "v048.json"}
+{"t": "2026-12-11T00:56:43", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T00:56:43", "event": "train_start", "skill": "eat_plant", "prefix": "eat_plant(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T00:58:12", "event": "train_end", "skill": "eat_plant", "status": "budget", "success_rate": 0.0, "frames": 10027008}
+{"t": "2026-12-11T00:58:40", "event": "trajectories", "skill": "eat_plant", "kind": "failure", "segments": 3530, "successes": 2, "from_frontier": false}
+{"t": "2026-12-11T00:58:51", "event": "llm_call", "tag": "traj_failure:eat_plant#0", "prompt_tokens": 8714, "completion_tokens": 1245, "finish_reason": "stop", "seconds": 10.5}
+{"t": "2026-12-11T00:58:51", "event": "spec_revised", "skill": "eat_plant", "why": "failure analysis", "diff": ["requirements.sapling: lambda n: n -> -", "requirements.stone: - -> lambda n: 4"], "gain_changed": false}
+{"t": "2026-12-11T00:58:51", "event": "library_saved", "version": 49, "why": "revise eat_plant", "path": "v049.json"}
+{"t": "2026-12-11T00:58:51", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T00:58:51", "event": "train_start", "skill": "eat_plant", "prefix": "eat_plant(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T01:00:20", "event": "train_end", "skill": "eat_plant", "status": "budget", "success_rate": 0.0, "frames": 10027008}
+{"t": "2026-12-11T01:00:48", "event": "trajectories", "skill": "eat_plant", "kind": "failure", "segments": 3545, "successes": 0, "from_frontier": false}
+{"t": "2026-12-11T01:00:55", "event": "llm_call", "tag": "traj_failure:eat_plant#0", "prompt_tokens": 8533, "completion_tokens": 855, "finish_reason": "stop", "seconds": 6.8}
+{"t": "2026-12-11T01:00:55", "event": "spec_revised", "skill": "eat_plant", "why": "failure analysis", "diff": ["requirements.stone: lambda n: 4 -> -", "requirements.wood_sword: lambda n: 1 -> -"], "gain_changed": false}
+{"t": "2026-12-11T01:00:55", "event": "library_saved", "version": 50, "why": "revise eat_plant", "path": "v050.json"}
+{"t": "2026-12-11T01:00:55", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:00:55", "event": "train_start", "skill": "eat_plant", "prefix": "eat_plant(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T01:02:24", "event": "train_end", "skill": "eat_plant", "status": "budget", "success_rate": 0.0, "frames": 10027008}
+{"t": "2026-12-11T01:02:24", "event": "survival_skill_abandoned", "skill": "eat_plant", "reason": "skill eat_plant did not reach 30% (got 0.0%) and has no revisions left"}
+{"t": "2026-12-11T01:02:24", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:02:24", "event": "train_start", "skill": "eat_cow", "prefix": "eat_cow(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:03:15", "event": "train_end", "skill": "eat_cow", "status": "first_success", "success_rate": 0.0004, "frames": 1507328}
+{"t": "2026-12-11T01:03:45", "event": "trajectories", "skill": "eat_cow", "kind": "success", "segments": 3547, "successes": 8, "from_frontier": false}
+{"t": "2026-12-11T01:03:51", "event": "llm_call", "tag": "traj_success:eat_cow#0", "prompt_tokens": 4888, "completion_tokens": 621, "finish_reason": "stop", "seconds": 5.8}
+{"t": "2026-12-11T01:03:51", "event": "spec_confirmed", "skill": "eat_cow", "why": "success analysis"}
+{"t": "2026-12-11T01:03:51", "event": "library_saved", "version": 51, "why": "verify eat_cow", "path": "v051.json"}
+{"t": "2026-12-11T01:03:51", "event": "train_start", "skill": "eat_cow", "prefix": "eat_cow(1)", "budget": 10000000, "survival_training": "food", "interrupts": [], "threshold": 0.3, "resume_frames": 1507328, "verified": true}
+{"t": "2026-12-11T01:04:39", "event": "train_end", "skill": "eat_cow", "status": "graduated", "success_rate": 0.3229, "frames": 2818048}
+{"t": "2026-12-11T01:04:39", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:04:39", "event": "train_start", "skill": "sleep_and_wake_up", "prefix": "sleep_and_wake_up(1)", "budget": 10000000, "survival_training": "energy", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:05:04", "event": "train_end", "skill": "sleep_and_wake_up", "status": "first_success", "success_rate": 0.3863, "frames": 65536}
+{"t": "2026-12-11T01:05:34", "event": "trajectories", "skill": "sleep_and_wake_up", "kind": "success", "segments": 6676, "successes": 4707, "from_frontier": false}
+{"t": "2026-12-11T01:05:39", "event": "llm_call", "tag": "traj_success:sleep_and_wake_up#0", "prompt_tokens": 4874, "completion_tokens": 288, "finish_reason": "stop", "seconds": 4.7}
+{"t": "2026-12-11T01:05:39", "event": "spec_revised", "skill": "sleep_and_wake_up", "why": "success analysis", "diff": ["gain.energy: ('intrinsic', 'lambda n: n') -> ('intrinsic', 'lambda n: 6 * n')"], "gain_changed": true}
+{"t": "2026-12-11T01:05:39", "event": "library_saved", "version": 52, "why": "revise sleep_and_wake_up", "path": "v052.json"}
+{"t": "2026-12-11T01:05:41", "event": "head_reset", "skill": "sleep_and_wake_up", "id": 21}
+{"t": "2026-12-11T01:05:49", "event": "llm_call", "tag": "reward_design:sleep_and_wake_up#0", "prompt_tokens": 1964, "completion_tokens": 967, "finish_reason": "stop", "seconds": 8.1}
+{"t": "2026-12-11T01:05:51", "event": "llm_call", "tag": "reward_code:sleep_and_wake_up#0", "prompt_tokens": 2425, "completion_tokens": 257, "finish_reason": "stop", "seconds": 1.8}
+{"t": "2026-12-11T01:06:00", "event": "llm_call", "tag": "reward_code:sleep_and_wake_up#1", "prompt_tokens": 2901, "completion_tokens": 928, "finish_reason": "stop", "seconds": 8.0}
+{"t": "2026-12-11T01:06:09", "event": "llm_call", "tag": "reward_code:sleep_and_wake_up#2", "prompt_tokens": 3267, "completion_tokens": 1118, "finish_reason": "stop", "seconds": 8.4}
+{"t": "2026-12-11T01:06:09", "event": "reward_code", "skill": "sleep_and_wake_up"}
+{"t": "2026-12-11T01:06:09", "event": "library_saved", "version": 53, "why": "reward sleep_and_wake_up", "path": "v053.json"}
+{"t": "2026-12-11T01:06:09", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:06:09", "event": "train_start", "skill": "sleep_and_wake_up", "prefix": "sleep_and_wake_up(1)", "budget": 10000000, "survival_training": "energy", "interrupts": [], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T01:06:51", "event": "train_end", "skill": "sleep_and_wake_up", "status": "graduated", "success_rate": 0.6061, "frames": 131072}
+{"t": "2026-12-11T01:06:51", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:06:51", "event": "train_start", "skill": "collect_wood", "prefix": "collect_wood(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:07:26", "event": "train_end", "skill": "collect_wood", "status": "first_success", "success_rate": 0.7654, "frames": 65536}
+{"t": "2026-12-11T01:07:56", "event": "trajectories", "skill": "collect_wood", "kind": "success", "segments": 5340, "successes": 2781, "from_frontier": false}
+{"t": "2026-12-11T01:07:59", "event": "llm_call", "tag": "traj_success:collect_wood#0", "prompt_tokens": 5030, "completion_tokens": 227, "finish_reason": "stop", "seconds": 3.5}
+{"t": "2026-12-11T01:07:59", "event": "spec_confirmed", "skill": "collect_wood", "why": "success analysis"}
+{"t": "2026-12-11T01:07:59", "event": "library_saved", "version": 54, "why": "verify collect_wood", "path": "v054.json"}
+{"t": "2026-12-11T01:07:59", "event": "train_start", "skill": "collect_wood", "prefix": "collect_wood(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 65536, "verified": true}
+{"t": "2026-12-11T01:08:21", "event": "train_end", "skill": "collect_wood", "status": "graduated", "success_rate": 0.808, "frames": 131072}
+{"t": "2026-12-11T01:08:21", "event": "plan", "plan": "collect_wood(1) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:08:21", "event": "train_start", "skill": "place_table", "prefix": "collect_wood(1) -> place_table(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:08:57", "event": "train_end", "skill": "place_table", "status": "first_success", "success_rate": 0.3361, "frames": 65536, "fresh_episodes": 173, "fresh_reach": 0.5723, "fresh_success": 0.3434}
+{"t": "2026-12-11T01:09:36", "event": "trajectories", "skill": "place_table", "kind": "success", "segments": 4919, "successes": 1154, "from_frontier": true}
+{"t": "2026-12-11T01:09:42", "event": "llm_call", "tag": "traj_success:place_table#0", "prompt_tokens": 5561, "completion_tokens": 519, "finish_reason": "stop", "seconds": 5.4}
+{"t": "2026-12-11T01:09:42", "event": "spec_revised", "skill": "place_table", "why": "success analysis", "diff": ["requirements.wood: lambda n: n -> lambda n: 2", "consumption.wood: lambda n: n -> lambda n: 2"], "gain_changed": false}
+{"t": "2026-12-11T01:09:42", "event": "library_saved", "version": 55, "why": "revise place_table", "path": "v055.json"}
+{"t": "2026-12-11T01:09:42", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:09:42", "event": "train_start", "skill": "place_table", "prefix": "collect_wood(2) -> place_table(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T01:10:23", "event": "train_end", "skill": "place_table", "status": "graduated", "success_rate": 0.8679, "frames": 131072, "fresh_episodes": 722, "fresh_reach": 0.5831, "fresh_success": 0.9002}
+{"t": "2026-12-11T01:10:23", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:10:23", "event": "train_start", "skill": "make_wood_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:10:57", "event": "train_end", "skill": "make_wood_pickaxe", "status": "first_success", "success_rate": 0.5, "frames": 65536, "fresh_episodes": 142, "fresh_reach": 0.2183, "fresh_success": 0.5161}
+{"t": "2026-12-11T01:11:24", "event": "trajectories", "skill": "make_wood_pickaxe", "kind": "success", "segments": 6570, "successes": 1791, "from_frontier": true}
+{"t": "2026-12-11T01:11:28", "event": "llm_call", "tag": "traj_success:make_wood_pickaxe#0", "prompt_tokens": 5704, "completion_tokens": 258, "finish_reason": "stop", "seconds": 3.9}
+{"t": "2026-12-11T01:11:28", "event": "spec_revised", "skill": "make_wood_pickaxe", "why": "success analysis", "diff": ["requirements.wood: lambda n: n -> lambda n: 1", "consumption.wood: lambda n: n -> lambda n: 1"], "gain_changed": false}
+{"t": "2026-12-11T01:11:28", "event": "library_saved", "version": 56, "why": "revise make_wood_pickaxe", "path": "v056.json"}
+{"t": "2026-12-11T01:11:28", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:11:28", "event": "train_start", "skill": "make_wood_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T01:12:11", "event": "train_end", "skill": "make_wood_pickaxe", "status": "graduated", "success_rate": 0.4671, "frames": 131072, "fresh_episodes": 542, "fresh_reach": 0.5295, "fresh_success": 0.5296}
+{"t": "2026-12-11T01:12:11", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:12:11", "event": "train_start", "skill": "collect_stone", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:12:45", "event": "train_end", "skill": "collect_stone", "status": "first_success", "success_rate": 0.2143, "frames": 65536, "fresh_episodes": 130, "fresh_reach": 0.1692, "fresh_success": 0.2727}
+{"t": "2026-12-11T01:13:13", "event": "trajectories", "skill": "collect_stone", "kind": "success", "segments": 4826, "successes": 600, "from_frontier": true}
+{"t": "2026-12-11T01:13:17", "event": "llm_call", "tag": "traj_success:collect_stone#0", "prompt_tokens": 5790, "completion_tokens": 289, "finish_reason": "stop", "seconds": 3.9}
+{"t": "2026-12-11T01:13:17", "event": "spec_confirmed", "skill": "collect_stone", "why": "success analysis"}
+{"t": "2026-12-11T01:13:17", "event": "library_saved", "version": 57, "why": "verify collect_stone", "path": "v057.json"}
+{"t": "2026-12-11T01:13:17", "event": "train_start", "skill": "collect_stone", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 65536, "verified": true}
+{"t": "2026-12-11T01:14:02", "event": "train_end", "skill": "collect_stone", "status": "graduated", "success_rate": 0.3955, "frames": 458752, "fresh_episodes": 1914, "fresh_reach": 0.4592, "fresh_success": 0.2776}
+{"t": "2026-12-11T01:14:02", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:14:02", "event": "train_start", "skill": "place_furnace", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:14:37", "event": "train_end", "skill": "place_furnace", "status": "first_success", "success_rate": 0.82, "frames": 65536, "fresh_episodes": 212, "fresh_reach": 0.4481, "fresh_success": 0.8632}
+{"t": "2026-12-11T01:15:04", "event": "trajectories", "skill": "place_furnace", "kind": "success", "segments": 9280, "successes": 6002, "from_frontier": true}
+{"t": "2026-12-11T01:15:07", "event": "llm_call", "tag": "traj_success:place_furnace#0", "prompt_tokens": 5555, "completion_tokens": 251, "finish_reason": "stop", "seconds": 3.6}
+{"t": "2026-12-11T01:15:07", "event": "spec_revised", "skill": "place_furnace", "why": "success analysis", "diff": ["requirements.stone: lambda n: n -> lambda n: 1", "consumption.stone: lambda n: n -> lambda n: 1"], "gain_changed": false}
+{"t": "2026-12-11T01:15:07", "event": "library_saved", "version": 58, "why": "revise place_furnace", "path": "v058.json"}
+{"t": "2026-12-11T01:15:07", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:15:07", "event": "train_start", "skill": "place_furnace", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T01:15:29", "event": "train_end", "skill": "place_furnace", "status": "graduated", "success_rate": 0.8529, "frames": 65536, "fresh_episodes": 252, "fresh_reach": 0.6508, "fresh_success": 0.878}
+{"t": "2026-12-11T01:15:29", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:15:30", "event": "train_start", "skill": "make_stone_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:16:04", "event": "train_end", "skill": "make_stone_pickaxe", "status": "first_success", "success_rate": 0.0769, "frames": 65536, "fresh_episodes": 147, "fresh_reach": 0.0272, "fresh_success": 0.25}
+{"t": "2026-12-11T01:16:32", "event": "trajectories", "skill": "make_stone_pickaxe", "kind": "success", "segments": 4667, "successes": 102, "from_frontier": true}
+{"t": "2026-12-11T01:16:36", "event": "llm_call", "tag": "traj_success:make_stone_pickaxe#0", "prompt_tokens": 6411, "completion_tokens": 397, "finish_reason": "stop", "seconds": 4.2}
+{"t": "2026-12-11T01:16:36", "event": "spec_revised", "skill": "make_stone_pickaxe", "why": "success analysis", "diff": ["requirements.stone: lambda n: n -> lambda n: 1", "requirements.wood: lambda n: n -> lambda n: 1", "requirements.wood_pickaxe: - -> lambda n: 1", "consumption.stone: lambda n: n -> lambda n: 1", "consumption.wood: lambda n: n -> lambda n: 1"], "gain_changed": false}
+{"t": "2026-12-11T01:16:36", "event": "library_saved", "version": 59, "why": "revise make_stone_pickaxe", "path": "v059.json"}
+{"t": "2026-12-11T01:16:36", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:16:36", "event": "train_start", "skill": "make_stone_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T01:17:27", "event": "train_end", "skill": "make_stone_pickaxe", "status": "graduated", "success_rate": 0.3475, "frames": 1048576, "fresh_episodes": 2757, "fresh_reach": 0.5716, "fresh_success": 0.0812}
+{"t": "2026-12-11T01:17:27", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:17:27", "event": "train_start", "skill": "collect_coal", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:18:23", "event": "train_end", "skill": "collect_coal", "status": "first_success", "success_rate": 0.0017, "frames": 196608, "fresh_episodes": 749, "fresh_reach": 0.283, "fresh_success": 0.0047}
+{"t": "2026-12-11T01:18:51", "event": "trajectories", "skill": "collect_coal", "kind": "success", "segments": 5326, "successes": 19, "from_frontier": true}
+{"t": "2026-12-11T01:18:55", "event": "llm_call", "tag": "traj_success:collect_coal#0", "prompt_tokens": 6796, "completion_tokens": 245, "finish_reason": "stop", "seconds": 4.2}
+{"t": "2026-12-11T01:18:55", "event": "spec_confirmed", "skill": "collect_coal", "why": "success analysis"}
+{"t": "2026-12-11T01:18:55", "event": "library_saved", "version": 60, "why": "verify collect_coal", "path": "v060.json"}
+{"t": "2026-12-11T01:18:55", "event": "train_start", "skill": "collect_coal", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 196608, "verified": true}
+{"t": "2026-12-11T01:19:52", "event": "train_end", "skill": "collect_coal", "status": "graduated", "success_rate": 0.3212, "frames": 1966080, "fresh_episodes": 3576, "fresh_reach": 0.599, "fresh_success": 0.0621}
+{"t": "2026-12-11T01:19:52", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:19:52", "event": "train_start", "skill": "collect_iron", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:20:49", "event": "train_end", "skill": "collect_iron", "status": "first_success", "success_rate": 0.0127, "frames": 196608, "fresh_episodes": 699, "fresh_reach": 0.186, "fresh_success": 0.0231}
+{"t": "2026-12-11T01:21:20", "event": "trajectories", "skill": "collect_iron", "kind": "success", "segments": 5148, "successes": 90, "from_frontier": true}
+{"t": "2026-12-11T01:21:24", "event": "llm_call", "tag": "traj_success:collect_iron#0", "prompt_tokens": 9224, "completion_tokens": 372, "finish_reason": "stop", "seconds": 4.2}
+{"t": "2026-12-11T01:21:24", "event": "spec_confirmed", "skill": "collect_iron", "why": "success analysis"}
+{"t": "2026-12-11T01:21:24", "event": "library_saved", "version": 61, "why": "verify collect_iron", "path": "v061.json"}
+{"t": "2026-12-11T01:21:24", "event": "train_start", "skill": "collect_iron", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 196608, "verified": true}
+{"t": "2026-12-11T01:22:26", "event": "train_end", "skill": "collect_iron", "status": "graduated", "success_rate": 0.3085, "frames": 2359296, "fresh_episodes": 4283, "fresh_reach": 0.4672, "fresh_success": 0.0695}
+{"t": "2026-12-11T01:22:26", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:22:26", "event": "train_start", "skill": "make_iron_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> make_iron_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:23:24", "event": "train_end", "skill": "make_iron_pickaxe", "status": "first_success", "success_rate": 0.0033, "frames": 262144, "fresh_episodes": 1111, "fresh_reach": 0.117, "fresh_success": 0.0}
+{"t": "2026-12-11T01:23:55", "event": "trajectories", "skill": "make_iron_pickaxe", "kind": "success", "segments": 4743, "successes": 4, "from_frontier": true}
+{"t": "2026-12-11T01:24:01", "event": "llm_call", "tag": "traj_success:make_iron_pickaxe#0", "prompt_tokens": 5065, "completion_tokens": 486, "finish_reason": "stop", "seconds": 5.6}
+{"t": "2026-12-11T01:24:01", "event": "spec_revised", "skill": "make_iron_pickaxe", "why": "success analysis", "diff": ["requirements.coal: lambda n: n -> lambda n: 1", "requirements.iron: lambda n: n -> lambda n: 1", "requirements.stone: - -> lambda n: 1", "requirements.wood: lambda n: n -> lambda n: 1", "consumption.coal: lambda n: n -> lambda n: 1", "consumption.iron: lambda n: n -> lambda n: 1", "consumption.stone: - -> lambda n: 1", "consumption.wood: lambda n: n -> lambda n: 1"], "gain_changed": false}
+{"t": "2026-12-11T01:24:01", "event": "library_saved", "version": 62, "why": "revise make_iron_pickaxe", "path": "v062.json"}
+{"t": "2026-12-11T01:24:01", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> collect_stone(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:24:01", "event": "train_start", "skill": "make_iron_pickaxe", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> collect_stone(1) -> make_iron_pickaxe(1)", "budget": 30000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.3, "resume_frames": 0, "verified": true}
+{"t": "2026-12-11T01:25:33", "event": "train_end", "skill": "make_iron_pickaxe", "status": "graduated", "success_rate": 0.3026, "frames": 5111808, "fresh_episodes": 9372, "fresh_reach": 0.1953, "fresh_success": 0.0109}
+{"t": "2026-12-11T01:25:33", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> collect_stone(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T01:25:33", "event": "train_start", "skill": "collect_diamond", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> collect_stone(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "budget": 330000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.9, "resume_frames": 0, "verified": false}
+{"t": "2026-12-11T01:27:01", "event": "train_end", "skill": "collect_diamond", "status": "first_success", "success_rate": 0.0005, "frames": 3276800, "fresh_episodes": 13919, "fresh_reach": 0.0291, "fresh_success": 0.0}
+{"t": "2026-12-11T01:27:32", "event": "trajectories", "skill": "collect_diamond", "kind": "success", "segments": 6799, "successes": 4, "from_frontier": true}
+{"t": "2026-12-11T01:27:36", "event": "llm_call", "tag": "traj_success:collect_diamond#0", "prompt_tokens": 5465, "completion_tokens": 288, "finish_reason": "stop", "seconds": 4.4}
+{"t": "2026-12-11T01:27:36", "event": "spec_confirmed", "skill": "collect_diamond", "why": "success analysis"}
+{"t": "2026-12-11T01:27:36", "event": "library_saved", "version": 63, "why": "verify collect_diamond", "path": "v063.json"}
+{"t": "2026-12-11T01:27:36", "event": "train_start", "skill": "collect_diamond", "prefix": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> collect_stone(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "budget": 330000000, "survival_training": null, "interrupts": ["collect_drink", "eat_cow", "sleep_and_wake_up"], "threshold": 0.9, "resume_frames": 3276800, "verified": true}
+{"t": "2026-12-11T02:23:06", "event": "train_end", "skill": "collect_diamond", "status": "budget", "success_rate": 0.5294, "frames": 330039296, "fresh_episodes": 359894, "fresh_reach": 0.011, "fresh_success": 0.2007}
+{"t": "2026-12-11T02:23:06", "event": "graduated_below_threshold", "skill": "collect_diamond", "success_rate": 0.5294, "threshold": 0.9, "failure_analysis_below": 0.02}
+{"t": "2026-12-11T02:23:06", "event": "plan", "plan": "collect_wood(2) -> place_table(1) -> collect_wood(1) -> make_wood_pickaxe(1) -> collect_stone(1) -> place_furnace(1) -> collect_wood(1) -> collect_stone(1) -> make_stone_pickaxe(1) -> collect_wood(1) -> collect_coal(1) -> collect_iron(1) -> collect_stone(1) -> make_iron_pickaxe(1) -> collect_diamond(1)", "warnings": []}
+{"t": "2026-12-11T02:23:06", "event": "done", "goal_skill": "collect_diamond", "total_frames": 385613824}
+{"t": "2026-12-11T02:23:07", "event": "exit", "code": 0, "stage": "done", "llm_usage": {"calls": 93, "cached": 0, "prompt_tokens": 346160, "completion_tokens": 60408, "truncated": 0}}

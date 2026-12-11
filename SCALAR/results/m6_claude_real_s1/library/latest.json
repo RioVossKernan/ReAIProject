@@ -1,0 +1,606 @@
+{
+  "version": 59,
+  "ids": {
+    "collect_wood": 0,
+    "place_table": 1,
+    "make_wood_pickaxe": 2,
+    "make_wood_sword": 3,
+    "collect_stone": 4,
+    "place_stone": 5,
+    "make_stone_pickaxe": 6,
+    "make_stone_sword": 7,
+    "collect_coal": 8,
+    "place_furnace": 9,
+    "collect_iron": 10,
+    "make_iron_pickaxe": 11,
+    "make_iron_sword": 12,
+    "collect_diamond": 13,
+    "collect_drink": 14,
+    "eat_cow": 15,
+    "collect_sapling": 16,
+    "place_plant": 17,
+    "eat_plant": 18,
+    "defeat_zombie": 19,
+    "defeat_skeleton": 20,
+    "sleep_and_wake_up": 21
+  },
+  "skills": [
+    {
+      "name": "collect_wood",
+      "description": "Stand next to a tree, face it and interact to gather wood.",
+      "gain": {
+        "wood": {
+          "type": "inventory",
+          "expression": "lambda n: n",
+          "description": "wood gathered from trees"
+        },
+        "collect_wood": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {},
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.wood - start.inventory.wood) >= n\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.inventory.wood - prev.inventory.wood).astype(jnp.float32)\n    both_visible = (prev.block_dist[B.TREE] < BIG) & (curr.block_dist[B.TREE] < BIG)\n    diff = jnp.where(both_visible, prev.block_dist[B.TREE] - curr.block_dist[B.TREE], 0)\n    dense = 0.01 * jnp.clip(diff, -1, 1).astype(jnp.float32)\n    return (sparse + (sparse == 0.0) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "place_table",
+      "description": "Place a crafting table on the ground in front of the player, using wood.",
+      "gain": {
+        "place_table": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "crafting_table": {
+          "type": "placed",
+          "expression": "lambda n: n",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood": "lambda n: 2*n"
+      },
+      "consumption": {
+        "wood": "lambda n: 2*n"
+      },
+      "ephemeral": true,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    placed = (prev.facing_block != B.CRAFTING_TABLE) & (curr.facing_block == B.CRAFTING_TABLE) & (curr.inventory.wood < prev.inventory.wood)\n    return placed\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = jnp.where((prev.facing_block != B.CRAFTING_TABLE) & (curr.facing_block == B.CRAFTING_TABLE) & (curr.inventory.wood < prev.inventory.wood), 1.0, 0.0).astype(jnp.float32)\n    both_visible = (prev.block_dist[B.TREE] < BIG) & (curr.block_dist[B.TREE] < BIG)\n    dist_diff = jnp.clip(prev.block_dist[B.TREE] - curr.block_dist[B.TREE], -1, 1).astype(jnp.float32)\n    dist_term = jnp.where(both_visible, dist_diff, 0.0)\n    wood_gain = jnp.maximum(curr.inventory.wood - prev.inventory.wood, 0).astype(jnp.float32)\n    dense = 0.01 * jnp.where(curr.inventory.wood < n, dist_term + wood_gain, 0.0)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 1,
+      "origin": "llm"
+    },
+    {
+      "name": "make_wood_pickaxe",
+      "description": "Stand next to a crafting table and craft a wooden pickaxe.",
+      "gain": {
+        "wood_pickaxe": {
+          "type": "inventory",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "make_wood_pickaxe": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood": "lambda n: 1",
+        "crafting_table": "lambda n: 1"
+      },
+      "consumption": {
+        "wood": "lambda n: 1"
+      },
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.wood_pickaxe - start.inventory.wood_pickaxe) >= 1\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.inventory.wood_pickaxe - prev.inventory.wood_pickaxe).astype(jnp.float32)\n    t_prev = prev.block_dist[B.CRAFTING_TABLE]\n    t_curr = curr.block_dist[B.CRAFTING_TABLE]\n    t_valid = (t_prev < BIG) & (t_curr < BIG)\n    table_term = jnp.where(t_valid, jnp.clip(t_prev - t_curr, -1, 1), 0)\n    r_prev = prev.block_dist[B.TREE]\n    r_curr = curr.block_dist[B.TREE]\n    r_valid = (r_prev < BIG) & (r_curr < BIG)\n    tree_term = jnp.where(r_valid, jnp.clip(r_prev - r_curr, -1, 1), 0)\n    wood_term = jnp.clip(curr.inventory.wood - prev.inventory.wood, 0, 1)\n    inner = jnp.where(prev.inventory.wood >= 1, table_term, tree_term + wood_term)\n    dense = (0.01 * inner).astype(jnp.float32)\n    return (sparse + (sparse == 0.0) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 1,
+      "origin": "llm"
+    },
+    {
+      "name": "make_wood_sword",
+      "description": "Stand next to a crafting table and craft a wooden sword.",
+      "gain": {
+        "wood_sword": {
+          "type": "inventory",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "make_wood_sword": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood": "lambda n: n",
+        "crafting_table": "lambda n: 1"
+      },
+      "consumption": {
+        "wood": "lambda n: n"
+      },
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.wood_sword - start.inventory.wood_sword) >= 1\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = jnp.maximum(curr.inventory.wood_sword - prev.inventory.wood_sword, 0).astype(jnp.float32)\n    both_visible = (prev.block_dist[B.CRAFTING_TABLE] < BIG) & (curr.block_dist[B.CRAFTING_TABLE] < BIG)\n    diff = (prev.block_dist[B.CRAFTING_TABLE] - curr.block_dist[B.CRAFTING_TABLE]).astype(jnp.float32)\n    dense = 0.01 * jnp.where(both_visible, diff, 0.0)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "collect_stone",
+      "description": "Face a gray stone block and mine it with a pickaxe to collect stone.",
+      "gain": {
+        "stone": {
+          "type": "inventory",
+          "expression": "lambda n: n",
+          "description": ""
+        },
+        "collect_stone": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood_pickaxe": "lambda n: 1"
+      },
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.stone - start.inventory.stone) >= n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (jnp.maximum(curr.inventory.stone - prev.inventory.stone, 0) * 1.0).astype(jnp.float32)\n    pd = prev.block_dist[B.STONE]\n    cd = curr.block_dist[B.STONE]\n    visible = (pd < BIG) & (cd < BIG)\n    has_pick = curr.inventory.wood_pickaxe > 0\n    delta = jnp.clip(pd - cd, -1, 1)\n    dense = (0.01 * delta * has_pick * visible).astype(jnp.float32)\n    return (sparse + (sparse == 0.0) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "place_stone",
+      "description": "Place a stone block on the ground, for example to make a path or a barrier, using stone from the inventory.",
+      "gain": {
+        "place_stone": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "stone": {
+          "type": "placed",
+          "expression": "lambda n: n",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "stone": "lambda n: n"
+      },
+      "consumption": {
+        "stone": "lambda n: n"
+      },
+      "ephemeral": true,
+      "reward_code": "def _placed(prev, curr):\n    dropped = (prev.inventory.stone - curr.inventory.stone) > 0\n    face_new = (curr.facing_block == B.STONE) & (prev.facing_block != B.STONE)\n    near_new = curr.near_block[B.STONE] & (~prev.near_block[B.STONE])\n    return dropped | face_new | near_new\n\n\ndef task_is_done(prev, curr, start, n):\n    return _placed(prev, curr)\n\n\ndef task_reward(prev, curr, start, n):\n    amount = jnp.maximum(prev.inventory.stone - curr.inventory.stone, 0).astype(jnp.float32)\n    placed = _placed(prev, curr)\n    sparse = jnp.where(placed, jnp.maximum(amount, 1.0), 0.0).astype(jnp.float32)\n    pd = prev.block_dist[B.STONE]\n    cd = curr.block_dist[B.STONE]\n    valid = (pd < BIG) & (cd < BIG)\n    diff = jnp.clip(pd - cd, -1, 1)\n    approach = jnp.where(valid, diff, 0)\n    need = (curr.inventory.stone < n).astype(jnp.int32)\n    gained = (curr.inventory.stone > prev.inventory.stone).astype(jnp.int32)\n    dense = 0.01 * (need * approach + gained).astype(jnp.float32)\n    return sparse + (sparse == 0.0).astype(jnp.float32) * dense\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "make_stone_pickaxe",
+      "description": "Stand next to a crafting table and craft a stone pickaxe.",
+      "gain": {
+        "stone_pickaxe": {
+          "type": "inventory",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "make_stone_pickaxe": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "crafting_table": "lambda n: 1",
+        "wood": "lambda n: 1",
+        "stone": "lambda n: 1",
+        "wood_pickaxe": "lambda n: 1"
+      },
+      "consumption": {
+        "wood": "lambda n: 1",
+        "stone": "lambda n: 1"
+      },
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.stone_pickaxe - start.inventory.stone_pickaxe) >= 1\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = jnp.maximum(curr.inventory.stone_pickaxe - prev.inventory.stone_pickaxe, 0).astype(jnp.float32)\n    wood_term = ((curr.inventory.wood > prev.inventory.wood) & (prev.inventory.wood < n)).astype(jnp.float32)\n    stone_term = ((curr.inventory.stone > prev.inventory.stone) & (prev.inventory.stone < n)).astype(jnp.float32)\n    visible = (prev.block_dist[B.CRAFTING_TABLE] < BIG) & (curr.block_dist[B.CRAFTING_TABLE] < BIG)\n    has_mats = (curr.inventory.wood >= 1) & (curr.inventory.stone >= 1)\n    diff = jnp.clip(prev.block_dist[B.CRAFTING_TABLE] - curr.block_dist[B.CRAFTING_TABLE], -1, 1)\n    dist_term = jnp.where(has_mats & visible, diff, 0).astype(jnp.float32)\n    dense = 0.01 * (wood_term + stone_term + dist_term)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 1,
+      "origin": "llm"
+    },
+    {
+      "name": "make_stone_sword",
+      "description": "Stand next to a crafting table and craft a stone sword.",
+      "gain": {
+        "stone_sword": {
+          "type": "inventory",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "make_stone_sword": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "crafting_table": "lambda n: 1",
+        "wood": "lambda n: n",
+        "stone": "lambda n: n"
+      },
+      "consumption": {
+        "wood": "lambda n: n",
+        "stone": "lambda n: n"
+      },
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.stone_sword - start.inventory.stone_sword) >= 1\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.inventory.stone_sword - prev.inventory.stone_sword).astype(jnp.float32)\n    has = (prev.inventory.wood >= 1) & (prev.inventory.stone >= 1)\n    pd = prev.block_dist[B.CRAFTING_TABLE]\n    cd = curr.block_dist[B.CRAFTING_TABLE]\n    valid = (pd < BIG) & (cd < BIG)\n    dist_term = jnp.clip((pd - cd).astype(jnp.float32), -1.0, 1.0) * valid.astype(jnp.float32)\n    collect = (jnp.minimum(curr.inventory.wood, 1) - jnp.minimum(prev.inventory.wood, 1)\n               + jnp.minimum(curr.inventory.stone, 1) - jnp.minimum(prev.inventory.stone, 1))\n    collect_term = jnp.clip(collect.astype(jnp.float32), 0.0, 1.0)\n    dense = 0.01 * jnp.where(has, dist_term, collect_term)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "collect_coal",
+      "description": "Face a coal block and mine it with a pickaxe.",
+      "gain": {
+        "coal": {
+          "type": "inventory",
+          "expression": "lambda n: n",
+          "description": ""
+        },
+        "collect_coal": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood_pickaxe": "lambda n: 1"
+      },
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.coal - start.inventory.coal) >= n\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = jnp.maximum(curr.inventory.coal - prev.inventory.coal, 0).astype(jnp.float32)\n    both_visible = jnp.logical_and(prev.block_dist[B.COAL] < BIG, curr.block_dist[B.COAL] < BIG)\n    cond = jnp.logical_and(both_visible, curr.inventory.wood_pickaxe > 0)\n    diff = (prev.block_dist[B.COAL] - curr.block_dist[B.COAL]).astype(jnp.float32)\n    dense = 0.01 * jnp.where(cond, jnp.clip(diff, -1.0, 1.0), 0.0)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "place_furnace",
+      "description": "Place a furnace in the world near a crafting table, using stone.",
+      "gain": {
+        "place_furnace": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "furnace": {
+          "type": "placed",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "stone": "lambda n: 1",
+        "crafting_table": "lambda n: 1"
+      },
+      "consumption": {
+        "stone": "lambda n: 1"
+      },
+      "ephemeral": true,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    placed = (curr.facing_block == B.FURNACE) & (prev.facing_block != B.FURNACE) & (curr.inventory.stone < prev.inventory.stone)\n    return placed\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = ((curr.achievements[A.PLACE_FURNACE] & ~prev.achievements[A.PLACE_FURNACE]) | ((curr.facing_block == B.FURNACE) & (prev.facing_block != B.FURNACE) & (curr.inventory.stone < prev.inventory.stone))).astype(jnp.float32)\n    have = curr.inventory.stone >= 1\n    pt = prev.block_dist[B.CRAFTING_TABLE]\n    ct = curr.block_dist[B.CRAFTING_TABLE]\n    ps = prev.block_dist[B.STONE]\n    cs = curr.block_dist[B.STONE]\n    valid = jnp.where(have, (pt < BIG) & (ct < BIG), (ps < BIG) & (cs < BIG))\n    diff = jnp.where(have, jnp.clip(pt - ct, -1, 1), jnp.clip(ps - cs, -1, 1))\n    dense = 0.01 * jnp.where(valid, diff, 0).astype(jnp.float32)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 1,
+      "origin": "llm"
+    },
+    {
+      "name": "collect_iron",
+      "description": "Face an iron block in a stone or cave area and mine it with a pickaxe.",
+      "gain": {
+        "iron": {
+          "type": "inventory",
+          "expression": "lambda n: n",
+          "description": ""
+        },
+        "collect_iron": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "stone_pickaxe": "lambda n: 1"
+      },
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.iron - start.inventory.iron) >= n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.inventory.iron - prev.inventory.iron).astype(jnp.float32)\n    pd = prev.block_dist[B.IRON]\n    cd = curr.block_dist[B.IRON]\n    visible = (pd < BIG) & (cd < BIG)\n    diff = jnp.clip(jnp.minimum(pd, 20) - jnp.minimum(cd, 20), -1, 1).astype(jnp.float32)\n    gained = curr.inventory.iron > prev.inventory.iron\n    dense = 0.01 * jnp.where(gained | (~visible), 0.0, diff)\n    return sparse + (sparse == 0.0).astype(jnp.float32) * dense\n",
+      "verified": true,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "make_iron_pickaxe",
+      "description": "Stand next to a crafting table and a furnace and craft an iron pickaxe using coal and iron.",
+      "gain": {
+        "iron_pickaxe": {
+          "type": "inventory",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "make_iron_pickaxe": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood": "lambda n: 1",
+        "stone": "lambda n: 1",
+        "coal": "lambda n: 1",
+        "iron": "lambda n: 1",
+        "crafting_table": "lambda n: 1",
+        "furnace": "lambda n: 1"
+      },
+      "consumption": {
+        "wood": "lambda n: 1",
+        "stone": "lambda n: 1",
+        "coal": "lambda n: 1",
+        "iron": "lambda n: 1"
+      },
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.iron_pickaxe - start.inventory.iron_pickaxe) >= 1\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.inventory.iron_pickaxe - prev.inventory.iron_pickaxe).astype(jnp.float32)\n\n    tree_valid = (prev.block_dist[B.TREE] < BIG) & (curr.block_dist[B.TREE] < BIG)\n    tree_d = jnp.where(tree_valid, prev.block_dist[B.TREE] - curr.block_dist[B.TREE], 0)\n\n    iron_valid = (prev.block_dist[B.IRON] < BIG) & (curr.block_dist[B.IRON] < BIG)\n    iron_d = jnp.where(iron_valid, prev.block_dist[B.IRON] - curr.block_dist[B.IRON], 0)\n\n    coal_valid = (prev.block_dist[B.COAL] < BIG) & (curr.block_dist[B.COAL] < BIG)\n    coal_d = jnp.where(coal_valid, prev.block_dist[B.COAL] - curr.block_dist[B.COAL], 0)\n\n    valid_tf = ((prev.block_dist[B.CRAFTING_TABLE] < BIG) & (curr.block_dist[B.CRAFTING_TABLE] < BIG)\n                & (prev.block_dist[B.FURNACE] < BIG) & (curr.block_dist[B.FURNACE] < BIG))\n    tf_d = jnp.where(\n        valid_tf,\n        (prev.block_dist[B.CRAFTING_TABLE] + prev.block_dist[B.FURNACE])\n        - (curr.block_dist[B.CRAFTING_TABLE] + curr.block_dist[B.FURNACE]),\n        0)\n\n    d = jnp.where(\n        prev.inventory.wood < 1, tree_d,\n        jnp.where(\n            prev.inventory.iron < 1, iron_d,\n            jnp.where(prev.inventory.coal < 1, coal_d, tf_d)))\n    dense = 0.01 * jnp.clip(d.astype(jnp.float32), -1.0, 1.0)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 1,
+      "origin": "llm"
+    },
+    {
+      "name": "make_iron_sword",
+      "description": "Stand next to a crafting table and a furnace and craft an iron sword using coal and iron.",
+      "gain": {
+        "iron_sword": {
+          "type": "inventory",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "make_iron_sword": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood": "lambda n: n",
+        "coal": "lambda n: n",
+        "iron": "lambda n: n",
+        "crafting_table": "lambda n: 1",
+        "furnace": "lambda n: 1"
+      },
+      "consumption": {
+        "wood": "lambda n: n",
+        "coal": "lambda n: n",
+        "iron": "lambda n: n"
+      },
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.iron_sword - start.inventory.iron_sword) >= 1\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.inventory.iron_sword - prev.inventory.iron_sword).astype(jnp.float32)\n\n    pt = prev.block_dist[B.CRAFTING_TABLE]\n    ct = curr.block_dist[B.CRAFTING_TABLE]\n    dt = jnp.where((pt < BIG) & (ct < BIG), jnp.clip(pt - ct, -1, 1), 0)\n\n    pf = prev.block_dist[B.FURNACE]\n    cf = curr.block_dist[B.FURNACE]\n    df = jnp.where((pf < BIG) & (cf < BIG), jnp.clip(pf - cf, -1, 1), 0)\n\n    pi = prev.block_dist[B.IRON]\n    ci = curr.block_dist[B.IRON]\n    di = jnp.where((pi < BIG) & (ci < BIG), jnp.clip(pi - ci, -1, 1), 0)\n\n    pc = prev.block_dist[B.COAL]\n    cc = curr.block_dist[B.COAL]\n    dc = jnp.where((pc < BIG) & (cc < BIG), jnp.clip(pc - cc, -1, 1), 0)\n\n    pr = prev.block_dist[B.TREE]\n    cr = curr.block_dist[B.TREE]\n    dr = jnp.where((pr < BIG) & (cr < BIG), jnp.clip(pr - cr, -1, 1), 0)\n\n    has_all = (prev.inventory.wood >= 1) & (prev.inventory.coal >= 1) & (prev.inventory.iron >= 1)\n    dense_raw = jnp.where(\n        has_all,\n        dt + df,\n        jnp.where(\n            prev.inventory.iron < 1,\n            di,\n            jnp.where(prev.inventory.coal < 1, dc, dr),\n        ),\n    )\n    dense = 0.01 * dense_raw.astype(jnp.float32)\n    return (sparse + (sparse == 0.0) * dense).astype(jnp.float32)\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "collect_diamond",
+      "description": "Face a diamond block, a white or blue gem block near coal, and mine it with a pickaxe.",
+      "gain": {
+        "diamond": {
+          "type": "inventory",
+          "expression": "lambda n: n",
+          "description": ""
+        },
+        "collect_diamond": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "iron_pickaxe": "lambda n: 1"
+      },
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.diamond - start.inventory.diamond) >= n\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.inventory.diamond - prev.inventory.diamond).astype(jnp.float32)\n    dense = 0.01 * jnp.where(\n        (prev.block_dist[B.DIAMOND] < BIG) & (curr.block_dist[B.DIAMOND] < BIG) & (curr.inventory.iron_pickaxe > 0),\n        jnp.clip(prev.block_dist[B.DIAMOND] - curr.block_dist[B.DIAMOND], -1, 1),\n        0).astype(jnp.float32)\n    return (sparse + (sparse == 0.0) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "collect_drink",
+      "description": "Stand next to water, face it and interact to drink and restore the water counter.",
+      "gain": {
+        "drink": {
+          "type": "intrinsic",
+          "expression": "lambda n: n",
+          "description": ""
+        },
+        "collect_drink": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {},
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.drink - start.drink) >= n\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = jnp.maximum(curr.drink - prev.drink, 0).astype(jnp.float32) + (curr.achievements[A.COLLECT_DRINK] & jnp.logical_not(prev.achievements[A.COLLECT_DRINK])).astype(jnp.float32)\n    dense = 0.01 * jnp.where(jnp.logical_and(prev.block_dist[B.WATER] < BIG, curr.block_dist[B.WATER] < BIG), jnp.clip(prev.block_dist[B.WATER] - curr.block_dist[B.WATER], -1, 1), 0).astype(jnp.float32)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "eat_cow",
+      "description": "Approach a cow on grass, face it and interact to eat it, which probably restores food.",
+      "gain": {
+        "food": {
+          "type": "intrinsic",
+          "expression": "lambda n: n",
+          "description": ""
+        },
+        "eat_cow": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {},
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.food - start.food) >= n\n\n\ndef task_reward(prev, curr, start, n):\n    food_gain = jnp.maximum(curr.food - prev.food, 0).astype(jnp.float32)\n    ach = (curr.achievements[A.EAT_COW] & jnp.logical_not(prev.achievements[A.EAT_COW])).astype(jnp.float32)\n    sparse = food_gain + ach\n    pd = prev.mob_dist[M.COW]\n    cd = curr.mob_dist[M.COW]\n    valid = (pd < BIG) & (cd < BIG)\n    diff = jnp.clip(pd - cd, -1, 1).astype(jnp.float32)\n    dense = 0.01 * jnp.where(valid, diff, 0.0)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "collect_sapling",
+      "description": "Interact with grass to gather a sapling.",
+      "gain": {
+        "sapling": {
+          "type": "inventory",
+          "expression": "lambda n: n",
+          "description": ""
+        },
+        "collect_sapling": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {},
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.inventory.sapling - start.inventory.sapling) >= n\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = jnp.maximum(curr.inventory.sapling - prev.inventory.sapling, 0).astype(jnp.float32)\n    pd = prev.block_dist[B.GRASS]\n    cd = curr.block_dist[B.GRASS]\n    visible = (pd < BIG) & (cd < BIG)\n    dense = 0.01 * jnp.clip(pd - cd, -1, 1).astype(jnp.float32)\n    dense = jnp.where(visible, dense, 0.0)\n    return sparse + (sparse == 0.0).astype(jnp.float32) * dense\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "place_plant",
+      "description": "Place a sapling onto a grass tile so that it grows into a plant.",
+      "gain": {
+        "place_plant": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "plant": {
+          "type": "placed",
+          "expression": "lambda n: n",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "sapling": "lambda n: n"
+      },
+      "consumption": {
+        "sapling": "lambda n: n"
+      },
+      "ephemeral": true,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    dropped = (prev.inventory.sapling - curr.inventory.sapling) >= 1\n    return dropped\n\ndef task_reward(prev, curr, start, n):\n    sparse = jnp.maximum(prev.inventory.sapling - curr.inventory.sapling, 0).astype(jnp.float32)\n    valid = (prev.block_dist[B.GRASS] < BIG) & (curr.block_dist[B.GRASS] < BIG)\n    diff = (prev.block_dist[B.GRASS] - curr.block_dist[B.GRASS]).astype(jnp.float32)\n    dense = 0.01 * jnp.clip(diff, -1.0, 1.0) * (curr.inventory.sapling > 0) * valid\n    return (sparse + (sparse == 0.0) * dense).astype(jnp.float32)\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "eat_plant",
+      "description": "Eat a ripe plant that grew from a placed sapling, which probably restores food.",
+      "gain": {
+        "eat_plant": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "food": {
+          "type": "intrinsic",
+          "expression": "lambda n: n",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "plant": "lambda n: n"
+      },
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.food - start.food) >= n\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.achievements[A.EAT_PLANT] & jnp.logical_not(prev.achievements[A.EAT_PLANT])).astype(jnp.float32)\n    ripe_vis = (prev.block_dist[B.RIPE_PLANT] < BIG) & (curr.block_dist[B.RIPE_PLANT] < BIG)\n    ripe_term = jnp.where(ripe_vis, jnp.clip(prev.block_dist[B.RIPE_PLANT] - curr.block_dist[B.RIPE_PLANT], -1, 1), 0).astype(jnp.float32)\n    plant_vis = (prev.block_dist[B.PLANT] < BIG) & (curr.block_dist[B.PLANT] < BIG)\n    plant_term = jnp.where(plant_vis, jnp.clip(prev.block_dist[B.PLANT] - curr.block_dist[B.PLANT], -1, 1), 0).astype(jnp.float32)\n    dense = 0.01 * (ripe_term + 0.5 * plant_term)\n    return (sparse + (sparse == 0.0) * dense).astype(jnp.float32)\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "defeat_zombie",
+      "description": "Fight and defeat a zombie, ideally while holding a sword, so that it disappears.",
+      "gain": {
+        "defeat_zombie": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood_sword": "lambda n: 1"
+      },
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return curr.achievements[A.DEFEAT_ZOMBIE] & jnp.logical_not(start.achievements[A.DEFEAT_ZOMBIE])\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.achievements[A.DEFEAT_ZOMBIE] & jnp.logical_not(prev.achievements[A.DEFEAT_ZOMBIE])).astype(jnp.float32)\n    dense = 0.01 * jnp.where((prev.mob_dist[M.ZOMBIE] < BIG) & (curr.mob_dist[M.ZOMBIE] < BIG), jnp.clip((prev.mob_dist[M.ZOMBIE] - curr.mob_dist[M.ZOMBIE]).astype(jnp.float32), -1.0, 1.0), 0.0)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "defeat_skeleton",
+      "description": "Fight and defeat a skeleton found in dark cave or stone areas.",
+      "gain": {
+        "defeat_skeleton": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "wood_sword": "lambda n: 1",
+        "wood_pickaxe": "lambda n: 1"
+      },
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return curr.achievements[A.DEFEAT_SKELETON] & jnp.logical_not(start.achievements[A.DEFEAT_SKELETON])\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = (curr.achievements[A.DEFEAT_SKELETON] & jnp.logical_not(prev.achievements[A.DEFEAT_SKELETON])).astype(jnp.float32)\n    both_visible = (prev.mob_dist[M.SKELETON] < BIG) & (curr.mob_dist[M.SKELETON] < BIG)\n    diff = jnp.clip(prev.mob_dist[M.SKELETON] - curr.mob_dist[M.SKELETON], -1, 1)\n    dense = 0.01 * jnp.where(both_visible, diff, 0).astype(jnp.float32)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": false,
+      "revision": 0,
+      "origin": "llm"
+    },
+    {
+      "name": "sleep_and_wake_up",
+      "description": "Sleep to restore energy and wake up again, probably best done somewhere safe, for example enclosed by blocks.",
+      "gain": {
+        "wake_up": {
+          "type": "achievement",
+          "expression": "lambda n: 1",
+          "description": ""
+        },
+        "energy": {
+          "type": "intrinsic",
+          "expression": "lambda n: n",
+          "description": ""
+        }
+      },
+      "requirements": {
+        "energy": "lambda n: 1"
+      },
+      "consumption": {},
+      "ephemeral": false,
+      "reward_code": "def task_is_done(prev, curr, start, n):\n    return (curr.energy - start.energy) >= n\n\n\ndef task_reward(prev, curr, start, n):\n    sparse = 3.0 * (curr.achievements[A.WAKE_UP] & ~prev.achievements[A.WAKE_UP]).astype(jnp.float32) + jnp.maximum(curr.energy - prev.energy, 0).astype(jnp.float32)\n    dense = 0.01 * (curr.is_sleeping & ~prev.is_sleeping).astype(jnp.float32)\n    return (sparse + (sparse == 0.0).astype(jnp.float32) * dense).astype(jnp.float32)\n",
+      "verified": true,
+      "revision": 0,
+      "origin": "llm"
+    }
+  ]
+}

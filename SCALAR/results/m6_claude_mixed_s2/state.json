@@ -1,0 +1,111 @@
+{
+  "stage": "done",
+  "goal_key": "diamond",
+  "rulebook_sha256": "fc0235ac5ab514fc8bf1c447817fc889e1c6dfb46e511a8381b7650a8236d2fd",
+  "skills": {
+    "collect_drink": {
+      "status": "graduated",
+      "frames": 524288,
+      "revisions": 0,
+      "success_rate": 0.32506527415143605
+    },
+    "eat_cow": {
+      "status": "graduated",
+      "frames": 2424832,
+      "revisions": 0,
+      "success_rate": 0.32450649975926815
+    },
+    "sleep_and_wake_up": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.43962848297213625
+    },
+    "collect_wood": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.8097560975609757
+    },
+    "place_table": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.9225806451612903
+    },
+    "make_wood_pickaxe": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.4950980392156863
+    },
+    "collect_stone": {
+      "status": "graduated",
+      "frames": 524288,
+      "revisions": 0,
+      "success_rate": 0.4166666666666667
+    },
+    "place_furnace": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.7339149400218102
+    },
+    "make_stone_pickaxe": {
+      "status": "graduated",
+      "frames": 1835008,
+      "revisions": 1,
+      "success_rate": 0.3302180685358255
+    },
+    "collect_coal": {
+      "status": "graduated",
+      "frames": 1507328,
+      "revisions": 0,
+      "success_rate": 0.3046326626111371
+    },
+    "collect_iron": {
+      "status": "graduated",
+      "frames": 2293760,
+      "revisions": 0,
+      "success_rate": 0.3242461792647666
+    },
+    "make_iron_pickaxe": {
+      "status": "graduated",
+      "frames": 3538944,
+      "revisions": 1,
+      "success_rate": 0.34419817470664926
+    },
+    "collect_diamond": {
+      "status": "graduated",
+      "frames": 218169344,
+      "revisions": 0,
+      "success_rate": 0.9
+    }
+  },
+  "current": "collect_diamond",
+  "stage_frames": 0,
+  "total_frames": 231604224,
+  "pending": [],
+  "proposals": {},
+  "iterations": 62,
+  "proposal_errors": {
+    "place_stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: task_is_done is False in a state where the declared gain was obtained (place_stone +1, from its gain expression `lambda n: 1` at n=1, stone +1, from its gain expression `lambda n: n` at n=1); it must be True",
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead.",
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: (n=2) task_is_done is False in a state where the declared gain was obtained (place_stone +1, from its gain expression `lambda n: 1` at n=2, stone +2, from its gain expression `lambda n: n` at n=2); it must be True"
+    ],
+    "stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: task_is_done is False in a state where the declared gain was obtained (place_stone +1, from its gain expression `lambda n: 1` at n=1, stone +1, from its gain expression `lambda n: n` at n=1); it must be True",
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: task_is_done is False when the skill is executed a second time in an episode: the gain (stone) was obtained, but achievements were already unlocked at `start`. Achievements unlock only once per episode, so task_is_done must not require a newly unlocked achievement (place_stone); check the inventory/stat gain instead.",
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: (n=2) task_is_done is False in a state where the declared gain was obtained (place_stone +1, from its gain expression `lambda n: 1` at n=2, stone +2, from its gain expression `lambda n: n` at n=2); it must be True"
+    ]
+  },
+  "goal_skill": "collect_diamond",
+  "train_survival_key": null,
+  "comparison_frames": 231604224,
+  "survival_ready": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_and_wake_up"
+  }
+}

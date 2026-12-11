@@ -1,0 +1,108 @@
+{
+  "stage": "done",
+  "goal_key": "diamond",
+  "rulebook_sha256": "fc0235ac5ab514fc8bf1c447817fc889e1c6dfb46e511a8381b7650a8236d2fd",
+  "skills": {
+    "collect_drink": {
+      "status": "graduated",
+      "frames": 393216,
+      "revisions": 0,
+      "success_rate": 0.3314238952536825
+    },
+    "eat_cow": {
+      "status": "graduated",
+      "frames": 3735552,
+      "revisions": 0,
+      "success_rate": 0.40111679851093535
+    },
+    "sleep_and_wake_up": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.41590214067278286
+    },
+    "collect_wood": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 0,
+      "success_rate": 0.7958860759493671
+    },
+    "place_table": {
+      "status": "graduated",
+      "frames": 131072,
+      "revisions": 1,
+      "success_rate": 0.8835978835978836
+    },
+    "make_wood_pickaxe": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.5768463073852296
+    },
+    "collect_stone": {
+      "status": "graduated",
+      "frames": 393216,
+      "revisions": 0,
+      "success_rate": 0.31485053037608485
+    },
+    "place_furnace": {
+      "status": "graduated",
+      "frames": 196608,
+      "revisions": 1,
+      "success_rate": 0.8180227471566054
+    },
+    "make_stone_pickaxe": {
+      "status": "graduated",
+      "frames": 1310720,
+      "revisions": 1,
+      "success_rate": 0.3231552162849873
+    },
+    "collect_coal": {
+      "status": "graduated",
+      "frames": 1900544,
+      "revisions": 0,
+      "success_rate": 0.3345656192236599
+    },
+    "collect_iron": {
+      "status": "graduated",
+      "frames": 1966080,
+      "revisions": 0,
+      "success_rate": 0.3239319784321858
+    },
+    "make_iron_pickaxe": {
+      "status": "graduated",
+      "frames": 6225920,
+      "revisions": 1,
+      "success_rate": 0.33346709470304975
+    },
+    "collect_diamond": {
+      "status": "graduated",
+      "frames": 330039296,
+      "revisions": 0,
+      "success_rate": 0.6382536382536382,
+      "below_threshold": true
+    }
+  },
+  "current": "collect_diamond",
+  "stage_frames": 0,
+  "total_frames": 346750976,
+  "pending": [],
+  "proposals": {},
+  "iterations": 61,
+  "proposal_errors": {
+    "place_stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: task_reward is positive (up to 1.0000) on steps where nothing changed (prev == curr), in 2% of tested states. The agent would be paid every step for standing still, and would learn to stay instead of finishing the skill. Every dense term must be a difference between `prev` and `curr` (e.g. prev.block_dist[B.X] - curr.block_dist[B.X]), never a bonus for being near/facing something or holding an item."
+    ],
+    "stone": [
+      "skill 'place_stone' was dropped: no valid reward code could be written for it: task_reward is positive (up to 1.0000) on steps where nothing changed (prev == curr), in 2% of tested states. The agent would be paid every step for standing still, and would learn to stay instead of finishing the skill. Every dense term must be a difference between `prev` and `curr` (e.g. prev.block_dist[B.X] - curr.block_dist[B.X]), never a bonus for being near/facing something or holding an item."
+    ]
+  },
+  "goal_skill": "collect_diamond",
+  "train_survival_key": null,
+  "comparison_frames": 346750976,
+  "survival_ready": {
+    "drink": "collect_drink",
+    "food": "eat_cow",
+    "energy": "sleep_and_wake_up"
+  }
+}
